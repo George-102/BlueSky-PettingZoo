@@ -23,3 +23,6 @@ Thumbs.db
 
 # WorkBuddy local project data
 .workbuddy/
+
+# Release archives
+dist/
