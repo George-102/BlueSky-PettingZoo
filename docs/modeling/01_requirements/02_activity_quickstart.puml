@@ -1,0 +1,31 @@
+@startuml 02_activity_quickstart
+title 场景：研究人员从零跑通第一个 Episode
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+
+start
+:阅读 README，按文档安装依赖;
+:创建环境实例;
+:加载预置场景 Crossing;
+
+if (环境创建成功?) then (是)
+else (否)
+  :查看报错信息并修正配置;
+  stop
+endif
+
+:调用 reset(seed);
+:获得初始观测与 info（含 action_mask）;
+:按需开启 Recorder 记录轨迹与事件（默认关闭）;
+
+while (Episode 未结束?) is (是)
+  :对每个活动 Agent 采样动作;
+  :调用 step(actions);
+  :读取 obs / reward / termination / truncation;
+  :记录本步指标;
+endwhile (否)
+
+:关闭 Recorder 并汇总 Episode 指标;
+:查看轨迹图与安全事件;
+stop
+@enduml

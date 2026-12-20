@@ -1,0 +1,66 @@
+# BlueSky-PettingZoo 决策记录（D1~D10 与探针修订）
+
+> 本文件记录实施计划 §3 的决策、M0 探针结论与后续修订。任何对 D1~D10 的改动都必须在此留痕。
+
+## 0. 前置决策
+
+| 编号 | 决策 | 结论 | 依据 |
+| --- | --- | --- | --- |
+| L1 | 许可证 | 项目采用 **GPL-3.0-or-later**，根目录 `LICENSE` 为 GPL-3.0 全文 | BlueSky 为 GPL-3.0；平台直接 `import bluesky`，分发时需保持兼容。计划 §2.3 第 6 项与 §13 第 1 项 |
+| T1 | 命令入口与依赖锁定 | `mise` 为唯一命令入口（`mise run init/verify/test:*`），内部调用 `uv` 完成依赖解析与锁定（`uv.lock`） | `AGENTS.md` 要求 mise 管理依赖与自动化；实施计划 §9 要求 uv 锁定依赖，二者通过 mise 任务封装兼容 |
+| V1 | BlueSky 版本 | 锁定 `bluesky-simulator==1.1.1` | M0 探针实测可用；FR-009 降级为单一锁定版本 + 契约测试 |
+
+## 1. D1~D10 决策与状态
+
+| 编号 | 决策 | 状态 | 说明 |
+| --- | --- | --- | --- |
+| D1 | BlueSky 集成方式：进程内单实例 + 进程级并行 | 已由探针确认 | 见 §2.1：BlueSky 的 `traf`/`sim`/`stack` 为模块级全局单例，同进程两个实例共享同一 `bs.traf`，因此适配层用 `EngineLifecycle` 强制单进程单实例，重复创建第二个适配器实例直接报错；并行通过 `multiprocessing` 每进程一个实例实现 |
+| D2 | 时间语义：多速率同步，指令在决策边界统一生效 | 已由探针确认 | `bs.sim.step()` 每次推进 `simtime._clock.dt`；通过 `bluesky.core.simtime.setdt(dt_sim)` 设定步长；`decision_interval / dt_sim` 非整数时 `SimClock.validate()` 抛 `ValueError`；`env.sim_time == step_count * decision_interval` 断言 |
+| D3 | 动态 Agent 与 `possible_agents`：ID 池 + 双模式封装 | 保留 | 严格模式 `agents` 动态变化；`SlotModeWrapper` 令 `agents == possible_agents`。`step()` 返回键集合 = 本步行动 Agent ∪ 本步新激活 Agent（与 `parallel_api_test` 的 `live_agents` 一致） |
+| D4 | 观测空间：固定维度 Dict + K 近邻 + Mask | 保留 | `own` 13 维、`neighbors` `(K, 11)`、`neighbor_mask` `(K,)`；排除自身/非活动/超范围邻机；`env.state()` 不进入观测 |
+| D5 | 动作空间：`MultiDiscrete([5,3,3])` 增量式 | 保留并细化 | 增量单位：航向度、速度 m/s、垂直速度 m/s（SI）；`action_mask` 为按维度 `int8` 三元组，可直接传入 `MultiDiscrete.sample(mask=...)`；本步返回掩码基于 `S_next` |
+| D6 | 奖励：可解释分项 + 可配权重 + 混合共享 | 保留并细化 | 碰撞惩罚只在 `SafetyTerm` 计一次；`ManeuverTerm` 需要 `actions` 入参；`EfficiencyTerm` 含延误增量与 `xtrack_error` |
+| D7 | 终止与截断 | 保留 | `termination` 与 `truncation` 互斥，终止优先；`judge` 接收 `activated_at` 判定 `task_timeout` |
+| D8 | 场景与随机性：YAML 配置 + 生成器 | 保留并细化 | `seed` 写入 `ScenarioSpec`；生成器用 `default_rng(spec.seed)`；指纹覆盖规格与生成航班；场景校验要求无活动空窗 |
+| D9 | 训练框架：自研轻量 IPPO / MAPPO | 保留 | PyTorch 参数共享 Actor；IPPO 局部价值头，MAPPO 集中式 Critic 使用 `env.state()`；`RolloutBuffer` 区分 `terminations`/`truncations` 并支持 `valid` 掩码 |
+| D10 | 记录、评估与导出 | 保留 | `Recorder` 默认关闭、经 `EventBus` 订阅；JSONL + NPZ；每次运行产出 `run_meta.json`；安全评价独立于奖励 |
+
+## 2. M0 探针结论（bluesky-simulator 1.1.1）
+
+### 2.1 初始化、重置与全局单例
+
+- 无界面初始化：`import bluesky as bs; bs.init(mode='sim', detached=True)`。初始化后 `bs.traf`、`bs.sim`、`bs.stack`、`bs.ref`、`bs.navdb` 为模块级对象。
+- 重置：`bs.sim.reset()` 清空交通、仿真时间归零、`simtime` 归零、`bs.traf.reset()`，状态回到 `bs.INIT`；重置后 `simdt` 回到 `settings.simdt`（默认 0.05 s），需重新 `simtime.setdt(dt)`。
+- 同进程内不存在两个独立引擎实例：第二次 `bs.init()` 会重建并覆盖全局对象，两个适配器对象共享 `bs.traf`。**结论：D1 单进程单实例约束成立**。
+
+### 2.2 时间推进
+
+- `bs.sim.step()` 推进一个 `simtime._clock.dt`；首次在 `bs.INIT` 且 `ntraf > 0` 时自动切入 `bs.OP` 并推进。
+- 设置步长：`from bluesky.core import simtime; simtime.setdt(dt)`，并同步 `bs.sim.simdt = dt`。
+- `bs.sim.step(dt_increment)` 的参数是实时补偿时间，不是步长；禁止用它改步长。
+
+### 2.3 飞机创建与状态
+
+- 创建：`bs.traf.cre(acid, actype, aclat, aclon, achdg, acalt, acspd)`；`acalt` 单位 m，`acspd` 为 CAS（kts），内部换算为 TAS/GS（m/s）。
+- 状态数组：`lat`/`lon`（deg）、`alt`（m）、`hdg`/`trk`（deg）、`tas`/`gs`（m/s）、`vs`（m/s，上升为正）、`selspd`（CAS kts）、`selalt`（m）、`selvs`（m/s）、`swlnav`/`swvnav`（bool）。
+- 删除：`bs.traf.delete(idx)`。
+
+### 2.4 指令
+
+- 航向：`bs.traf.ap.selhdgcmd(idx, hdg_deg)`（置 `swlnav=False`，按转弯率逐步转向）。
+- 速度：`bs.traf.ap.selspdcmd(idx, cas_kts)`（CAS 单位 kts；置 `swvnavspd=False`）。
+- 高度/垂直：`bs.traf.ap.selaltcmd(idx, alt_m, vspd_mps)` 或 `selvspdcmd(idx, vspd_mps)`。垂直速度方向由目标高度与当前高度之差决定，`selvs` 只提供速率大小；因此目标垂直速度需通过设置高于/低于当前高度的 `selalt` 实现，保持平飞时令 `selalt = 当前 alt` 且 `selvs = 0`。
+- 重置后 `bs.sim.reset()` 会清空所有飞机与指令状态。
+
+### 2.5 事件
+
+- BlueSky 不直接提供“离场/任务完成/碰撞”事件流；由适配层在 `advance(dt)` 后基于位置、航点到达与碰撞阈值合成 `AircraftLeft`、`TaskCompleted`、`CollisionDetected`。`AircraftEntered` 由环境按场景进入计划创建飞机时产生。
+
+### 2.6 已知限制
+
+- `RTree` 未安装时 `areafilter` 的相交与最近查询不可用（不影响本平台核心功能）。
+- BADA 性能模型未随包提供，默认使用 OpenAP/legacy 模型；性能边界由平台配置 `PerformanceLimits` 统一约束。
+
+## 3. 修订记录
+
+- 2026-12-20：M0 探针完成，D1/D2 确认；许可证采用 GPL-3.0-or-later；工具链采用 mise 任务封装 uv。

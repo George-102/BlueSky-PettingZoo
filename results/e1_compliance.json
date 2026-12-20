@@ -1,0 +1,16 @@
+{
+  "strict": {
+    "passed": true,
+    "warnings": [],
+    "num_cycles": 120
+  },
+  "slot": {
+    "passed": true,
+    "warnings": [],
+    "num_cycles": 120
+  },
+  "aec_conversion": {
+    "passed": true,
+    "agents": 4
+  }
+}

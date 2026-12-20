@@ -1,0 +1,42 @@
+@startuml 08_activity_evaluation_export
+title 活动图：模型评估与数据导出
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+
+start
+:加载待评估模型;
+:读取评估配置与固定种子集;
+:开启 Recorder 记录轨迹与事件;
+
+repeat
+  :取下一个评估种子;
+  :调用 reset(seed) 生成场景并初始化;
+  :记录开始时刻;
+
+  while (Episode 未结束?) is (是)
+    :按策略生成动作;
+    :调用 step(actions);
+    :累计墙钟时间与仿真步数;
+    :记录轨迹与事件;
+  endwhile (否)
+
+  :汇总本 Episode 指标（含吞吐与运行时间）;
+repeat while (还有评估种子?) is (是)
+->否;
+
+:跨种子统计;
+note right
+  安全性指标由独立规则计算
+  不依赖奖励函数
+end note
+
+:导出 CSV 与 JSON;
+:导出轨迹数组;
+:生成图表;
+:写入实验元数据;
+note right
+  配置快照、依赖版本、代码版本、随机种子
+end note
+
+stop
+@enduml

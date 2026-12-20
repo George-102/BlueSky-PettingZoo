@@ -1,0 +1,55 @@
+@startuml 10_sequence_decision_cycle
+title 时序图：一次决策周期的交互
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+
+participant "训练脚本" as T
+participant "BlueSkyParallelEnv" as E
+participant "ScenarioRegistry" as SR
+participant "AgentManager" as M
+participant "ActionTranslator" as AT
+participant "EventBus" as EB
+participant "EngineAdapter" as A
+participant "BlueSky 引擎" as B
+participant "Recorder" as R
+
+T -> E : reset(seed, options)
+E -> SR : build(name, seed, overrides)
+SR --> E : ScenarioInstance（含指纹）
+E -> A : reset(seed)
+A -> B : 清空交通并重置仿真时间
+E -> A : create_aircraft(spec) 创建 t=0 航班
+E -> M : initialize(scenario)
+E -> E : snapshot 得 S_0
+E -> E : 构建初始观测
+E -> AT : mask(S_0)
+E --> T : obs, infos（含 action_mask）
+
+loop 每个决策周期
+  T -> E : step(actions)
+  E -> E : 校验动作字典
+  E -> AT : mask(S_t) 与 translate(actions, S_t)
+  AT --> E : CommandBatch（含 clipped）
+  E -> A : apply_commands(batch)
+  A -> B : 下发航向、速度、垂直指令
+
+  loop N 个仿真子步
+    E -> E : 创建到期进入的航班
+    E -> A : advance(dt_sim)
+    A -> B : 推进仿真
+    A --> E : 本步事件列表
+  end
+
+  E -> EB : dispatch(events)
+  EB -> M : apply_events(events, sim_time)
+  EB -> R : 记录事件
+  E -> A : snapshot()
+  A --> E : S_next
+  E -> E : 构建观测（行动 Agent 加新激活 Agent）
+  E -> E : 计算奖励（传入 actions）
+  E -> E : 判定终止与截断（传入 activated_at）
+  E -> AT : mask(S_next)
+  E -> E : 更新 env.agents 与时钟
+  E --> T : obs, rewards, terminations, truncations, infos
+end
+@enduml

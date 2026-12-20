@@ -1,0 +1,63 @@
+@startuml 33_state_engine_adapter
+title 状态图：引擎适配层生命周期
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+
+[*] --> Uninitialized
+
+state "未初始化" as Uninitialized
+Uninitialized : 模块级全局状态尚未建立
+
+state "已初始化" as Initialized
+Initialized : 引擎实例已建立
+Initialized : 仿真时间为零
+Initialized : 尚无飞机
+
+state "就绪" as Ready
+Ready : 场景飞机已创建
+Ready : 可下发指令
+Ready : 可推进仿真
+Ready : 可读取快照
+
+state "推进中" as Advancing
+Advancing : 单个仿真步长推进
+Advancing : 事件列表已返回
+
+state "异常" as Faulted
+Faulted : 引擎抛出异常
+Faulted : 异常已捕获并上报
+
+state "已清理" as Cleaned
+Cleaned : 全局状态已释放
+
+Uninitialized --> Initialized : ensure_initialized
+Initialized --> Ready : create_aircraft
+Ready --> Ready : create_aircraft
+Ready --> Ready : apply_commands
+Ready --> Ready : snapshot
+Ready --> Advancing : advance
+Advancing --> Ready : 返回事件列表
+Ready --> Initialized : reset(seed) 清空交通并归零
+Ready --> Faulted : 引擎异常
+Advancing --> Faulted : 引擎异常
+Initialized --> Cleaned : close
+Faulted --> Cleaned : teardown
+Ready --> Cleaned : close
+Cleaned --> [*]
+
+note right of Uninitialized
+  单进程单实例约束
+  同进程创建第二个适配器实例应报错
+  同一实例内 reset 复用引擎
+end note
+
+note bottom of Ready
+  snapshot 为只读操作
+  不改变任何状态
+end note
+
+note right of Faulted
+  异常不得静默吞掉
+  必须上报后进入清理
+end note
+@enduml

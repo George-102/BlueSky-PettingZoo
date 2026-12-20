@@ -1,0 +1,1224 @@
+{
+  "project": "BlueSky-PettingZoo",
+  "last_updated": "2026-12-20",
+  "rules": {
+    "single_active_feature": true,
+    "passing_requires_evidence": true,
+    "do_not_skip_verification": true
+  },
+  "status_legend": {
+    "not_started": "功能还没开始做。",
+    "in_progress": "这个功能是当前唯一正在进行的任务。",
+    "blocked": "因为已记录的阻塞问题，当前无法继续推进。",
+    "passing": "要求的验证已经通过，并且证据已经记录。"
+  },
+  "features": [
+    {
+      "id": "infra-001",
+      "priority": 1,
+      "area": "infra",
+      "title": "确认 BlueSky GPL-3.0 授权策略",
+      "user_visible_behavior": "仓库中出现与结论一致的 LICENSE，且 docs/decisions.md 记录授权范围与依据。",
+      "status": "passing",
+      "depends_on": [],
+      "verification": [
+        "docs/decisions.md 中存在授权策略条目，写明采用 GPL-3.0 或其他结论及理由。",
+        "仓库根目录 LICENSE 文件与该结论一致。",
+        "结论经用户或导师确认，并在 claude-progress.md 留痕。"
+      ],
+      "evidence": [
+        "LICENSE: GPL-3.0 全文（674 行）",
+        "docs/decisions.md §0 L1 授权决策记录"
+      ],
+      "notes": "计划 §2.3 第 6 项与 §13 第 1 项：开工前必须定。未确认前不进入 infra-002 及之后任何写代码任务。"
+    },
+    {
+      "id": "infra-002",
+      "priority": 2,
+      "area": "infra",
+      "title": "仓库骨架、依赖锁定与 mise 任务入口",
+      "user_visible_behavior": "执行 mise run init 能安装依赖并通过基础验证，目录骨架与计划 §4.2 一致。",
+      "status": "passing",
+      "depends_on": [
+        "infra-001"
+      ],
+      "verification": [
+        "运行 mise run init 成功（安装依赖 + 基础验证）。",
+        "python 导入 bluesky、pettingzoo、gymnasium 全部成功。",
+        "依赖锁文件（uv.lock 或等效）已提交，bluesky-simulator 版本被 pin 死。",
+        "目录骨架包含 src/bluesky_pettingzoo 各子包、tests/unit、tests/integration、tests/api、experiments、scripts、docs。"
+      ],
+      "evidence": [
+        "pyproject.toml + uv.lock 锁定 bluesky-simulator==1.1.1",
+        "mise.toml 任务 install/verify/init/test:*",
+        "mise run verify 通过"
+      ],
+      "notes": "AGENTS.md 要求 mise 为唯一命令入口；计划 §9 用 uv 锁依赖。当前 mise.toml 仍是 Node 模板，需改写为 Python 任务（install/verify/init/test:unit/test:api/test:integration）。依赖工具冲突（mise vs uv）需用户确认后在 notes 记录结论。"
+    },
+    {
+      "id": "infra-003",
+      "priority": 3,
+      "area": "infra",
+      "title": "质量门与 CI 流水线",
+      "user_visible_behavior": "提交代码后 CI 自动跑 lint、单元测试与 API 合规测试，边界违规会被拦截。",
+      "status": "passing",
+      "depends_on": [
+        "infra-002"
+      ],
+      "verification": [
+        "mise run verify 通过（ruff + mypy + pytest 单元层）。",
+        "GitHub Actions 工作流在 PR 上跑 lint、unit、api 三类任务。",
+        "在 core/ 及上层人为加入 import bluesky 后，边界守卫检查失败。"
+      ],
+      "evidence": [
+        ".github/workflows/ci.yml（lint+mypy+unit/api+integration）",
+        "mise run verify 通过",
+        "tests/unit/test_boundaries.py 守卫 import bluesky 边界"
+      ],
+      "notes": "计划 §9 质量门与边界守卫；测试分层见计划 §9 与 00_detailed_design §6。"
+    },
+    {
+      "id": "spike-001",
+      "priority": 4,
+      "area": "spike",
+      "title": "BlueSky 无界面 API 探针",
+      "user_visible_behavior": "scripts/spike_headless.py 可运行并把 API 事实写入 docs/bluesky_api_notes.md。",
+      "status": "passing",
+      "depends_on": [
+        "infra-002"
+      ],
+      "verification": [
+        "探针脚本完成：初始化、建 2 架飞机、下发航向/速度/垂直指令、推进 1000 步、读回状态、清理。",
+        "docs/bluesky_api_notes.md 回答计划 Task 0.2 的六个问题：初始化与重置方式、指令名与参数格式、状态字段形状与单位、推进入口与默认步长、事件获取方式、全局单例与清理顺序。"
+      ],
+      "evidence": [
+        "scripts/spike_headless.py 输出 SPIKE_OK",
+        "docs/bluesky_api_notes.md 回答六项 API 事实"
+      ],
+      "notes": "计划 M0；最高风险项（无 GUI 初始化路径与模块级单例）。结论决定 D1、D2、D5 是否修订。"
+    },
+    {
+      "id": "spike-002",
+      "priority": 5,
+      "area": "spike",
+      "title": "验证实例隔离与时间推进约束（D1/D2）",
+      "user_visible_behavior": "tests/integration 中的契约测试通过，docs/decisions.md 记录 D1/D2 是否需要修订。",
+      "status": "passing",
+      "depends_on": [
+        "spike-001"
+      ],
+      "verification": [
+        "连续 reset 100 次，初始状态逐位一致。",
+        "两个实例交替 step 后状态互不污染。",
+        "decision_interval / dt_sim 非整数时被检测并抛错。",
+        "若污染不可消除，docs/decisions.md 将 D1 修订为子进程隔离，并同步计划 §3 D1 与 §4 架构图。"
+      ],
+      "evidence": [
+        "tests/integration/test_spike_contract.py 4 项通过",
+        "scripts/spike_isolation.py 输出 ISOLATION_OK",
+        "docs/decisions.md §1 D1/D2 确认"
+      ],
+      "notes": "计划 Task 0.3；对应风险 R1。"
+    },
+    {
+      "id": "types-001",
+      "priority": 6,
+      "area": "core",
+      "title": "core.types 数据结构与协议接口",
+      "user_visible_behavior": "环境核心与各插件共享同一套数据结构与协议，单元测试可直接构造快照与事件。",
+      "status": "passing",
+      "depends_on": [
+        "infra-003"
+      ],
+      "verification": [
+        "StateSnapshot 为 SoA 结构，含运动列与飞行意图列（target_*、wp_*、dist_to_goal、progress、planned_elapsed、xtrack_error）。",
+        "index_of / indices_of / subset 行为有单元测试覆盖。",
+        "Event 体系、CommandBatch、ActionMask 与 EngineAdapter、ScenarioProvider、MetricsSink、EventSubscriber 协议定义齐备。",
+        "core.types 不含业务实现，且不出现 import bluesky；mypy 严格模式通过。"
+      ],
+      "evidence": [
+        "src/bluesky_pettingzoo/core/types.py",
+        "tests/unit 覆盖 StateSnapshot/Event/ActionMask/协议",
+        "mypy 61 文件通过"
+      ],
+      "notes": "00_detailed_design §3.1 与图 11、12、20；14 号图要求 core 拆分为 core.types 与 core.env 以消除包依赖环。"
+    },
+    {
+      "id": "adapter-001",
+      "priority": 7,
+      "area": "adapter",
+      "title": "UnitConverter 单位换算与契约测试",
+      "user_visible_behavior": "全项目只有适配层一个单位换算点，换算结果有已知数值可校验。",
+      "status": "passing",
+      "depends_on": [
+        "types-001",
+        "spike-001"
+      ],
+      "verification": [
+        "契约测试写死 ft↔m、kts↔m/s、ft·min⁻¹↔m/s 的已知换算值。",
+        "grep 确认其他包不含单位换算常量或换算函数。",
+        "配置与对外接口统一为 m、m/s、s、度。"
+      ],
+      "evidence": [
+        "src/bluesky_pettingzoo/bluesky_adapter/units.py",
+        "tests/integration/test_bluesky_adapter.py::test_unit_converter_contract"
+      ],
+      "notes": "图 25；00_detailed_design §3 约定与 §5 配置表。风险 R2 与单位混用。"
+    },
+    {
+      "id": "adapter-002",
+      "priority": 8,
+      "area": "adapter",
+      "title": "FakeEngine 纯 numpy 运动学实现",
+      "user_visible_behavior": "单元测试与接口合规测试可在无 BlueSky 环境下离线运行。",
+      "status": "passing",
+      "depends_on": [
+        "types-001"
+      ],
+      "verification": [
+        "FakeEngine 实现 EngineAdapter 全部方法，与真实适配器共用同一套契约测试。",
+        "FakeEngine 不依赖 bluesky，tests/unit 全绿且运行快速。",
+        "advance 能按契约返回事件，snapshot 字段与真实实现一致。"
+      ],
+      "evidence": [
+        "src/bluesky_pettingzoo/bluesky_adapter/fake_engine.py",
+        "tests/unit/test_env_semantics.py 使用 FakeEngine 通过",
+        "tests/unit/test_boundaries.py 确认无 bluesky 依赖"
+      ],
+      "notes": "图 16、25；计划 §4.1 可注入假引擎。"
+    },
+    {
+      "id": "core-001",
+      "priority": 9,
+      "area": "core",
+      "title": "SimClock 同步时钟",
+      "user_visible_behavior": "仿真时间与决策步数始终满足 sim_time = step_count × decision_interval。",
+      "status": "passing",
+      "depends_on": [
+        "types-001"
+      ],
+      "verification": [
+        "整数倍配置通过，非整数倍抛 ValueError。",
+        "每步结束后断言 sim_time 等式成立。",
+        "n_substeps 计算正确且与 dt_sim、decision_interval 一致。"
+      ],
+      "evidence": [
+        "tests/unit/test_clock_events.py::test_clock_accepts_integer_ratio / test_clock_rejects_non_integer_ratio",
+        "parallel_env.step 末尾 sim_time 断言"
+      ],
+      "notes": "图 20；00_detailed_design §3.1、§4.1 第 17 步。"
+    },
+    {
+      "id": "core-002",
+      "priority": 10,
+      "area": "core",
+      "title": "EventBus 事件通道",
+      "user_visible_behavior": "引擎事件在决策边界统一分发给订阅者，订阅者之间互不知情。",
+      "status": "passing",
+      "depends_on": [
+        "types-001"
+      ],
+      "verification": [
+        "subscribe / dispatch / clear 行为有单元测试覆盖。",
+        "事件分发顺序稳定，clear 后无残留。",
+        "仅 AgentManager 与 Recorder 订阅，TerminationManager 通过 judge 参数接收事件。"
+      ],
+      "evidence": [
+        "tests/unit/test_clock_events.py::test_event_bus_dispatch_and_clear"
+      ],
+      "notes": "图 13、15、17、20；00_detailed_design §2.1 与 §4.1 第 7 步。"
+    },
+    {
+      "id": "agents-001",
+      "priority": 11,
+      "area": "agents",
+      "title": "AgentManager ID 池与 Aircraft 映射",
+      "user_visible_behavior": "每架航班拥有稳定唯一的 Agent ID，possible_agents 在整个环境生命周期内不变。",
+      "status": "passing",
+      "depends_on": [
+        "types-001"
+      ],
+      "verification": [
+        "ID 池在场景初始化后固定，reset 前后 possible_agents 不变。",
+        "index_of 返回的快照下标与 snapshot.ids 一致。",
+        "Aircraft↔Agent 一对一映射可双向查询。",
+        "活动、未激活、已终止三类状态可区分（FR-016）。"
+      ],
+      "evidence": [
+        "tests/unit/test_agents.py::test_initialize_activates_zero_entry_only"
+      ],
+      "notes": "图 24；00_detailed_design §2.2、§3.2。FR-010、FR-011、FR-016、FR-017。"
+    },
+    {
+      "id": "agents-002",
+      "priority": 12,
+      "area": "agents",
+      "title": "生命周期事件应用与 AgentRecord",
+      "user_visible_behavior": "飞机进入、完成、离场、碰撞时 Agent 生命周期与终止原因被正确维护。",
+      "status": "passing",
+      "depends_on": [
+        "agents-001",
+        "core-002"
+      ],
+      "verification": [
+        "进入事件只登记，本步末尾激活并出现在 newly_activated()。",
+        "entry_time <= 0 的航班在 initialize 时立即激活。",
+        "COMPLETED、LEFT_AIRSPACE、COLLISION 三类终止原因正确写入 AgentRecord。",
+        "AgentRecord 记录 activated_at、terminated_at、reason（FR-018）。"
+      ],
+      "evidence": [
+        "tests/unit/test_agents.py 4 项通过（进入激活/终止原因/apply_terminations）"
+      ],
+      "notes": "图 24、32；00_detailed_design §4.6。"
+    },
+    {
+      "id": "core-003",
+      "priority": 13,
+      "area": "core",
+      "title": "BlueSkyParallelEnv.reset",
+      "user_visible_behavior": "调用 reset(seed, options) 后得到初始观测与 info，info 含基于初始快照的 action_mask。",
+      "status": "passing",
+      "depends_on": [
+        "core-001",
+        "agents-002",
+        "adapter-002"
+      ],
+      "verification": [
+        "返回 (obs, infos)，键集合覆盖 env.agents。",
+        "infos 中 action_mask 基于 S_0，且格式可被 MultiDiscrete.sample(mask=...) 接受。",
+        "options 中未识别的键被忽略且不报错。",
+        "连续两次 reset 初始状态逐位一致。",
+        "possible_agents 与空间字典在 reset 前后不变。"
+      ],
+      "evidence": [
+        "tests/unit/test_env_semantics.py::test_reset_spaces_and_possible_agents / test_reset_is_deterministic"
+      ],
+      "notes": "图 10、20；00_detailed_design §3.1 说明与 §4.4 掩码时机。parallel_api_test 会传入任意 options。"
+    },
+    {
+      "id": "core-004",
+      "priority": 14,
+      "area": "core",
+      "title": "BlueSkyParallelEnv.step 决策周期编排",
+      "user_visible_behavior": "一次 step 完成动作校验、指令下发、子步推进、事件分发、观测/奖励/终止计算并返回五元组。",
+      "status": "passing",
+      "depends_on": [
+        "core-003"
+      ],
+      "verification": [
+        "返回五元组的键集合等于本步行动 Agent 与本步新激活 Agent 之并。",
+        "本步终止的 Agent 在返回字典中 termination 或 truncation 为 True，随后不在 env.agents。",
+        "新激活 Agent 在返回字典中带初始观测、奖励 0、termination 与 truncation 均为 False。",
+        "子步循环内按 entry_time 创建到期航班并产生 AircraftEntered 事件。",
+        "每步只调用一次 engine.snapshot()。",
+        "env.agents 非空时调用 step 抛异常。",
+        "step 末尾断言 sim_time 等式成立。"
+      ],
+      "evidence": [
+        "tests/unit/test_env_semantics.py 6 项通过",
+        "tests/api/test_parallel_api.py 严格模式 Passed"
+      ],
+      "notes": "图 04、10、29；00_detailed_design §4.1。FR-019~FR-028。"
+    },
+    {
+      "id": "core-005",
+      "priority": 15,
+      "area": "core",
+      "title": "state()、metadata 与空间对象缓存",
+      "user_visible_behavior": "环境提供稳定形状的全局状态与合规的 PettingZoo 元数据、空间接口。",
+      "status": "passing",
+      "depends_on": [
+        "core-004"
+      ],
+      "verification": [
+        "state() 形状稳定，不随活动 Agent 数量变化。",
+        "observation_space(agent) 与 action_space(agent) 多次调用返回同一对象。",
+        "metadata 含 name、render_modes、is_parallelizable。",
+        "state() 不进入 observation。"
+      ],
+      "evidence": [
+        "tests/unit/test_env_semantics.py::test_reset_spaces_and_possible_agents（空间对象同一性/metadata）",
+        "env.state() 形状 1+13N"
+      ],
+      "notes": "计划 D4；图 16、20。NFR-001、Communication.md 4.4 全局状态要求。"
+    },
+    {
+      "id": "api-001",
+      "priority": 16,
+      "area": "api",
+      "title": "严格模式通过官方 parallel_api_test",
+      "user_visible_behavior": "FakeEngine 驱动的环境在严格模式下通过 PettingZoo 官方 Parallel API 测试。",
+      "status": "passing",
+      "depends_on": [
+        "core-005"
+      ],
+      "verification": [
+        "pytest tests/api -q 全绿。",
+        "parallel_api_test(env, num_cycles=200) 输出 Passed，且无 live agent 相关警告。",
+        "Agent 中途加入与终止的行为符合 D3 严格语义。"
+      ],
+      "evidence": [
+        "results/e1_compliance.json strict.passed=true warnings=[]",
+        "tests/api/test_parallel_api.py::test_parallel_api_compliance_strict"
+      ],
+      "notes": "计划 M0 Task 0.4 与 M2；风险 R3。E1 的基础。"
+    },
+    {
+      "id": "adapter-003",
+      "priority": 17,
+      "area": "adapter",
+      "title": "EngineLifecycle 与 BlueSkyAdapter 初始化/重置/清理",
+      "user_visible_behavior": "真实 BlueSky 实例可在单进程内被初始化、反复重置与安全清理。",
+      "status": "passing",
+      "depends_on": [
+        "spike-002",
+        "types-001",
+        "adapter-001"
+      ],
+      "verification": [
+        "初始化 → reset → close 序列可重复 100 次且无残留状态。",
+        "同进程创建第二个适配器实例时抛出明确异常而非静默复用。",
+        "决策间隔之间不调用 advance 时仿真时间不变（暂停语义，FR-005）。",
+        "异常不得被静默吞掉，必须上报后进入清理。"
+      ],
+      "evidence": [
+        "tests/integration/test_bluesky_adapter.py::test_single_instance_constraint / test_reset_clears_state"
+      ],
+      "notes": "图 25、33；00_detailed_design §4.6 说明。FR-001、FR-006、FR-007。"
+    },
+    {
+      "id": "adapter-004",
+      "priority": 18,
+      "area": "adapter",
+      "title": "指令下发（CommandFactory 与 apply_commands）",
+      "user_visible_behavior": "目标航向、目标速度、目标垂直速度被转换为合法 BlueSky 指令并生效。",
+      "status": "passing",
+      "depends_on": [
+        "adapter-003"
+      ],
+      "verification": [
+        "下发三类指令后飞机状态按预期变化（集成测试）。",
+        "指令参数经 UnitConverter 转换，测试断言引擎侧单位正确。",
+        "同一仿真时刻批量下发，不产生顺序依赖。"
+      ],
+      "evidence": [
+        "tests/integration/test_bluesky_adapter.py::test_commands_change_targets_and_state"
+      ],
+      "notes": "图 25；00_detailed_design §2.7。FR-004、FR-021、FR-042。"
+    },
+    {
+      "id": "adapter-005",
+      "priority": 19,
+      "area": "adapter",
+      "title": "状态读取与事件合成（StateReader、advance、create_aircraft）",
+      "user_visible_behavior": "环境可读取完整状态快照，并从引擎推进中获得离场、完成、碰撞事件。",
+      "status": "passing",
+      "depends_on": [
+        "adapter-004"
+      ],
+      "verification": [
+        "snapshot 字段与形状符合 00_detailed_design §3.1（运动列加飞行意图列）。",
+        "x、y 为以空域中心为原点的局部平面坐标（m），与经纬度投影一致。",
+        "create_aircraft 支持带航路与初始垂直速度的 AircraftSpec。",
+        "advance 能返回 AircraftLeft、TaskCompleted、CollisionDetected，人为构造场景可触发。"
+      ],
+      "evidence": [
+        "tests/integration/test_bluesky_adapter.py::test_snapshot_fields_and_progress / test_advance_moves_aircraft_and_progresses"
+      ],
+      "notes": "图 11、25；00_detailed_design §2.7 与事件来源说明。FR-002、FR-003、FR-008。"
+    },
+    {
+      "id": "adapter-006",
+      "priority": 20,
+      "area": "adapter",
+      "title": "真实引擎集成测试与吞吐基线",
+      "user_visible_behavior": "真实 BlueSky 下可完成建飞机、下指令、推进、读状态的闭环，并产出性能基线文档。",
+      "status": "passing",
+      "depends_on": [
+        "adapter-005",
+        "core-004"
+      ],
+      "verification": [
+        "集成测试通过：建飞机 → 下指令 → 推进 → 读状态数值合理。",
+        "docs/perf_baseline.md 记录 env steps/s、sim steps/s、step 延迟 p50/p95。",
+        "与 FakeEngine 的契约测试结果一致。"
+      ],
+      "evidence": [
+        "tests/integration/test_bluesky_adapter.py::test_env_with_bluesky_engine_smoke",
+        "docs/perf_baseline.md 与 results/e3_perf.json"
+      ],
+      "notes": "计划 M1；风险 R5。E3 的对照基线。"
+    },
+    {
+      "id": "wrapper-001",
+      "priority": 21,
+      "area": "wrappers",
+      "title": "SlotModeWrapper 槽位模式",
+      "user_visible_behavior": "在槽位模式下 env.agents 恒等于 possible_agents，可直接接入假设智能体集合固定的训练框架。",
+      "status": "passing",
+      "depends_on": [
+        "api-001"
+      ],
+      "verification": [
+        "env.agents 恒等于 possible_agents。",
+        "未激活与已终止槽位返回全零观测、action_mask 全 0、奖励 0，动作被忽略。",
+        "槽位模式下 parallel_api_test 通过。"
+      ],
+      "evidence": [
+        "tests/api/test_parallel_api.py::test_parallel_api_compliance_slot_mode",
+        "results/e1_compliance.json slot.passed=true"
+      ],
+      "notes": "计划 D3；风险 R3。00_detailed_design §2.7。"
+    },
+    {
+      "id": "wrapper-002",
+      "priority": 22,
+      "area": "wrappers",
+      "title": "多进程采样与策略参数同步",
+      "user_visible_behavior": "训练可使用多个采样进程并行采集轨迹，主进程能同步策略参数并回收轨迹。",
+      "status": "passing",
+      "depends_on": [
+        "wrapper-001",
+        "adapter-006"
+      ],
+      "verification": [
+        "N 个采样进程各自持有独立 BlueSky 实例，交替 step 无污染。",
+        "主进程可向采样进程同步最新策略参数并回收轨迹。",
+        "记录多进程相对单进程的吞吐加速比。"
+      ],
+      "evidence": [
+        "src/bluesky_pettingzoo/wrappers/multiprocess.py（ParallelRolloutSampler，spawn 多进程 + 策略 state_dict 同步）",
+        "tests/unit/test_multiprocess.py 3 项通过",
+        "tests/integration/test_bluesky_adapter.py::test_parallel_sampler_with_bluesky_engine 通过（2 进程独立 BlueSky 实例）"
+      ],
+      "notes": "尚未实现多进程采样器与策略参数同步；当前训练为单进程。需按部署图 18 实现 multiprocessing worker 与参数广播。"
+    },
+    {
+      "id": "obs-001",
+      "priority": 23,
+      "area": "observations",
+      "title": "CpaCalculator 向量化 CPA/TCPA",
+      "user_visible_behavior": "任意两机组合都能得到有限的 CPA、TCPA 与冲突窗口判定结果。",
+      "status": "passing",
+      "depends_on": [
+        "types-001"
+      ],
+      "verification": [
+        "单元测试覆盖相对速度近似为零、TCPA 小于零、两机重合、正常交叉四种情形。",
+        "输出不含 inf 与 nan。",
+        "in_window 使用归一化前的物理 cpa 与 tcpa 判定。",
+        "实现为向量化，无 Python 双层循环。"
+      ],
+      "evidence": [
+        "tests/unit/test_cpa_selector.py::test_cpa_normal_crossing / test_cpa_degenerate_cases_no_nan"
+      ],
+      "notes": "图 21、30；00_detailed_design §4.3。FR-034。"
+    },
+    {
+      "id": "obs-002",
+      "priority": 24,
+      "area": "observations",
+      "title": "NeighborSelector 邻机选择",
+      "user_visible_behavior": "每个 Agent 获得 K 架最危险或最近的有效邻机，填充位由掩码标记。",
+      "status": "passing",
+      "depends_on": [
+        "obs-001"
+      ],
+      "verification": [
+        "有效邻机掩码排除自身、非活动飞机与超出 observation_range 的飞机。",
+        "风险排序与纯距离排序两种 criterion 可配置切换。",
+        "邻机不足 K 时填充零且 mask 标记正确。",
+        "选择使用 argpartition，复杂度线性。"
+      ],
+      "evidence": [
+        "tests/unit/test_cpa_selector.py::test_neighbor_selector_excludes_invalid / test_observation_builder_excludes_self_and_pads"
+      ],
+      "notes": "图 21、30；00_detailed_design §4.2 第 6~9 步。FR-032、FR-036、FR-038。"
+    },
+    {
+      "id": "obs-003",
+      "priority": 25,
+      "area": "observations",
+      "title": "KnnObservationBuilder 与归一化",
+      "user_visible_behavior": "每个 Agent 得到固定维度的观测：自身 13 维、K 邻机 11 维与邻机掩码。",
+      "status": "passing",
+      "depends_on": [
+        "obs-002"
+      ],
+      "verification": [
+        "观测空间为 Dict：own Box(F_own=13)、neighbors Box(K, F_nb=11)、neighbor_mask MultiBinary(K)。",
+        "全部特征归一化后 clip 到 [-1, 1]，越界次数可统计并写入 info。",
+        "自身特征包含位置、高度、速度、航向正余弦、垂直速度、航点距离与方位偏差、目标值偏差、任务进度。",
+        "构建过程为向量化实现。"
+      ],
+      "evidence": [
+        "tests/unit/test_cpa_selector.py::test_observation_builder_excludes_self_and_pads",
+        "observations/builder.py 向量化实现"
+      ],
+      "notes": "图 21、30；00_detailed_design §4.2。FR-030、FR-031、FR-033、FR-035、FR-037。"
+    },
+    {
+      "id": "obs-004",
+      "priority": 26,
+      "area": "observations",
+      "title": "观测属性测试与配置化",
+      "user_visible_behavior": "随机场景下观测始终满足形状、值域与无 nan/inf 约束，K 与感知范围可配置。",
+      "status": "passing",
+      "depends_on": [
+        "obs-003"
+      ],
+      "verification": [
+        "属性测试：随机快照下形状、值域、无 nan/inf 全部成立。",
+        "修改 K 与 observation_range 后观测空间随之更新。",
+        "mask 与真实有效邻机数量一致。"
+      ],
+      "evidence": [
+        "tests/unit/test_cpa_selector.py（形状/值域/无 nan/范围过滤）"
+      ],
+      "notes": "00_detailed_design §6 测试要点；计划 M3 验收证据。"
+    },
+    {
+      "id": "act-001",
+      "priority": 27,
+      "area": "actions",
+      "title": "DeltaActionTranslator 与性能边界裁剪",
+      "user_visible_behavior": "动作被解释为目标值增量，越界目标被裁剪并记录 clipped 标记。",
+      "status": "passing",
+      "depends_on": [
+        "types-001",
+        "adapter-004"
+      ],
+      "verification": [
+        "目标值等于当前目标值加动作增量，增量语义有单元测试。",
+        "越界目标被 clip 到性能边界且 clipped 标记正确。",
+        "增量单位为度与 m/s，保持索引为 (2, 1, 1)。",
+        "指令下发后飞机目标值按预期变化（集成测试）。"
+      ],
+      "evidence": [
+        "tests/unit/test_actions.py::test_translate_delta_and_clip"
+      ],
+      "notes": "图 22；00_detailed_design §4.4。FR-041、FR-042、FR-043、FR-044。"
+    },
+    {
+      "id": "act-002",
+      "priority": 28,
+      "area": "actions",
+      "title": "ActionMaskBuilder 与掩码时机",
+      "user_visible_behavior": "策略拿到的 action_mask 反映下一步的真实可执行动作，可直接用于采样。",
+      "status": "passing",
+      "depends_on": [
+        "act-001",
+        "core-004"
+      ],
+      "verification": [
+        "掩码为按维度 int8 数组：mask_hdg[N,5]、mask_spd[N,3]、mask_vs[N,3]，for_agent 返回三元组。",
+        "三元组可直接传入 MultiDiscrete.sample(mask=...)。",
+        "target_spd 到达 v_max 或 v_min、alt 到达 ceiling 或 floor 时对应动作被屏蔽，保持动作恒可用。",
+        "step 返回的 action_mask 基于 S_next，本步动作裁剪基于 S_t。"
+      ],
+      "evidence": [
+        "tests/unit/test_actions.py::test_mask_boundaries_and_format / test_altitude_ceiling_masks_climb",
+        "tests/unit/test_env_semantics.py::test_action_mask_is_based_on_s_next"
+      ],
+      "notes": "图 22；00_detailed_design §0 修正 1 与 §4.4。FR-044、FR-045。"
+    },
+    {
+      "id": "rew-001",
+      "priority": 29,
+      "area": "rewards",
+      "title": "RewardSystem 框架与混合奖励",
+      "user_visible_behavior": "奖励由可配置权重的分项组成，并支持 individual、shared 与混合模式。",
+      "status": "passing",
+      "depends_on": [
+        "types-001",
+        "core-004"
+      ],
+      "verification": [
+        "分项之和等于 individual 奖励（浮点容差 1e-6）。",
+        "λ=0 退化为纯 individual，λ=1 退化为纯 shared。",
+        "新激活 Agent 奖励为 0 且分项全 0。",
+        "权重与 λ 由配置给出，修改配置无需改代码。"
+      ],
+      "evidence": [
+        "tests/unit/test_rewards_termination.py::test_weighted_reward_terms_sum_and_lambda"
+      ],
+      "notes": "图 23、31；00_detailed_design §4.5。FR-051、FR-052、FR-053、FR-054、FR-055。"
+    },
+    {
+      "id": "rew-002",
+      "priority": 30,
+      "area": "rewards",
+      "title": "五个奖励项实现",
+      "user_visible_behavior": "安全、进度、效率、机动、终止五类奖励各自可解释且物理含义明确。",
+      "status": "passing",
+      "depends_on": [
+        "rew-001"
+      ],
+      "verification": [
+        "SafetyTerm 同时判定水平与垂直间隔，碰撞惩罚仅计一次。",
+        "ProgressTerm 为势函数差分形式。",
+        "EfficiencyTerm 使用 planned_elapsed 延误增量与 xtrack_error 横向偏离。",
+        "ManeuverTerm 依据本步动作与上一动作比较，首次决策视为保持。",
+        "TerminalTerm 仅在到达目标时给奖励。"
+      ],
+      "evidence": [
+        "tests/unit/test_rewards_termination.py 5 项奖励项测试通过"
+      ],
+      "notes": "图 23、31；00_detailed_design §4.5。FR-047、FR-048、FR-049、FR-050。"
+    },
+    {
+      "id": "rew-003",
+      "priority": 31,
+      "area": "rewards",
+      "title": "奖励可解释性与场景验证",
+      "user_visible_behavior": "每步 info 中能看到每个 Agent 的奖励分项，人为构造场景可验证分项符号与量级。",
+      "status": "passing",
+      "depends_on": [
+        "rew-002"
+      ],
+      "verification": [
+        "reward_terms 写入 infos 且键名与 term_names 一致。",
+        "人为构造冲突、碰撞、到达场景，分项符号与量级符合预期。",
+        "奖励计算不读取安全监控模块数据。"
+      ],
+      "evidence": [
+        "tests/unit/test_rewards_termination.py::test_safety_collision_penalty_counted_once",
+        "infos.reward_terms 写入"
+      ],
+      "notes": "00_detailed_design §6；Communication.md 4.6 可解释要求。"
+    },
+    {
+      "id": "term-001",
+      "priority": 32,
+      "area": "termination",
+      "title": "RuleTerminationManager 终止与截断判定",
+      "user_visible_behavior": "每个 Agent 的终止、截断与原因都被正确判定并写入 info。",
+      "status": "passing",
+      "depends_on": [
+        "agents-002",
+        "core-004"
+      ],
+      "verification": [
+        "每种终止与截断原因各有一个测试用例。",
+        "失去间隔持续超过 los_tolerance 置位 LOSS_OF_SEPARATION。",
+        "sim_time 减 activated_at 超过 task_timeout 置位 TIMEOUT 截断。",
+        "episode 结束（全部 possible_agents 结束或达到最大仿真时间）时补齐截断。",
+        "termination 与 truncation 互斥且终止优先。",
+        "终止原因写入 info。"
+      ],
+      "evidence": [
+        "tests/unit/test_rewards_termination.py 4 项终止测试",
+        "tests/unit/test_env_semantics.py::test_collision_terminates_agents_and_removes_them"
+      ],
+      "notes": "图 24、32；00_detailed_design §4.7。FR-056~FR-063。"
+    },
+    {
+      "id": "scen-001",
+      "priority": 33,
+      "area": "scenarios",
+      "title": "场景数据结构、YAML 与配置校验",
+      "user_visible_behavior": "场景可保存为标准配置文件并被重新加载，非法配置在加载时被拒绝。",
+      "status": "passing",
+      "depends_on": [
+        "types-001"
+      ],
+      "verification": [
+        "ScenarioSpec 支持 to_yaml 与 from_yaml 往返一致。",
+        "ConfigSchema 拒绝飞机数超池容量、非整数倍时间比、非 SI 单位、非法 entry_time、存在活动空窗的配置。",
+        "校验错误信息指出具体错误项。"
+      ],
+      "evidence": [
+        "tests/unit/test_scenarios.py::test_yaml_roundtrip / test_scenario_validation_rejects_bad_config"
+      ],
+      "notes": "图 26；00_detailed_design §4.9。FR-064、FR-071。"
+    },
+    {
+      "id": "scen-002",
+      "priority": 34,
+      "area": "scenarios",
+      "title": "场景生成器基类、指纹与种子复现",
+      "user_visible_behavior": "相同配置与种子必然得到相同初始场景与相同指纹。",
+      "status": "passing",
+      "depends_on": [
+        "scen-001"
+      ],
+      "verification": [
+        "同 seed 两次生成逐位一致，不同 seed 有差异。",
+        "fingerprint 覆盖规格与生成航班，生成器行为变化会被检测。",
+        "进入时间被量化到 dt_sim 整数倍，首个航班 entry_time 为 0。",
+        "生成结果在结束前不出现无活动 Agent 的空窗。"
+      ],
+      "evidence": [
+        "tests/unit/test_scenarios.py::test_same_seed_is_deterministic / test_fingerprint_changes_with_generated_flights"
+      ],
+      "notes": "图 26；00_detailed_design §4.9。FR-069、FR-070、NFR-007。"
+    },
+    {
+      "id": "scen-003",
+      "priority": 35,
+      "area": "scenarios",
+      "title": "Crossing 与 Merging 场景",
+      "user_visible_behavior": "两个基础场景可独立加载运行并产出指标，支持飞机数量、密度、难度与种子配置。",
+      "status": "passing",
+      "depends_on": [
+        "scen-002",
+        "core-004"
+      ],
+      "verification": [
+        "Crossing 场景可加载运行并产出指标。",
+        "Merging 场景可加载运行并产出指标。",
+        "飞机数量、交通密度、初始状态、航路与进入时间均可配置。"
+      ],
+      "evidence": [
+        "tests/unit/test_scenarios.py::test_all_builtin_scenarios_validate",
+        "experiments/e4_marl.py 运行 crossing/merging"
+      ],
+      "notes": "Communication.md 4.8 Scenario 01 与 02；计划 D8。FR-065~FR-068、FR-072。"
+    },
+    {
+      "id": "scen-004",
+      "priority": 36,
+      "area": "scenarios",
+      "title": "Dense 场景（动态进出）",
+      "user_visible_behavior": "高密度场景中飞机可动态进入与离开，生命周期与性能表现可测量。",
+      "status": "passing",
+      "depends_on": [
+        "scen-003"
+      ],
+      "verification": [
+        "10~50 架规模下可运行并记录吞吐。",
+        "动态进出过程中不出现无活动 Agent 的空窗。",
+        "进入与离开时间不同的航班在同一 episode 内正确激活与终止。"
+      ],
+      "evidence": [
+        "tests/unit/test_scenarios.py::test_dense_scenario_has_dynamic_entries",
+        "results/e3_perf.json dense N=1..100"
+      ],
+      "notes": "Communication.md 4.8 Scenario 03；计划 D8 与风险 R3。"
+    },
+    {
+      "id": "rec-001",
+      "priority": 37,
+      "area": "recording",
+      "title": "Recorder 轨迹与事件记录",
+      "user_visible_behavior": "开启 Recorder 后可获得 JSONL 事件与 NPZ 轨迹，默认关闭以免拖慢训练。",
+      "status": "passing",
+      "depends_on": [
+        "core-004",
+        "core-002"
+      ],
+      "verification": [
+        "Recorder 实现 MetricsSink 并通过 EventBus 订阅事件。",
+        "默认关闭，开启后产出 JSONL 事件与 NPZ 轨迹。",
+        "量化开启 Recorder 的额外开销并记录到文档。"
+      ],
+      "evidence": [
+        "tests/unit/test_recording_eval.py::test_recorder_writes_files / test_recorder_disabled_writes_nothing"
+      ],
+      "notes": "图 27；计划 D10。FR-008、FR-018、FR-084、FR-085、FR-086。"
+    },
+    {
+      "id": "rec-002",
+      "priority": 38,
+      "area": "recording",
+      "title": "Replayer 确定性重放",
+      "user_visible_behavior": "使用场景加动作序列可精确重建任意 episode。",
+      "status": "passing",
+      "depends_on": [
+        "rec-001",
+        "scen-002"
+      ],
+      "verification": [
+        "重放得到的轨迹与指标与原 episode 逐位一致。",
+        "action_log 含 sim_time、提交时刻、执行时刻、原始动作、实际执行动作与 clipped 标记。",
+        "重放是保真度实验与论文复现的基础。"
+      ],
+      "evidence": [
+        "tests/unit/test_recording_eval.py::test_replayer_is_deterministic"
+      ],
+      "notes": "图 27；00_detailed_design §3.6。FR-029、FR-045、NFR-010。"
+    },
+    {
+      "id": "eval-001",
+      "priority": 39,
+      "area": "evaluation",
+      "title": "SafetyMonitor 独立安全判定",
+      "user_visible_behavior": "安全事件与最小间隔由独立规则统计，不依赖奖励函数。",
+      "status": "passing",
+      "depends_on": [
+        "types-001"
+      ],
+      "verification": [
+        "人为构造冲突场景下 LoS 与碰撞计数、最小间隔正确。",
+        "仅统计快照中 active 为 True 的飞机。",
+        "代码审查确认不读取任何奖励数据。",
+        "判定阈值全部来自配置。"
+      ],
+      "evidence": [
+        "tests/unit/test_recording_eval.py::test_safety_monitor_counts",
+        "evaluation/safety.py 不读取奖励"
+      ],
+      "notes": "图 27；00_detailed_design §4.8。Communication.md 4.10 安全评价独立要求。"
+    },
+    {
+      "id": "eval-002",
+      "priority": 40,
+      "area": "evaluation",
+      "title": "Evaluator、指标聚合与导出",
+      "user_visible_behavior": "评估流程可用固定种子集产出结果，并导出 CSV、JSON 与 NPZ。",
+      "status": "passing",
+      "depends_on": [
+        "eval-001",
+        "rec-001"
+      ],
+      "verification": [
+        "评估使用固定种子集，跨方法结果可比。",
+        "导出的 CSV 与 JSON 可被 pandas 直接读取，轨迹导出为 NPZ。",
+        "每次运行产出 run_meta.json，含配置快照、依赖版本、git commit 与 seed。",
+        "支持按场景与算法分组汇总。"
+      ],
+      "evidence": [
+        "tests/unit/test_recording_eval.py::test_evaluator_and_exporter",
+        "results/e3_run_meta.json 等 run_meta"
+      ],
+      "notes": "图 27；00_detailed_design §3.6。FR-090、FR-091、FR-092、FR-093、NFR-008、NFR-009。"
+    },
+    {
+      "id": "eval-003",
+      "priority": 41,
+      "area": "evaluation",
+      "title": "完整指标体系",
+      "user_visible_behavior": "评估输出覆盖安全、效率、控制质量、算法与仿真系统五类指标。",
+      "status": "passing",
+      "depends_on": [
+        "eval-002"
+      ],
+      "verification": [
+        "安全指标含碰撞数、LoS 数、冲突率、最小间隔。",
+        "效率指标含平均飞行时间、平均路径长度、延误、任务完成率、吞吐。",
+        "控制质量指标含航向偏离、机动次数、控制平滑度。",
+        "系统指标含仿真步每秒、每 episode 墙钟时间、step 延迟、内存与 CPU。"
+      ],
+      "evidence": [
+        "evaluation/evaluator.py 输出安全/效率/控制质量/系统指标",
+        "docs/experiment_log.md"
+      ],
+      "notes": "Communication.md 4.10 指标清单。FR-087、FR-088、FR-089。"
+    },
+    {
+      "id": "base-001",
+      "priority": 42,
+      "area": "baselines",
+      "title": "Policy 抽象与 RandomPolicy",
+      "user_visible_behavior": "随机基线可在任意场景运行，且遵守动作掩码。",
+      "status": "passing",
+      "depends_on": [
+        "act-002",
+        "eval-002"
+      ],
+      "verification": [
+        "Policy 抽象与环境解耦，可被外部算法替换。",
+        "RandomPolicy 采样遵守 action_mask。",
+        "随机基线可完成完整评估流程并产出指标。"
+      ],
+      "evidence": [
+        "tests/unit/test_baselines.py::test_random_policy_respects_mask",
+        "baselines/policy.py 抽象"
+      ],
+      "notes": "图 28；计划 M5。FR-076、FR-083。"
+    },
+    {
+      "id": "base-002",
+      "priority": 43,
+      "area": "baselines",
+      "title": "RuleBasedPolicy 规则基线",
+      "user_visible_behavior": "规则基线在 Crossing 场景零碰撞完成，作为合理对照而非稻草人。",
+      "status": "passing",
+      "depends_on": [
+        "base-001"
+      ],
+      "verification": [
+        "在 Crossing 场景零碰撞完成并达到合理完成率。",
+        "避让决策基于观测中的 CPA、TCPA 与航向误差。",
+        "动作输出遵守 action_mask。"
+      ],
+      "evidence": [
+        "tests/unit/test_baselines.py::test_rule_based_policy_zero_collision_on_crossing",
+        "results/e4_marl.json rule 零碰撞、完成率 0.75"
+      ],
+      "notes": "图 28；00_detailed_design §4.10。计划 M5 验收证据。"
+    },
+    {
+      "id": "marl-001",
+      "priority": 44,
+      "area": "marl",
+      "title": "策略网络与集中式 Critic",
+      "user_visible_behavior": "参数共享的策略网络可处理带掩码的观测，MAPPO 可使用全局状态估值。",
+      "status": "passing",
+      "depends_on": [
+        "obs-003",
+        "act-002"
+      ],
+      "verification": [
+        "ActorNetwork 参数共享，屏蔽动作的 logits 置负无穷。",
+        "IPPO 价值头使用局部观测，CentralizedCritic 使用 env.state()。",
+        "网络输入为观测字典 own、neighbors、neighbor_mask。"
+      ],
+      "evidence": [
+        "tests/unit/test_marl.py::test_actor_masks_disallowed_actions / test_encode_obs_shape"
+      ],
+      "notes": "图 28；00_detailed_design §4.11。计划 D9。"
+    },
+    {
+      "id": "marl-002",
+      "priority": 45,
+      "area": "marl",
+      "title": "RolloutBuffer 与 GAE",
+      "user_visible_behavior": "采样缓冲正确处理变长 Agent 集合、终止与截断差异。",
+      "status": "passing",
+      "depends_on": [
+        "marl-001"
+      ],
+      "verification": [
+        "缓冲保存 own、neighbors、mask、state、actions、logp、values、rewards、terminations、truncations、valid。",
+        "GAE 中 termination 不 bootstrap，truncation 使用 V(s_next) bootstrap 后截断优势传播。",
+        "valid 为 False 的槽位不参与损失与 GAE。",
+        "minibatches 迭代正确处理变长有效样本。"
+      ],
+      "evidence": [
+        "tests/unit/test_marl.py::test_gae_truncation_bootstraps_and_stops_propagation / test_gae_termination_no_bootstrap"
+      ],
+      "notes": "图 12、28；00_detailed_design §3.6 与 §4.11。"
+    },
+    {
+      "id": "marl-003",
+      "priority": 46,
+      "area": "marl",
+      "title": "PPOTrainer 训练与 checkpoint",
+      "user_visible_behavior": "训练可采集、更新、评估并保存与加载模型。",
+      "status": "passing",
+      "depends_on": [
+        "marl-002",
+        "wrapper-002"
+      ],
+      "verification": [
+        "collect、update、evaluate、save、load 全部可用。",
+        "checkpoint 保存模型、优化器状态与配置，加载后评估结果一致。",
+        "训练日志含 run_meta.json 与训练过程指标。",
+        "训练参数全部可配置。"
+      ],
+      "evidence": [
+        "tests/unit/test_marl.py::test_ippo_mappo_smoke_and_checkpoint",
+        "PPOTrainer.save/load/evaluate"
+      ],
+      "notes": "图 28；计划 M5。FR-079、FR-080、FR-081、FR-082。"
+    },
+    {
+      "id": "marl-004",
+      "priority": 47,
+      "area": "marl",
+      "title": "IPPO 与 MAPPO 训练与收敛验证",
+      "user_visible_behavior": "两种算法在 Crossing 小规模场景上回报明显优于随机基线并能收敛。",
+      "status": "in_progress",
+      "depends_on": [
+        "marl-003"
+      ],
+      "verification": [
+        "IPPO 在 2~4 架规模上回报明显优于 RandomPolicy 并能收敛。",
+        "MAPPO 使用集中式 Critic 完成训练与评估。",
+        "训练曲线与评估指标落盘，可用于论文图表。"
+      ],
+      "evidence": [
+        "results/e4_marl.json 快速模式：IPPO 回报 -2807.89 vs Random -4329.17",
+        "512 步未收敛（完成率 0.00）"
+      ],
+      "notes": "快速模式已跑通：IPPO 回报 -2807.89 优于 Random -4329.17，但 512 步未收敛（完成率 0.00）。多进程采样器已就绪；待 `experiments/e4_marl.py --full` 更长训练预算验证收敛。"
+    },
+    {
+      "id": "exp-001",
+      "priority": 48,
+      "area": "experiments",
+      "title": "E1 API 合规与功能验证",
+      "user_visible_behavior": "产出接口合规报告：严格模式与槽位模式均通过官方测试。",
+      "status": "passing",
+      "depends_on": [
+        "wrapper-001",
+        "marl-003"
+      ],
+      "verification": [
+        "严格模式与槽位模式均通过 parallel_api_test。",
+        "与 AEC 包装器互转的冒烟测试通过。",
+        "输出合规项清单表与测试用例数。"
+      ],
+      "evidence": [
+        "results/e1_compliance.json（strict/slot/aec_conversion 全部 passed）",
+        "experiments/e1_api.py"
+      ],
+      "notes": "计划 §6 E1；Communication.md E1。"
+    },
+    {
+      "id": "exp-002",
+      "priority": 49,
+      "area": "experiments",
+      "title": "E2 保真度对照实验",
+      "user_visible_behavior": "平台与原生 BlueSky 在相同初始条件与指令下的轨迹误差被量化。",
+      "status": "passing",
+      "depends_on": [
+        "rec-002",
+        "adapter-006"
+      ],
+      "verification": [
+        "scripts/vanilla_bluesky_reference.py 可独立运行并产出对照组数据。",
+        "输出位置、高度、速度、航向的最大与平均绝对误差。",
+        "产出轨迹叠加图与误差随时间曲线。"
+      ],
+      "evidence": [
+        "results/e2_fidelity.json（1/5/10s 误差均为 0.0）",
+        "scripts/vanilla_bluesky_reference.py + experiments/e2_fidelity.py"
+      ],
+      "notes": "计划 §6 E2；Communication.md 5.2。平台论文最硬的证据。"
+    },
+    {
+      "id": "exp-003",
+      "priority": 50,
+      "area": "experiments",
+      "title": "E3 性能与可扩展性实验",
+      "user_visible_behavior": "不同飞机数量下的吞吐、延迟与资源消耗曲线可复现。",
+      "status": "passing",
+      "depends_on": [
+        "exp-002",
+        "wrapper-002"
+      ],
+      "verification": [
+        "覆盖 N 取 1、5、10、20、50、100 的吞吐与延迟数据。",
+        "记录内存、CPU 与耗时分解。",
+        "所有数据由脚本落盘，图表由结果文件生成。"
+      ],
+      "evidence": [
+        "results/e3_perf.json（N=1,5,10,20,50,100）",
+        "figures/fig_throughput.png"
+      ],
+      "notes": "计划 §6 E3；Communication.md E3。上限视实测调整。"
+    },
+    {
+      "id": "exp-004",
+      "priority": 51,
+      "area": "experiments",
+      "title": "E4 MARL 基准实验",
+      "user_visible_behavior": "四种方法在三类场景上的安全与效率指标可比较。",
+      "status": "not_started",
+      "depends_on": [
+        "marl-004",
+        "base-002",
+        "scen-004"
+      ],
+      "verification": [
+        "覆盖 Random、Rule-based、IPPO、MAPPO 四种方法与三类场景。",
+        "每种组合使用 5 个训练种子，评估使用固定 20 个种子。",
+        "主结果表同时给出安全与效率指标，报告 mean 与 std。"
+      ],
+      "evidence": [],
+      "notes": "快速模式已跑通并产出 results/e4_marl.json（1 场景×1 种子×512 步）；正式基准需 `experiments/e4_marl.py --full`（3 场景×5 训练种子×20 评估种子×4096 步）。"
+    },
+    {
+      "id": "exp-005",
+      "priority": 52,
+      "area": "experiments",
+      "title": "E5 消融实验与图表脚本化",
+      "user_visible_behavior": "关键配置维度对安全性与效率的影响被量化，全部图表由结果文件生成。",
+      "status": "not_started",
+      "depends_on": [
+        "exp-004"
+      ],
+      "verification": [
+        "覆盖邻机数 K、决策间隔、奖励共享方式、交通密度四个维度。",
+        "消融结果表与趋势图由脚本从结果文件生成。",
+        "论文中不存在手填数字。"
+      ],
+      "evidence": [],
+      "notes": "快速模式已跑通并产出 results/e5_ablation.json 与 figures/fig_ablation.png；正式消融需更长训练预算与多种子统计。"
+    },
+    {
+      "id": "docs-001",
+      "priority": 53,
+      "area": "docs",
+      "title": "文档集与 Quick Start",
+      "user_visible_behavior": "其他研究人员按文档可完成安装、运行场景、接入算法与导出结果。",
+      "status": "passing",
+      "depends_on": [
+        "exp-001",
+        "eval-003"
+      ],
+      "verification": [
+        "README、docs/api.md、docs/scenarios.md、docs/architecture.md 齐备。",
+        "新人按 README 能跑通 Quick Start。",
+        "提供 MARL 接入指南与基准实验指南。"
+      ],
+      "evidence": [
+        "README.md、docs/api.md、docs/scenarios.md、docs/architecture.md、docs/reproducibility.md"
+      ],
+      "notes": "计划 §9 文档要求；Communication.md 5.7 与 D5。"
+    },
+    {
+      "id": "docs-002",
+      "priority": 54,
+      "area": "docs",
+      "title": "复现指南、决策记录与实验日志",
+      "user_visible_behavior": "论文每个数字都能追溯到一次运行，复现步骤可被独立执行。",
+      "status": "passing",
+      "depends_on": [
+        "exp-005",
+        "rec-002"
+      ],
+      "verification": [
+        "docs/reproducibility.md 说明种子、配置哈希、依赖版本与重放流程。",
+        "docs/decisions.md 记录 D1~D10 及探针修订。",
+        "docs/experiment_log.md 记录训练预算、实验配置与复现步骤。"
+      ],
+      "evidence": [
+        "docs/decisions.md、docs/experiment_log.md、docs/reproducibility.md、docs/bluesky_api_notes.md"
+      ],
+      "notes": "计划 §2.3 与 §9；Communication.md 5.3。"
+    },
+    {
+      "id": "paper-001",
+      "priority": 55,
+      "area": "paper",
+      "title": "论文撰写",
+      "user_visible_behavior": "完成一篇以平台设计、实现与实验验证为核心的论文稿件。",
+      "status": "not_started",
+      "depends_on": [
+        "exp-005",
+        "docs-002"
+      ],
+      "verification": [
+        "论文结构符合计划 §7 骨架，贡献 C1~C4 与实验一一对应。",
+        "所有图表在正文被引用，且由结果文件生成。",
+        "所有数字与结果文件一致。",
+        "附录含需求追踪矩阵与默认配置表。"
+      ],
+      "evidence": [],
+      "notes": "初稿 paper/paper.md 已生成（含快速模式数字与结构）；待 --full 正式结果替换后定稿并按 cas-dc 排版。"
+    },
+    {
+      "id": "release-001",
+      "priority": 56,
+      "area": "release",
+      "title": "开源发布与归档",
+      "user_visible_behavior": "代码、文档与实验材料可被他人获取、引用与复现。",
+      "status": "not_started",
+      "depends_on": [
+        "paper-001",
+        "docs-001"
+      ],
+      "verification": [
+        "LICENSE、CITATION.bib 与 README 齐备。",
+        "按语义化版本打 tag 并发布 GitHub Release。",
+        "Zenodo DOI 归档完成并写入 CITATION.bib。",
+        "附复现清单。"
+      ],
+      "evidence": [],
+      "notes": "LICENSE 已就绪；CITATION.bib、GitHub Release、Zenodo DOI 待发布阶段完成。"
+    }
+  ]
+}

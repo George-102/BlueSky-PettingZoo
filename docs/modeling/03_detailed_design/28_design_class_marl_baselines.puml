@@ -1,0 +1,128 @@
+@startuml 28_design_class_marl_baselines
+title 详细设计类图：训练与基线
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+abstract class Policy {
+  --
+  +act(obs, action_mask) : ndarray
+}
+
+class RandomPolicy {
+  +act(obs, action_mask) : ndarray
+}
+
+class RuleBasedPolicy {
+  +t_warn : float
+  +d_sep : float
+  --
+  +act(obs, action_mask) : ndarray
+  -_next_waypoint_bearing(obs) : float
+  -_resolve_conflict(obs) : int
+}
+
+class ActorNetwork {
+  +hidden : list
+  +n_actions : int
+  --
+  +forward(obs, mask) : tuple
+}
+
+class CentralizedCritic {
+  +hidden : list
+  --
+  +forward(state) : ndarray
+}
+
+class RolloutBuffer {
+  +obs_own : float32[T, N, F_own]
+  +obs_neighbors : float32[T, N, K, F_nb]
+  +obs_neighbor_mask : bool[T, N, K]
+  +state : float32[T, S]
+  +actions : int64[T, N, 3]
+  +logp : float32[T, N]
+  +values : float32[T, N]
+  +rewards : float32[T, N]
+  +terminations : bool[T, N]
+  +truncations : bool[T, N]
+  +valid : bool[T, N]
+  +advantages : float32[T, N]
+  +returns : float32[T, N]
+  --
+  +add(obs, actions, logp, rewards, terminations, truncations, valid, values, state) : None
+  +compute_gae(gamma, lam) : None
+  +minibatches(batch_size) : iterator
+  +clear() : None
+}
+
+class PPOTrainer {
+  +gamma : float
+  +lam : float
+  +clip_eps : float
+  +lr : float
+  +epochs : int
+  +c_v : float
+  +c_e : float
+  +max_grad_norm : float
+  +minibatch_size : int
+  --
+  +collect(envs, steps) : RolloutBuffer
+  +update(buffer, epochs) : dict
+  +evaluate(env, seeds) : dict
+  +save(path) : None
+  +load(path) : None
+}
+
+class IPPOTrainer {
+  +critic_input : str
+}
+
+class MAPPOTrainer {
+  +critic_input : str
+}
+
+RandomPolicy --|> Policy
+RuleBasedPolicy --|> Policy
+IPPOTrainer --|> PPOTrainer
+MAPPOTrainer --|> PPOTrainer
+PPOTrainer *-- ActorNetwork
+PPOTrainer *-- RolloutBuffer
+MAPPOTrainer *-- CentralizedCritic
+PPOTrainer ..> Policy : 采样时调用
+
+note right of ActorNetwork
+  所有 Agent 共享一套权重
+  输入观测字典 own、neighbors、neighbor_mask
+  输出 logits，屏蔽动作置负无穷
+  IPPO 另带局部价值头，MAPPO 价值由 CentralizedCritic 输出
+end note
+
+note bottom of IPPOTrainer
+  critic_input 取 local_obs
+  价值网络使用局部观测，每个 Agent 独立估计
+end note
+
+note bottom of MAPPOTrainer
+  critic_input 取 global_state
+  价值网络使用 env.state()，集中训练分布执行
+  RolloutBuffer.state 仅在此模式写入
+end note
+
+note right of RolloutBuffer
+  valid 为 True 表示该步该槽位是活动 Agent，仅这些槽位参与损失与 GAE
+  termination 不 bootstrap
+  truncation 使用 V(s_next) bootstrap 后截断优势传播
+end note
+
+note bottom of PPOTrainer
+  checkpoint 保存模型、优化器状态与配置
+  evaluate 使用固定种子集
+end note
+
+note right of RuleBasedPolicy
+  航路跟随加冲突阈值避让
+  定位为合理基线
+  在 Crossing 场景应零碰撞完成
+end note
+@enduml

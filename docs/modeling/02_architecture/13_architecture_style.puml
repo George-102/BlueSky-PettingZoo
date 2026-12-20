@@ -1,0 +1,81 @@
+@startuml 13_architecture_style
+title 体系结构风格：分层 + 微内核插件 + 事件驱动 + 管道过滤
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+
+package "研究层" {
+  component "场景套件" as Scenarios
+  component "基线与 MARL 算法" as MARL
+  component "评估与记录" as Eval
+}
+
+package "门面层" {
+  component "BlueSkyParallelEnv" as Env
+}
+
+package "插件槽（可替换）" {
+  component "ObservationBuilder" as OB
+  component "ActionTranslator" as AT
+  component "RewardSystem" as RS
+  component "TerminationManager" as TM
+}
+
+package "调度层" {
+  component "AgentManager" as AM
+  component "SimClock" as Clock
+}
+
+package "引擎层" {
+  () "EngineAdapter" as IEA
+  component "BlueSkyAdapter" as BA
+  component "FakeEngine" as FE
+}
+
+package "事件通道" {
+  component "EventBus" as EB
+}
+
+Env --> OB
+Env --> AT
+Env --> RS
+Env --> TM
+Env --> AM
+Env --> Clock
+Env ..> IEA
+BA ..|> IEA
+FE ..|> IEA
+
+Env --> EB : 发布事件
+EB --> AM : 通知订阅者
+EB --> Eval : 通知 Recorder
+
+Scenarios --> Env
+MARL --> Env
+Eval --> Env
+
+note right of Env
+  风格一 分层
+  单向依赖，上层不得跨层访问引擎
+  门面层只做编排，不含业务计算
+end note
+
+note right of OB
+  风格二 微内核插件
+  核心只认接口，插件可按配置替换
+  新增奖励项或观测变量不改核心
+end note
+
+note right of EB
+  风格三 事件驱动
+  引擎事件统一经事件通道分发
+  AgentManager 与 Recorder 订阅
+  TerminationManager 通过 judge 参数接收事件
+end note
+
+note bottom of RS
+  风格四 管道过滤
+  快照只取一次，顺序流经观测、奖励、终止
+  过滤器不回读引擎，仅保留必要的跨步累计
+  例如 LoS 持续时长与上一动作
+end note
+@enduml

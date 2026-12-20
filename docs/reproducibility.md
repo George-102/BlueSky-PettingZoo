@@ -1,0 +1,62 @@
+# 复现指南（Reproducibility）
+
+## 1. 环境
+
+- Python ≥ 3.11（当前验证环境：Python 3.13.14，Windows）
+- 依赖锁定：`uv.lock`（`bluesky-simulator==1.1.1`、`pettingzoo>=1.26,<1.27`、`gymnasium>=1.0`、`numpy>=1.26`、`pyyaml>=6.0`）
+- 命令入口：`mise run init` / `mise run verify`
+
+## 2. 固定版本与锁定
+
+```bash
+git checkout <commit>
+mise run install       # uv sync --extra dev（训练需 --extra train）
+uv run python -c "import bluesky, pettingzoo, gymnasium; print('ok')"
+```
+
+## 3. 场景复现
+
+- 场景由 `ScenarioSpec`（含 `seed`）唯一决定；`ScenarioInstance.fingerprint` 覆盖规格与生成航班。
+- 重放前校验指纹：
+
+```python
+from bluesky_pettingzoo.recording.replay import Replayer
+record = Replayer(config=cfg, engine="fake").replay(scenario_instance, action_log)
+```
+
+若重建场景指纹不一致，`Replayer` 抛 `ValueError`。
+
+## 4. 动作重放
+
+- `BlueSkyParallelEnv` 内部保存每步 `action_log`（`sim_time`、提交时刻、执行时刻、原始动作、clipped 标记）。
+- 重放时使用 `FakeEngine` 或 `bluesky` 引擎均可；确定性来自固定 `seed`、固定 `dt_sim` 与动作序列。
+- 单元测试 `tests/unit/test_recording_eval.py::test_replayer_is_deterministic` 验证重放轨迹与原始 episode 一致。
+
+## 5. 运行元数据
+
+每次实验脚本在 `results/` 写入 `*_run_meta.json`：
+
+- `config_snapshot`：完整配置快照
+- `engine_version`：`bluesky-simulator==1.1.1`
+- `platform_version`：平台版本 + Python 版本
+- `git_commit`：当前提交
+
+`results/` 与 `figures/` 可由脚本重新生成，论文图表全部来自 `results/*.json`，不手填数字。
+
+## 6. 实验复现步骤
+
+```bash
+mise run init
+uv run python experiments/e1_api.py
+uv run python experiments/e2_fidelity.py
+uv run python experiments/e3_perf.py --engine bluesky --steps 15 --n-list 1,5,10,20,50
+uv run python experiments/e4_marl.py          # 完整：--full
+uv run python experiments/e5_ablation.py
+uv run python experiments/e6_figures.py
+```
+
+## 7. 已知复现限制
+
+- BlueSky 为进程级全局单例：同进程只允许一个 `BlueSkyAdapter`，并行需使用多进程（每进程一个实例）。
+- 性能数据依赖硬件；论文中报告时需同时给出运行环境。
+- 快速模式 E4/E5 仅用于冒烟与开发验证，论文正式结果需使用 `--full`（3 场景 × 5 训练种子 × 固定 20 评估种子）重新运行。

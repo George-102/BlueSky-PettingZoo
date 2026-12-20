@@ -1,0 +1,187 @@
+@startuml 11_domain_information_model
+title 信息域模型：问题域数据对象及其关系
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+enum AgentState {
+  PENDING
+  ACTIVE
+  TERMINATED
+}
+
+enum TerminationReason {
+  COMPLETED
+  LEFT_AIRSPACE
+  COLLISION
+  LOSS_OF_SEPARATION
+  TIMEOUT
+  ENGINE_ERROR
+}
+
+class ScenarioSpec {
+  +name : str
+  +seed : int
+  +n_aircraft : int
+  +density : str
+  +difficulty : str
+  +randomize : bool
+  +bounds : AirspaceBounds
+  +flights : list[FlightPlanSpec]
+}
+
+class AirspaceBounds {
+  +lat_min : float
+  +lat_max : float
+  +lon_min : float
+  +lon_max : float
+  +alt_min : float
+  +alt_max : float
+}
+
+class FlightPlanSpec {
+  +flight_id : str
+  +entry_time : float
+  +cruise_speed : float
+  +cruise_alt : float
+  +waypoints : list[Waypoint]
+}
+
+class Waypoint {
+  +lat : float
+  +lon : float
+  +alt : float
+  +speed : float
+}
+
+class Aircraft {
+  +aircraft_id : str
+  +lat : float
+  +lon : float
+  +alt : float
+  +gs : float
+  +hdg : float
+  +vs : float
+}
+
+class Agent {
+  +agent_id : str
+  +state : AgentState
+  +activated_at : float
+  +terminated_at : float
+  +reason : TerminationReason
+}
+
+class AgentPool {
+  +possible_agents : list
+}
+
+class StateSnapshot {
+  +sim_time : float
+  +ids : list
+  +x : ndarray
+  +y : ndarray
+  +alt : ndarray
+  +gs : ndarray
+  +hdg : ndarray
+  +vs : ndarray
+  +active : ndarray
+  +target_hdg : ndarray
+  +target_spd : ndarray
+  +target_alt : ndarray
+  +target_vs : ndarray
+  +wp_x : ndarray
+  +wp_y : ndarray
+  +wp_alt : ndarray
+  +dist_to_goal : ndarray
+  +progress : ndarray
+  +planned_elapsed : ndarray
+  +xtrack_error : ndarray
+}
+
+class Command {
+  +target_hdg : float
+  +target_spd : float
+  +target_vs : float
+}
+
+abstract class Event {
+  +sim_time : float
+  +aircraft_id : str
+}
+
+class AircraftEntered
+class AircraftLeft
+class TaskCompleted
+class CollisionDetected
+class SeparationLost
+
+AircraftEntered --|> Event
+AircraftLeft --|> Event
+TaskCompleted --|> Event
+CollisionDetected --|> Event
+SeparationLost --|> Event
+
+class Observation {
+  +own : ndarray
+  +neighbors : ndarray
+  +neighbor_mask : ndarray
+}
+
+class RewardTerms {
+  +safety : float
+  +efficiency : float
+  +progress : float
+  +maneuver : float
+  +terminal : float
+}
+
+class EpisodeRecord {
+  +episode_id : int
+  +seed : int
+  +scenario_fingerprint : str
+  +steps : int
+  +metrics : dict
+}
+
+class RunMeta {
+  +config_snapshot : dict
+  +engine_version : str
+  +platform_version : str
+  +git_commit : str
+}
+
+ScenarioSpec "1" *-- "1" AirspaceBounds : 界定空域
+ScenarioSpec "1" *-- "1..*" FlightPlanSpec : 定义航班
+FlightPlanSpec "1" *-- "2..*" Waypoint : 由航点组成
+FlightPlanSpec "1" ..> "1" Aircraft : 生成物理飞机
+
+AgentPool "1" o-- "0..*" Agent : 容纳
+Agent "1" --> "1" Aircraft : 一对一映射
+
+StateSnapshot "1" ..> "0..*" Aircraft : 批量采样
+Agent "1" --> "0..1" Command : 每周期下发
+Agent "1" --> "1" Observation : 每周期接收
+Agent "1" --> "1" RewardTerms : 每周期获得
+
+EpisodeRecord "1" *-- "0..*" Event : 记录
+EpisodeRecord "1" ..> "1" RunMeta : 关联（每次运行共享）
+
+note right of Agent
+  Agent 与 Aircraft 必须分离
+  一个是决策实体，一个是物理对象
+end note
+
+note bottom of StateSnapshot
+  快照是环境内部唯一的状态视图
+  所有语义组件只读快照，不直接访问引擎
+  x/y 为以空域中心为原点的局部平面坐标（m）
+  target_*、wp_*、progress、planned_elapsed 为飞行意图列
+end note
+
+note bottom of Event
+  AircraftEntered 由环境按进入计划创建飞机时产生
+  AircraftLeft、TaskCompleted、CollisionDetected 由适配层 advance 返回
+  SeparationLost 由安全监控与终止判定基于快照产生
+end note
+@enduml

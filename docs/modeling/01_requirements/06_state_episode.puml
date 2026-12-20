@@ -1,0 +1,52 @@
+@startuml 06_state_episode
+title 状态图：环境与 Episode 状态
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+
+[*] --> Created : 创建环境实例
+
+state "已创建" as Created
+Created : possible_agents 与空间字典已固定
+Created : 尚未产生任何仿真状态
+
+state "已重置" as Ready
+Ready : 场景已生成且指纹已记录
+Ready : 仿真时间为零
+Ready : 初始观测与 action_mask 已返回
+
+state "运行中" as Running
+Running : 每次 step 推进一个决策间隔
+Running : Agent 可动态增减
+Running : step 前置条件为 env.agents 非空
+
+state "已结束" as Finished
+Finished : 所有 possible_agents 已终止或截断 或 全局超时
+
+state "故障" as Faulted
+Faulted : 引擎异常被捕获并报告
+
+state "已关闭" as Closed
+Closed : 仿真资源已释放
+
+Created --> Ready : reset(seed)
+Created --> Closed : close()
+Ready --> Ready : reset(seed)
+Ready --> Running : step(actions)
+Running --> Running : step(actions)
+Running --> Ready : reset(seed) 重新开始
+Running --> Finished : 所有 possible_agents 终止/截断 或 全局超时
+Running --> Faulted : 引擎异常
+Running --> Closed : close()
+Faulted --> Ready : reset(seed) 重建引擎
+Faulted --> Closed : close()
+Finished --> Ready : reset(seed)
+Ready --> Closed : close()
+Finished --> Closed : close()
+Closed --> [*]
+
+note right of Running
+  仿真时间 = 决策步数 x 决策间隔
+  该等式在每一步结束后校验
+  结束前不出现无活动 Agent 的空窗
+end note
+@enduml

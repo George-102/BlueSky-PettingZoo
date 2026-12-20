@@ -1,0 +1,62 @@
+@startuml 30_algorithm_observation
+title 算法流程：观测构建与 CPA TCPA
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+
+partition "构建观测" {
+  start
+  :取活动 Agent 在快照中的下标 idx = S.indices_of(active_ids);
+  :构建自身特征向量（F_own 等于 13）;
+  note right
+    位置 高度 速度 航向正余弦 垂直速度
+    到下一航点距离与方位偏差
+    目标值偏差与任务进度
+  end note
+
+  :广播计算相对位置与相对速度;
+  note right
+    一次广播得到 N 乘 M 矩阵
+    禁止 Python 双层循环
+  end note
+
+  :构造有效邻机掩码;
+  note right
+    排除自身 非活动飞机与感知范围外飞机
+    无效候选不参与排序
+  end note
+
+  partition "CPA TCPA 计算" {
+    :计算相对速度模方;
+    if (相对速度近似为零?) then (是)
+      :tcpa 置零;
+      :cpa 取当前距离;
+    else (否)
+      :tcpa 等于负的相对位置点乘相对速度除以模方;
+      if (tcpa 小于零?) then (是)
+        :tcpa 截断为零;
+        :cpa 取当前距离;
+      else (否)
+        :cpa 取最近点距离;
+      endif
+    endif
+    :归一化并截断到零一区间;
+    :判定是否处于冲突窗口;
+  }
+
+  :按风险评分排序并选出 K 个有效邻机;
+  note right
+    无效候选风险置负无穷
+    先 argpartition 再对选中项排序
+  end note
+  :不足 K 时填充零并置位掩码;
+  :归一化并截断到负一到一;
+  :统计越界次数;
+  :返回观测字典;
+  note right
+    不变式 输出不含 inf 与 nan
+    退化情形包括相对速度为零 已过最近点 两机重合
+    复杂度为 N 乘 M 广播加线性选择
+  end note
+  stop
+}
+@enduml

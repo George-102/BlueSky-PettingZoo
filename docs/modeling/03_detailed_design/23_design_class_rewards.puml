@@ -1,0 +1,108 @@
+@startuml 23_design_class_rewards
+title 详细设计类图：奖励子系统
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+abstract class RewardSystem {
+  --
+  +compute(snap, prev, events, active_ids, actions) : tuple
+  +term_names() : list
+}
+
+class WeightedRewardSystem {
+  +weights : dict
+  +lam : float
+  --
+  +compute(snap, prev, events, active_ids, actions) : tuple
+}
+
+abstract class RewardTerm {
+  +name : str
+  --
+  +compute(snap, prev, events, idx, actions) : ndarray
+}
+
+class SafetyTerm {
+  +d_sep_h : float
+  +d_sep_v : float
+  +alpha : float
+  +c_collision : float
+  --
+  +compute(snap, prev, events, idx, actions) : ndarray
+}
+
+class EfficiencyTerm {
+  +scale_delay : float
+  +scale_xtrack : float
+  --
+  +compute(snap, prev, events, idx, actions) : ndarray
+}
+
+class ProgressTerm {
+  +d_max : float
+  +gamma : float
+  --
+  +compute(snap, prev, events, idx, actions) : ndarray
+  +potential(snap, idx) : ndarray
+}
+
+class ManeuverTerm {
+  +beta : float
+  -_prev_action : dict
+  --
+  +compute(snap, prev, events, idx, actions) : ndarray
+}
+
+class TerminalTerm {
+  +r_goal : float
+  --
+  +compute(snap, prev, events, idx, actions) : ndarray
+}
+
+WeightedRewardSystem --|> RewardSystem
+WeightedRewardSystem o-- "1..*" RewardTerm : 权重由配置给出
+SafetyTerm --|> RewardTerm
+EfficiencyTerm --|> RewardTerm
+ProgressTerm --|> RewardTerm
+ManeuverTerm --|> RewardTerm
+TerminalTerm --|> RewardTerm
+
+note right of WeightedRewardSystem
+  r_ind 等于各项加权之和
+  r_final 等于 (1 减 lam) 乘 r_ind 加 lam 乘 mean
+  分项之和必须等于 r_ind
+  仅对本步行动 Agent 计算，新激活 Agent 奖励为 0
+end note
+
+note bottom of ProgressTerm
+  势函数差分形式
+  r 等于 gamma 乘 phi(next) 减 phi(prev)
+  势函数为到目标距离的负归一化值
+  不改变最优策略
+end note
+
+note right of SafetyTerm
+  同时判定水平与垂直间隔
+  间隔不足用 hinge 惩罚
+  冲突窗口内用指数惩罚
+  碰撞事件给大额惩罚，且仅在此处计一次
+end note
+
+note bottom of EfficiencyTerm
+  延误等于当前仿真时间减 planned_elapsed
+  每步延误增量除以 scale_delay 后取负
+  横向偏离 xtrack_error 除以 scale_xtrack 后取负
+end note
+
+note right of ManeuverTerm
+  需要本步动作与上一动作比较
+  上一动作按 Agent 保存在 _prev_action
+  首次决策的上一动作视为保持
+end note
+
+note bottom of TerminalTerm
+  仅在本步到达目标航点时给 +r_goal
+  碰撞惩罚由 SafetyTerm 统一计入，不重复惩罚
+end note
+@enduml

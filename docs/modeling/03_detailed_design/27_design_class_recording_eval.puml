@@ -1,0 +1,135 @@
+@startuml 27_design_class_recording_eval
+title 详细设计类图：记录与评估
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+interface MetricsSink {
+  +on_step(snap, obs, rewards, terms, terminations, truncations, infos) : None
+  +on_episode_end(record) : None
+  +flush() : None
+}
+
+class Recorder {
+  +enabled : bool
+  -_traj : TrajectoryStore
+  -_events : EventLog
+  --
+  +on_events(events, sim_time) : None
+  +on_step(...) : None
+  +on_episode_end(record) : None
+  +flush() : None
+}
+
+class TrajectoryStore {
+  +t : float64[T]
+  +x : float64[T, N]
+  +y : float64[T, N]
+  +alt : float64[T, N]
+  +hdg : float64[T, N]
+  +gs : float64[T, N]
+  +vs : float64[T, N]
+  --
+  +append(snap) : None
+  +to_npz(path) : None
+}
+
+class EventLog {
+  +events : list
+  --
+  +append(event) : None
+  +to_json(path) : None
+}
+
+class Replayer {
+  --
+  +replay(scenario, action_log) : EpisodeRecord
+}
+
+class EpisodeRecord {
+  +episode_id : int
+  +seed : int
+  +scenario_fingerprint : str
+  +steps : int
+  +metrics : dict
+  +action_log : list
+}
+
+class RunMeta {
+  +config_snapshot : dict
+  +engine_version : str
+  +platform_version : str
+  +git_commit : str
+}
+
+class Evaluator {
+  +seeds : list
+  --
+  +run(env, policy) : list
+  +aggregate(records) : dict
+}
+
+class SafetyMonitor {
+  +sep_horizontal : float
+  +sep_vertical : float
+  +col_horizontal : float
+  +col_vertical : float
+  --
+  +update(snap) : None
+  +events() : list
+  +summary() : dict
+}
+
+class MetricsAggregator {
+  --
+  +mean_std(values) : tuple
+  +confidence_interval(values, level) : tuple
+  +group_by(records, key) : dict
+}
+
+class Exporter {
+  --
+  +to_csv(records, path) : None
+  +to_json(records, path) : None
+  +to_npz(trajectories, path) : None
+}
+
+Recorder ..|> MetricsSink
+Recorder *-- TrajectoryStore
+Recorder *-- EventLog
+Replayer ..> EpisodeRecord : 重建
+EpisodeRecord ..> RunMeta : 关联（每次运行共享）
+Evaluator o-- SafetyMonitor
+Evaluator ..> MetricsAggregator
+Evaluator ..> Exporter
+Evaluator ..> EpisodeRecord : 读取
+
+note right of SafetyMonitor
+  判定阈值来自配置
+  仅统计快照中 active 为 True 的飞机
+  不读取任何奖励数据
+  安全评价与奖励完全解耦
+end note
+
+note bottom of Recorder
+  默认关闭
+  订阅 EventBus，通过 on_events 记录事件
+  开启后单独量化其性能开销
+end note
+
+note right of Replayer
+  输入场景加动作序列
+  精确重建任意 episode
+  保真度实验与复现的基础
+end note
+
+note bottom of Evaluator
+  run 同时记录墙钟时间、仿真步数与吞吐量
+  评估统一使用固定种子集
+end note
+
+note bottom of EpisodeRecord
+  action_log 每项记录 sim_time、提交时刻、执行时刻
+  以及原始动作、实际执行动作与 clipped 标记
+end note
+@enduml

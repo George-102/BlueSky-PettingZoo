@@ -1,0 +1,39 @@
+@startuml 07_activity_training
+title 活动图：MARL 训练主循环
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+
+start
+:读取训练配置与随机种子;
+:创建训练环境与评估环境;
+:初始化策略网络与优化器;
+:写入 run_meta.json（配置快照 依赖版本 代码版本 种子）;
+
+repeat
+  fork
+    :采样进程 1 加载策略副本并采集轨迹;
+  fork again
+    :采样进程 2 加载策略副本并采集轨迹;
+  fork again
+    :采样进程 N 加载策略副本并采集轨迹;
+  end fork
+
+  :汇总轨迹并计算优势;
+  :更新策略网络;
+  :同步最新策略参数到采样进程;
+  :记录训练指标;
+
+  if (到达评估间隔?) then (是)
+    :在独立评估进程的固定评估种子集上评估;
+    :记录安全性与效率指标;
+  endif
+
+  if (到达保存间隔?) then (是)
+    :保存模型 优化器状态与配置;
+  endif
+repeat while (未达到训练步数上限?) is (是)
+->否;
+
+:保存最终模型与训练日志;
+stop
+@enduml

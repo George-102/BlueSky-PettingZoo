@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Results / artifacts（results/*.json 与 figures/*.png 入库作为论文证据；大文件不入库）
+*.npz
+*.pt
+*.jsonl
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.screenshots/
+
+# WorkBuddy local project data
+.workbuddy/

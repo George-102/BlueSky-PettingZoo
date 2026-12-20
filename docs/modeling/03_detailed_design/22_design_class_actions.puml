@@ -1,0 +1,88 @@
+@startuml 22_design_class_actions
+title 详细设计类图：动作子系统
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+abstract class ActionTranslator {
+  --
+  +space() : Space
+  +translate(actions, snap) : CommandBatch
+  +mask(snap) : ActionMask
+}
+
+class DeltaActionTranslator {
+  +heading_delta : list
+  +speed_delta : list
+  +vs_delta : list
+  --
+  +space() : Space
+  +translate(actions, snap) : CommandBatch
+  +mask(snap) : ActionMask
+}
+
+class PerformanceLimits {
+  +v_min : float
+  +v_max : float
+  +alt_floor : float
+  +alt_ceiling : float
+  +vs_min : float
+  +vs_max : float
+  +turn_rate : float
+  --
+  +clip(target) : ndarray
+  +is_clipped(target) : ndarray
+}
+
+class ActionMaskBuilder {
+  --
+  +build(snap, limits) : ActionMask
+}
+
+class ActionMask <<SoA>> {
+  +mask_hdg : int8[N, 5]
+  +mask_spd : int8[N, 3]
+  +mask_vs : int8[N, 3]
+  --
+  +for_agent(i) : tuple
+}
+
+class CommandBatch <<SoA>> {
+  +target_hdg : float64[N]
+  +target_spd : float64[N]
+  +target_vs : float64[N]
+  +clipped : bool[N, 3]
+  --
+  +from_actions(actions, snap, limits) : CommandBatch
+}
+
+DeltaActionTranslator --|> ActionTranslator
+DeltaActionTranslator *-- PerformanceLimits
+DeltaActionTranslator *-- ActionMaskBuilder
+DeltaActionTranslator ..> CommandBatch : 产出
+ActionMaskBuilder ..> ActionMask : 产出
+
+note right of DeltaActionTranslator
+  动作空间 MultiDiscrete([5, 3, 3])
+  语义为增量调整目标值
+  目标值等于当前目标值加上动作增量
+  保持动作索引为 (2, 1, 1)
+  heading_delta 单位度，speed_delta 与 vs_delta 单位 m/s
+end note
+
+note bottom of ActionMaskBuilder
+  输出按维度的 int8 掩码，1 表示允许，0 表示屏蔽
+  单个 Agent 通过 for_agent 返回三元组
+  (int8[5], int8[3], int8[3])，兼容 MultiDiscrete.sample(mask=...)
+  航向维度恒可用，保持动作恒可用
+  target_spd 达到 v_max 屏蔽加速，达到 v_min 屏蔽减速
+  alt 达到 ceiling 屏蔽爬升，达到 floor 屏蔽下降
+end note
+
+note right of CommandBatch
+  clipped 标记随 info 返回
+  原始动作与实际执行动作都可记录
+  本步返回的 action_mask 由 mask(S_next) 生成，供下一步决策
+  本步动作裁剪使用 mask(S_t)
+end note
+@enduml

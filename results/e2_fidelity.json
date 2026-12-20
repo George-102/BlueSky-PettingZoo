@@ -1,0 +1,79 @@
+{
+  "intervals": {
+    "1.0": {
+      "steps": 60,
+      "error": {
+        "x": {
+          "max_abs": 0.0,
+          "mean_abs": 0.0
+        },
+        "y": {
+          "max_abs": 0.0,
+          "mean_abs": 0.0
+        },
+        "alt": {
+          "max_abs": 0.0,
+          "mean_abs": 0.0
+        },
+        "gs": {
+          "max_abs": 0.0,
+          "mean_abs": 0.0
+        },
+        "hdg": {
+          "max_abs": 0.0,
+          "mean_abs": 0.0
+        }
+      }
+    },
+    "5.0": {
+      "steps": 12,
+      "error": {
+        "x": {
+          "max_abs": 0.0,
+          "mean_abs": 0.0
+        },
+        "y": {
+          "max_abs": 0.0,
+          "mean_abs": 0.0
+        },
+        "alt": {
+          "max_abs": 0.0,
+          "mean_abs": 0.0
+        },
+        "gs": {
+          "max_abs": 0.0,
+          "mean_abs": 0.0
+        },
+        "hdg": {
+          "max_abs": 0.0,
+          "mean_abs": 0.0
+        }
+      }
+    },
+    "10.0": {
+      "steps": 6,
+      "error": {
+        "x": {
+          "max_abs": 0.0,
+          "mean_abs": 0.0
+        },
+        "y": {
+          "max_abs": 0.0,
+          "mean_abs": 0.0
+        },
+        "alt": {
+          "max_abs": 0.0,
+          "mean_abs": 0.0
+        },
+        "gs": {
+          "max_abs": 0.0,
+          "mean_abs": 0.0
+        },
+        "hdg": {
+          "max_abs": 0.0,
+          "mean_abs": 0.0
+        }
+      }
+    }
+  }
+}

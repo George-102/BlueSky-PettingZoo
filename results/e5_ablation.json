@@ -1,0 +1,261 @@
+{
+  "dimensions": {
+    "neighbor_k": [
+      {
+        "k": 1,
+        "metrics": {
+          "collision_count": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "los_count": {
+            "mean": 0.3333333333333333,
+            "std": 0.4714045207910317
+          },
+          "task_completion_rate": {
+            "mean": 0.75,
+            "std": 0.2041241452319315
+          },
+          "episode_return": {
+            "mean": -3690.1447339969905,
+            "std": 1784.4934649227432
+          }
+        }
+      },
+      {
+        "k": 3,
+        "metrics": {
+          "collision_count": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "los_count": {
+            "mean": 0.3333333333333333,
+            "std": 0.4714045207910317
+          },
+          "task_completion_rate": {
+            "mean": 0.75,
+            "std": 0.2041241452319315
+          },
+          "episode_return": {
+            "mean": -3690.161400663657,
+            "std": 1784.4714273205789
+          }
+        }
+      },
+      {
+        "k": 5,
+        "metrics": {
+          "collision_count": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "los_count": {
+            "mean": 0.3333333333333333,
+            "std": 0.4714045207910317
+          },
+          "task_completion_rate": {
+            "mean": 0.75,
+            "std": 0.2041241452319315
+          },
+          "episode_return": {
+            "mean": -3690.161400663657,
+            "std": 1784.4714273205789
+          }
+        }
+      },
+      {
+        "k": 10,
+        "metrics": {
+          "collision_count": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "los_count": {
+            "mean": 0.3333333333333333,
+            "std": 0.4714045207910317
+          },
+          "task_completion_rate": {
+            "mean": 0.75,
+            "std": 0.2041241452319315
+          },
+          "episode_return": {
+            "mean": -3690.161400663657,
+            "std": 1784.4714273205789
+          }
+        }
+      }
+    ],
+    "decision_interval": [
+      {
+        "decision_interval": 1.0,
+        "metrics": {
+          "collision_count": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "los_count": {
+            "mean": 0.3333333333333333,
+            "std": 0.4714045207910317
+          },
+          "task_completion_rate": {
+            "mean": 0.6666666666666666,
+            "std": 0.23570226039551584
+          },
+          "episode_return": {
+            "mean": -12764.99460687866,
+            "std": 4251.7066184631185
+          }
+        }
+      },
+      {
+        "decision_interval": 5.0,
+        "metrics": {
+          "collision_count": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "los_count": {
+            "mean": 0.3333333333333333,
+            "std": 0.4714045207910317
+          },
+          "task_completion_rate": {
+            "mean": 0.75,
+            "std": 0.2041241452319315
+          },
+          "episode_return": {
+            "mean": -3690.161400663657,
+            "std": 1784.4714273205789
+          }
+        }
+      },
+      {
+        "decision_interval": 10.0,
+        "metrics": {
+          "collision_count": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "los_count": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "task_completion_rate": {
+            "mean": 0.75,
+            "std": 0.3535533905932738
+          },
+          "episode_return": {
+            "mean": -1980.0638419186678,
+            "std": 1048.2196936109842
+          }
+        }
+      }
+    ],
+    "reward_lambda": [
+      {
+        "lambda": 0.0,
+        "metrics": {
+          "episode_return": {
+            "mean": -1650.9300319349013,
+            "std": 133.6960710145487
+          },
+          "task_completion_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          }
+        }
+      },
+      {
+        "lambda": 0.5,
+        "metrics": {
+          "episode_return": {
+            "mean": -1268.4132746830182,
+            "std": 217.34944682621529
+          },
+          "task_completion_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          }
+        }
+      },
+      {
+        "lambda": 1.0,
+        "metrics": {
+          "episode_return": {
+            "mean": -1452.6417787956416,
+            "std": 491.32542824748714
+          },
+          "task_completion_rate": {
+            "mean": 0.0,
+            "std": 0.0
+          }
+        }
+      }
+    ],
+    "traffic_density": [
+      {
+        "n_aircraft": 2,
+        "metrics": {
+          "collision_count": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "los_count": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "task_completion_rate": {
+            "mean": 0.3333333333333333,
+            "std": 0.4714045207910317
+          },
+          "episode_return": {
+            "mean": -1091.3250289332345,
+            "std": 450.1664571790991
+          }
+        }
+      },
+      {
+        "n_aircraft": 4,
+        "metrics": {
+          "collision_count": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "los_count": {
+            "mean": 0.3333333333333333,
+            "std": 0.4714045207910317
+          },
+          "task_completion_rate": {
+            "mean": 0.75,
+            "std": 0.2041241452319315
+          },
+          "episode_return": {
+            "mean": -3690.161400663657,
+            "std": 1784.4714273205789
+          }
+        }
+      },
+      {
+        "n_aircraft": 6,
+        "metrics": {
+          "collision_count": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "los_count": {
+            "mean": 1.0,
+            "std": 0.816496580927726
+          },
+          "task_completion_rate": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "episode_return": {
+            "mean": -1350.853745840561,
+            "std": 617.7150289905984
+          }
+        }
+      }
+    ]
+  }
+}

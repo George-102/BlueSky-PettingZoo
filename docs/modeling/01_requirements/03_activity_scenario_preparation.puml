@@ -1,0 +1,38 @@
+@startuml 03_activity_scenario_preparation
+title 活动图：准备仿真场景（配置驱动与可复现）
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+
+start
+:选择场景来源;
+
+if (使用预置场景?) then (是)
+  :选择 Crossing / Merging / Dense;
+  :读取场景配置文件;
+else (否)
+  :编写或修改 YAML 配置;
+  :设定飞机数量、进入时间、航路、交通密度;
+endif
+
+:校验配置合法性;
+note right
+  飞机数量不得超过 ID 池容量
+  决策间隔与仿真步长之比必须为整数
+  全部数值统一采用国际单位制
+  首个航班 entry_time 为 0 且全部进入时刻早于最大仿真时间
+  进入时刻为 dt_sim 的整数倍且不出现无活动 Agent 的空窗
+end note
+
+if (配置合法?) then (是)
+else (否)
+  :报告具体错误项;
+  stop
+endif
+
+:设定随机种子并写入 ScenarioSpec;
+:按 seed 生成初始航班与空域状态;
+:计算场景指纹（覆盖规格与生成航班）并记录;
+
+:返回场景对象;
+stop
+@enduml

@@ -1,0 +1,115 @@
+@startuml 26_design_class_scenarios
+title 详细设计类图：场景与配置
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+class ScenarioSpec {
+  +name : str
+  +seed : int
+  +n_aircraft : int
+  +density : str
+  +difficulty : str
+  +bounds : AirspaceBounds
+  +flights : list
+  +randomize : bool
+  --
+  +to_yaml(path) : None
+  +{static} from_yaml(path) : ScenarioSpec
+}
+
+class AirspaceBounds {
+  +lat_min : float
+  +lat_max : float
+  +lon_min : float
+  +lon_max : float
+  +alt_min : float
+  +alt_max : float
+}
+
+class FlightPlanSpec {
+  +flight_id : str
+  +entry_time : float
+  +cruise_speed : float
+  +cruise_alt : float
+  +waypoints : list
+}
+
+class ScenarioInstance {
+  +spec : ScenarioSpec
+  +flights : list
+  +fingerprint : str
+}
+
+abstract class ScenarioGenerator {
+  --
+  +generate(spec) : ScenarioInstance
+  +validate(spec) : None
+}
+
+class CrossingScenario
+class MergingScenario
+class DenseScenario
+
+class ScenarioRegistry {
+  -_generators : dict
+  --
+  +register(name, generator) : None
+  +list_scenarios() : list
+  +build(name, seed, **overrides) : ScenarioInstance
+  +fingerprint(instance) : str
+}
+
+class EnvConfig {
+  +simulation : dict
+  +observation : dict
+  +action : dict
+  +reward : dict
+  +termination : dict
+  +scenario : dict
+}
+
+class ConfigSchema {
+  --
+  +validate(config) : None
+  +apply_defaults(config) : EnvConfig
+}
+
+ScenarioSpec *-- AirspaceBounds
+ScenarioSpec *-- "1..*" FlightPlanSpec
+ScenarioInstance *-- ScenarioSpec
+CrossingScenario --|> ScenarioGenerator
+MergingScenario --|> ScenarioGenerator
+DenseScenario --|> ScenarioGenerator
+ScenarioRegistry o-- ScenarioGenerator
+ScenarioRegistry ..> ScenarioInstance : 产出
+ConfigSchema ..> EnvConfig : 产出
+EnvConfig ..> ScenarioSpec : 提供参数
+
+note right of ScenarioRegistry
+  seed 写入 ScenarioSpec，生成器使用 default_rng(spec.seed)
+  fingerprint 为规范化 JSON（规格字段加生成航班）的 sha256 前 16 位
+  相同 spec 必然得到相同指纹与相同初始场景
+end note
+
+note bottom of ScenarioGenerator
+  生成使用 numpy 默认随机数发生器
+  抖动项包括角度、位置、进入时间、速度
+  进入时间量化到 dt_sim 整数倍
+  validate 校验飞机数上限、整数倍关系、SI 单位
+  首个航班 entry_time 为 0，全部进入时刻早于最大仿真时间
+  生成结果需保证结束前不出现无活动 Agent 的空窗
+end note
+
+note right of ConfigSchema
+  校验项包括飞机数上限
+  决策间隔与仿真步长的整数倍关系
+  单位与坐标系一致性
+  奖励权重与终止阈值合法性
+end note
+
+note bottom of EnvConfig
+  observation、action、reward、termination 各节按子系统
+  解析为对应配置对象，例如 ObservationConfig
+end note
+@enduml

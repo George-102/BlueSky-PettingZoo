@@ -1,0 +1,59 @@
+@startuml 05_state_agent_lifecycle
+title 状态图：单个 Agent 的生命周期
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+
+[*] --> Pending : 场景生成航班并分配稳定 Agent ID
+
+state "待激活" as Pending
+Pending : 飞机尚未进入空域
+Pending : 不在 env.agents 中
+Pending : 不接收动作
+
+state "活动" as Active
+Active : 位于 env.agents 中
+Active : 每个决策周期接收动作并返回观测
+
+Pending --> Active : 进入空域且到达决策边界（entry_time <= 0 在 reset 时立即激活）
+Active --> Active : 提交动作并获得新观测
+
+state "任务完成" as Completed
+state "离开空域" as Left
+state "碰撞终止" as Collided
+state "失去间隔" as SeparationLost
+state "超时截断" as Timeout
+state "引擎异常" as EngineError
+
+Active --> Completed : 到达目标航点
+Active --> Left : 正常离开任务空域
+Active --> Collided : 发生碰撞
+Active --> SeparationLost : 失去间隔持续超过容忍时间
+Active --> Timeout : 超过个体任务时限或 Episode 达到最大仿真时间
+Active --> EngineError : 引擎异常终止
+
+state "已终止" as Ended
+Completed --> Ended
+Left --> Ended
+Collided --> Ended
+SeparationLost --> Ended
+Timeout --> Ended
+EngineError --> Ended
+
+Ended : 从 env.agents 移除
+Ended : 终止原因写入 info
+Ended : possible_agents 保持不变
+
+Ended --> [*]
+
+note right of Completed : termination = True, reason = COMPLETED
+note right of Left : termination = True, reason = LEFT_AIRSPACE
+note right of Collided : termination = True, reason = COLLISION
+note right of SeparationLost : termination = True, reason = LOSS_OF_SEPARATION
+note right of Timeout : truncation = True, reason = TIMEOUT
+note right of EngineError : termination = True, reason = ENGINE_ERROR
+note bottom of Active
+  本步末尾新激活的 Agent 在本步返回值中携带初始观测
+  奖励为 0 且 termination 与 truncation 均为 False
+  从下一步开始提交动作
+end note
+@enduml

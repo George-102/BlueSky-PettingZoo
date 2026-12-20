@@ -1,0 +1,108 @@
+@startuml 24_design_class_agents_termination
+title 详细设计类图：生命周期与终止
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+class AgentManager {
+  +pool : list
+  -_records : dict
+  -_active : list
+  -_pending : list
+  -_newly_activated : list
+  --
+  +initialize(scenario) : None
+  +apply_events(events, sim_time) : None
+  +on_events(events, sim_time) : None
+  +newly_activated() : list
+  +active_ids() : list
+  +is_active(agent_id) : bool
+  +index_of(agent_id) : int
+  +record_of(agent_id) : AgentRecord
+  +reason_of(agent_id) : str
+}
+
+class AgentRecord {
+  +agent_id : str
+  +aircraft_id : str
+  +state : AgentState
+  +activated_at : float
+  +terminated_at : float
+  +reason : TerminationReason
+}
+
+enum AgentState {
+  PENDING
+  ACTIVE
+  TERMINATED
+}
+
+enum TerminationReason {
+  COMPLETED
+  LEFT_AIRSPACE
+  COLLISION
+  LOSS_OF_SEPARATION
+  TIMEOUT
+  ENGINE_ERROR
+}
+
+abstract class Event {
+  +sim_time : float
+  +aircraft_id : str
+}
+
+class AircraftEntered
+class AircraftLeft
+class TaskCompleted
+class CollisionDetected
+class SeparationLost
+
+AircraftEntered --|> Event
+AircraftLeft --|> Event
+TaskCompleted --|> Event
+CollisionDetected --|> Event
+SeparationLost --|> Event
+
+abstract class TerminationManager {
+  +task_timeout : float
+  +max_episode_time : float
+  +los_tolerance : float
+  --
+  +judge(snap, events, active_ids, activated_at) : tuple
+}
+
+class RuleTerminationManager {
+  +judge(snap, events, active_ids, activated_at) : tuple
+  -_los_duration : dict
+}
+
+AgentManager *-- AgentRecord
+AgentRecord --> AgentState
+AgentRecord --> TerminationReason
+AgentManager ..> Event : 消费
+RuleTerminationManager --|> TerminationManager
+RuleTerminationManager ..> Event : 消费
+RuleTerminationManager ..> StateSnapshot : 读取间隔
+
+note right of AgentManager
+  initialize 时 entry_time <= 0 的航班立即激活
+  进入事件只登记不立即激活，在本步末尾激活
+  新激活 Agent 在本步返回值中带初始观测、零奖励、未终止
+  下一步开始提交动作
+  newly_activated 返回本步新激活列表供 step 组装返回字典
+end note
+
+note bottom of Event
+  AircraftEntered 由环境按进入计划创建飞机时产生
+  AircraftLeft、TaskCompleted、CollisionDetected 由适配层 advance 返回
+  SeparationLost 由安全监控与终止判定基于快照产生
+end note
+
+note bottom of RuleTerminationManager
+  事件驱动置位 termination：COMPLETED、LEFT_AIRSPACE、COLLISION
+  基于快照累计失去间隔持续时间，超过 los_tolerance 置位 LOSS_OF_SEPARATION
+  依据 activated_at 判定 task_timeout 截断
+  termination 与 truncation 互斥，终止优先
+  episode 因最大仿真时间结束时补齐本步活动 Agent 为 TIMEOUT 截断
+end note
+@enduml

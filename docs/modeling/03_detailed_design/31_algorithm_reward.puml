@@ -1,0 +1,76 @@
+@startuml 31_algorithm_reward
+title 算法流程：奖励计算
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+
+start
+:读取 S_next、S_t、events、acting 与 actions;
+
+partition "安全项" {
+  :计算两两实际水平与垂直间隔;
+  if (水平与垂直间隔同时小于安全阈值?) then (是)
+    :按缺口比例给出线性惩罚;
+  else (否)
+    if (处于冲突窗口?) then (是)
+      :按 cpa 给出指数惩罚;
+    else (否)
+      :安全项为零;
+    endif
+  endif
+  if (本步发生碰撞事件?) then (是)
+    :叠加碰撞大额惩罚（仅此处计一次）;
+  endif
+}
+
+partition "进度项" {
+  :计算 S_t 的势函数值;
+  :计算 S_next 的势函数值;
+  :进度奖励等于 gamma 乘新势减旧势;
+  note right
+    势函数为到目标距离的负归一化值
+    差分形式不改变最优策略
+  end note
+}
+
+partition "效率项" {
+  :计算延误等于当前仿真时间减 planned_elapsed;
+  :计算相对上一步的延误增量;
+  :按尺度归一化后取负;
+  :计算当前位置到计划航迹的横向偏离;
+  :按尺度归一化后取负;
+}
+
+partition "机动项" {
+  if (本步动作与上一动作不同?) then (是)
+    :给出机动惩罚;
+  else (否)
+    :机动项为零;
+  endif
+}
+
+partition "终止项" {
+  if (本步到达目标?) then (是)
+    :给出到达奖励;
+  endif
+}
+
+:按权重加权求和得到个体奖励（仅 acting）;
+:计算个体奖励的均值作为共享奖励;
+:按 lam 混合个体与共享;
+:新激活 Agent 奖励置零且分项全零;
+:组装分项字典;
+
+if (分项之和等于个体奖励?) then (是)
+else (否)
+  :抛出内部一致性异常;
+  stop
+endif
+
+:返回奖励与分项;
+note right
+  碰撞惩罚只在安全项计入一次
+  终止项仅负责到达目标奖励
+  机动项通过 actions 与上一动作比较
+end note
+stop
+@enduml

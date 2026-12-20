@@ -1,0 +1,80 @@
+@startuml 18_deployment
+title 部署图：进程级隔离与运行产物
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+
+node "训练主机" {
+  node "主进程" {
+    component "训练器" as Trainer
+    component "策略网络" as Net
+    component "RolloutBuffer" as Buf
+  }
+
+  node "采样进程 1" {
+    component "策略副本" as P1
+    component "BlueSkyParallelEnv" as E1
+    component "BlueSky 实例" as B1
+  }
+
+  node "采样进程 2" {
+    component "策略副本" as P2
+    component "BlueSkyParallelEnv" as E2
+    component "BlueSky 实例" as B2
+  }
+
+  node "采样进程 N" {
+    component "策略副本" as PN
+    component "BlueSkyParallelEnv" as EN
+    component "BlueSky 实例" as BN
+  }
+
+  node "评估进程" {
+    component "评估器" as Eval
+    component "策略副本" as PEval
+    component "BlueSkyParallelEnv" as EEnv
+    component "BlueSky 实例" as BEval
+  }
+}
+
+node "本地存储" {
+  artifact "run_meta.json" as Meta
+  artifact "metrics.csv" as CSV
+  artifact "trajectory.npz" as NPZ
+  artifact "checkpoint.pt" as CKPT
+  artifact "figures" as FIG
+}
+
+Trainer --> Net
+Trainer --> Buf
+Trainer ..> P1 : 同步策略参数与回传轨迹
+Trainer ..> P2 : 同步策略参数与回传轨迹
+Trainer ..> PN : 同步策略参数与回传轨迹
+Trainer --> CKPT : 保存模型与优化器
+Trainer --> Meta : 写入运行元数据
+
+P1 --> E1
+P2 --> E2
+PN --> EN
+E1 --> B1
+E2 --> B2
+EN --> BN
+
+Eval --> PEval
+PEval --> EEnv
+EEnv --> BEval
+Eval --> CSV
+Eval --> NPZ
+Eval --> Meta
+Eval --> FIG
+
+note bottom of B1
+  单进程单实例
+  引擎全局状态不跨进程共享
+  并行只通过多进程实现
+end note
+
+note right of Meta
+  配置快照、依赖版本、代码版本、种子
+  每次运行必须产出
+end note
+@enduml

@@ -1,0 +1,125 @@
+@startuml 20_design_class_core
+title 详细设计类图：环境核心
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+class BlueSkyParallelEnv {
+  +possible_agents : list
+  +agents : list
+  +observation_spaces : dict
+  +action_spaces : dict
+  +metadata : dict
+  -_snap : StateSnapshot
+  --
+  +reset(seed, options) : tuple
+  +step(actions) : tuple
+  +state() : ndarray
+  +observation_space(agent) : Space
+  +action_space(agent) : Space
+  +render() : None
+  +close() : None
+}
+
+class SimClock {
+  +dt_sim : float
+  +decision_interval : float
+  +n_substeps : int
+  +step_count : int
+  --
+  +validate() : None
+  +advance() : None
+  +sim_time() : float
+}
+
+class EventBus {
+  -_subscribers : list
+  --
+  +subscribe(subscriber) : None
+  +dispatch(events) : None
+  +clear() : None
+}
+
+interface EventSubscriber {
+  +on_events(events, sim_time) : None
+}
+
+interface EngineAdapter {
+  +reset(seed) : None
+  +create_aircraft(spec) : None
+  +apply_commands(batch) : None
+  +advance(dt) : list[Event]
+  +snapshot() : StateSnapshot
+  +close() : None
+}
+
+interface ScenarioProvider {
+  +list_scenarios() : list
+  +build(name, seed, overrides) : ScenarioInstance
+  +fingerprint(instance) : str
+}
+
+class StateSnapshot <<SoA>> {
+  +sim_time : float
+  +ids : list
+  +x : float64[N]
+  +y : float64[N]
+  +alt : float64[N]
+  +gs : float64[N]
+  +hdg : float64[N]
+  +vs : float64[N]
+  +active : bool[N]
+  +target_hdg : float64[N]
+  +target_spd : float64[N]
+  +target_alt : float64[N]
+  +target_vs : float64[N]
+  +wp_x : float64[N]
+  +wp_y : float64[N]
+  +wp_alt : float64[N]
+  +dist_to_goal : float64[N]
+  +progress : float64[N]
+  +planned_elapsed : float64[N]
+  +xtrack_error : float64[N]
+  --
+  +index_of(agent_id) : int
+  +indices_of(agent_ids) : int64[A]
+  +subset(index_array) : StateSnapshot
+}
+
+BlueSkyParallelEnv *-- SimClock
+BlueSkyParallelEnv *-- EventBus
+BlueSkyParallelEnv *-- AgentManager : 生命周期
+BlueSkyParallelEnv o-- EngineAdapter
+BlueSkyParallelEnv o-- ScenarioProvider
+BlueSkyParallelEnv o-- "0..1" StateSnapshot : 缓存上一步快照
+EventBus o-- EventSubscriber
+BlueSkyParallelEnv ..> StateSnapshot : 每步取一次新快照
+
+note right of BlueSkyParallelEnv
+  门面类，不含业务计算
+  step 末尾缓存快照，下一步复用为决策时刻状态 S_t
+  本步返回的 action_mask 基于 S_next，供下一步决策
+  observation_space 与 action_space 按 agent 缓存并返回同一对象
+  reset 的 options 中未识别键忽略，不报错
+end note
+
+note bottom of SimClock
+  decision_interval 除以 dt_sim 必须为整数
+  validate 在 reset 时强制执行
+end note
+
+note bottom of EngineAdapter
+  协议定义在 core.types 内
+  适配层只实现不定义
+end note
+
+note bottom of EventBus
+  AgentManager 与 Recorder 订阅
+  TerminationManager 通过 judge 参数接收事件
+end note
+
+note bottom of StateSnapshot
+  快照对已终止但本步仍需返回结果的 Agent 保留末次状态
+  飞行意图列供观测、动作、奖励、终止只读使用
+end note
+@enduml

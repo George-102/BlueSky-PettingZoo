@@ -1,0 +1,86 @@
+@startuml 21_design_class_observations
+title 详细设计类图：观测子系统
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+abstract class ObservationBuilder {
+  +k : int
+  +obs_range : float
+  --
+  +space() : Space
+  +feature_names() : list
+  +build(snap, active_ids) : dict
+}
+
+class KnnObservationBuilder {
+  +own_features : list
+  +neighbor_features : list
+  --
+  +build(snap, active_ids) : dict
+  -_build_own(snap, idx) : ndarray
+  -_build_neighbors(snap, idx) : ndarray
+  -_valid_neighbors(snap, idx) : ndarray
+}
+
+class CpaCalculator {
+  +horizon : float
+  +d_max : float
+  +sep_horizontal : float
+  +eps : float
+  --
+  +compute(rel_pos, rel_vel) : tuple
+}
+
+class NeighborSelector {
+  +criterion : str
+  --
+  +score(dx, dy, dz, cpa_n, tcpa_n, in_window) : ndarray
+  +select(risk, valid, k) : tuple
+}
+
+class FeatureNormalizer {
+  +scales : dict
+  --
+  +transform(raw) : ndarray
+  +out_of_range_count() : int
+}
+
+class ObservationConfig {
+  +k : int
+  +observation_range : float
+  +horizon : float
+  +sep_horizontal : float
+  +normalize_scales : dict
+}
+
+KnnObservationBuilder --|> ObservationBuilder
+KnnObservationBuilder *-- CpaCalculator
+KnnObservationBuilder *-- NeighborSelector
+KnnObservationBuilder *-- FeatureNormalizer
+KnnObservationBuilder ..> ObservationConfig
+
+note right of CpaCalculator
+  输入 (N, M, 2) 相对位置与相对速度
+  输出归一化 cpa_n、tcpa_n 与 in_window
+  in_window 使用归一化前的物理 cpa 与 tcpa 判定
+  不变式 无 inf 无 nan
+end note
+
+note bottom of NeighborSelector
+  默认按风险评分排序，可配置为纯距离排序
+  无效候选（自身、非活动、超出感知范围）风险置负无穷
+  选择用 argpartition 保证线性复杂度
+end note
+
+note right of FeatureNormalizer
+  统一单位与尺度
+  输出 clip 到 [-1, 1]
+  越界次数写入 info 供诊断
+end note
+
+note bottom of ObservationConfig
+  由 EnvConfig.observation 节解析得到
+  F_own 为 13，F_nb 为 11
+end note
+@enduml

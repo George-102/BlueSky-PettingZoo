@@ -1,0 +1,133 @@
+@startuml 16_design_classes_core
+title 设计类图：环境核心与语义组件
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+class BlueSkyParallelEnv {
+  +possible_agents : list
+  +agents : list
+  +observation_spaces : dict
+  +action_spaces : dict
+  +metadata : dict
+  --
+  +reset(seed, options) : tuple
+  +step(actions) : tuple
+  +state() : ndarray
+  +observation_space(agent) : Space
+  +action_space(agent) : Space
+  +render() : None
+  +close() : None
+}
+
+interface EngineAdapter {
+  +reset(seed)
+  +create_aircraft(spec)
+  +apply_commands(batch)
+  +advance(dt) : list[Event]
+  +snapshot() : StateSnapshot
+  +close()
+}
+
+class AgentManager {
+  +pool : list
+  +active : dict
+  --
+  +initialize(scenario)
+  +apply_events(events, sim_time)
+  +on_events(events, sim_time)
+  +newly_activated() : list
+  +active_ids() : list
+  +is_active(agent_id) : bool
+  +reason_of(agent_id) : str
+}
+
+class SimClock {
+  +dt_sim : float
+  +decision_interval : float
+  +n_substeps : int
+  +step_count : int
+  --
+  +validate()
+  +advance() : None
+  +sim_time() : float
+}
+
+class EventBus {
+  +subscribe(subscriber) : None
+  +dispatch(events) : None
+  +clear() : None
+}
+
+interface EventSubscriber {
+  +on_events(events, sim_time) : None
+}
+
+interface ObservationBuilder {
+  +build(snapshot, active_ids) : dict
+  +space() : Space
+  +feature_names() : list
+}
+
+interface ActionTranslator {
+  +translate(actions, snapshot) : CommandBatch
+  +mask(snapshot) : ActionMask
+  +space() : Space
+}
+
+interface RewardSystem {
+  +compute(snapshot, prev, events, active_ids, actions) : tuple
+  +term_names() : list
+}
+
+interface TerminationManager {
+  +judge(snapshot, events, active_ids, activated_at) : tuple
+}
+
+class KnnObservationBuilder
+class DeltaActionTranslator
+class WeightedRewardSystem
+class RuleTerminationManager
+class BlueSkyAdapter
+class FakeEngine
+
+BlueSkyParallelEnv *-- AgentManager
+BlueSkyParallelEnv *-- SimClock
+BlueSkyParallelEnv *-- EventBus
+BlueSkyParallelEnv o-- ObservationBuilder
+BlueSkyParallelEnv o-- ActionTranslator
+BlueSkyParallelEnv o-- RewardSystem
+BlueSkyParallelEnv o-- TerminationManager
+BlueSkyParallelEnv o-- EngineAdapter
+EventBus o-- EventSubscriber
+AgentManager ..|> EventSubscriber
+
+ObservationBuilder <|.. KnnObservationBuilder
+ActionTranslator <|.. DeltaActionTranslator
+RewardSystem <|.. WeightedRewardSystem
+TerminationManager <|.. RuleTerminationManager
+EngineAdapter <|.. BlueSkyAdapter
+EngineAdapter <|.. FakeEngine
+
+note right of BlueSkyParallelEnv
+  门面类，不含业务计算
+  只负责按固定顺序编排
+  保持薄，便于接口合规测试
+  observation_space 与 action_space 按 agent 缓存并返回同一对象
+end note
+
+note bottom of FakeEngine
+  纯 numpy 运动学实现
+  供单元测试与接口合规测试使用
+end note
+
+note right of SimClock
+  决策间隔与仿真步长之比必须为整数
+  该约束在 validate 中强制
+end note
+
+note bottom of EventBus
+  环境发布事件，AgentManager 与 Recorder 订阅
+  TerminationManager 通过 judge 参数接收事件
+end note
+@enduml

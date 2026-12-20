@@ -1,0 +1,66 @@
+@startuml 04_activity_decision_cycle
+title 活动图：一次决策周期（泳道）
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+
+|策略层|
+start
+:为每个活动 Agent 生成动作;
+
+|环境核心|
+:校验动作字典;
+note right
+  键集合必须等于 env.agents
+  动作必须落在动作空间内
+  无活动 Agent 时不得调用 step
+end note
+
+if (动作合法?) then (是)
+else (否)
+  :抛出异常;
+  stop
+endif
+
+:按 S_t 计算动作掩码并翻译动作为目标值增量;
+:裁剪到性能边界并记录 clipped 标记;
+
+|引擎适配层|
+:在同一仿真时刻统一下发指令;
+
+|环境核心|
+:计算子步数 N;
+
+repeat
+  |环境核心|
+  :检查进入时刻 创建到期航班并登记进入事件;
+  |引擎适配层|
+  :推进一个仿真步长;
+  :返回本步引擎事件;
+  |环境核心|
+  :累积事件 不提前返回;
+repeat while (已推进步数小于 N?) is (是)
+->否;
+
+|环境核心|
+:经 EventBus 分发事件;
+note right
+  AgentManager 更新生命周期
+  Recorder 记录事件
+  进入只登记 本步末尾激活
+  离场 完成 碰撞立即终止
+end note
+
+:取一次新状态快照 S_next;
+:构建观测（本步行动 Agent 加新激活 Agent）;
+:计算分项奖励并混合（仅本步行动 Agent）;
+:判定终止与截断（仅本步行动 Agent）;
+:按 S_next 计算下一步动作掩码;
+:组装 info;
+:更新 env.agents（移除终止 加入新激活）;
+:时钟前进并缓存 S_next;
+:校验 sim_time 等于 step_count 乘 decision_interval;
+
+|策略层|
+:接收 obs / reward / termination / truncation / info;
+stop
+@enduml

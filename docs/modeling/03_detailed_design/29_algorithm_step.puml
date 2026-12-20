@@ -1,0 +1,70 @@
+@startuml 29_algorithm_step
+title 算法流程：BlueSkyParallelEnv.step
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+
+start
+:读取缓存快照 S_t 与本步行动列表 acting = self.agents;
+note right
+  S_t 为上一步末尾缓存
+  正好是本步的决策时刻状态
+end note
+
+if (acting 非空?) then (否)
+  :抛出异常（episode 已结束，应调用 reset）;
+  stop
+endif
+
+:校验动作字典;
+if (键集合等于 acting 且动作合法?) then (是)
+else (否)
+  :抛出异常;
+  stop
+endif
+
+:按 S_t 计算掩码并翻译动作为目标值增量;
+:裁剪到性能边界并记录 clipped 标记;
+:在同一仿真时刻统一下发指令;
+
+:初始化事件列表;
+
+repeat
+  :检查进入时刻并创建到期航班（登记 AircraftEntered）;
+  :推进一个仿真步长;
+  :追加本步事件;
+repeat while (已推进步数小于 n_substeps?) is (是)
+->否;
+
+:经 EventBus 分发事件;
+note right
+  AgentManager 更新生命周期
+  Recorder 记录事件
+  进入只登记 本步末尾激活
+  离场 完成 碰撞立即终止
+end note
+
+:取一次新快照 S_next;
+:确定 activated = 本步新激活列表;
+:构建 obs（acting 与 activated 合并）;
+:计算奖励（S_next, S_t, events, acting, actions）;
+:判定终止与截断（S_next, events, acting, activated_at）;
+:按 S_next 计算下一步掩码 mask_next;
+:组装 info;
+note right
+  acting 包含本步终止的 Agent
+  activated 的奖励为 0 且未终止
+  二者 action_mask 均取 mask_next
+  action_clipped 仅对 acting 记录
+end note
+:更新 self.agents 为未终止 acting 与 activated 之并;
+:时钟前进并缓存 S_next;
+
+if (仿真时间等于步数乘决策间隔?) then (是)
+else (否)
+  :抛出内部一致性异常;
+  stop
+endif
+
+:返回五元组（键集合为 acting 与 activated 之并）;
+stop
+@enduml

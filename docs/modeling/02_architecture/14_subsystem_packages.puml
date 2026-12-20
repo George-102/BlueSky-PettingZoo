@@ -1,0 +1,85 @@
+@startuml 14_subsystem_packages
+title 子系统划分与依赖约束
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam packageStyle folder
+
+package "bluesky_pettingzoo" {
+  package "config" as PConfig
+  package "core" as PCore {
+    package "core.types" as PTypes
+    package "core.env" as PEnv
+  }
+  package "agents" as PAgents
+  package "observations" as PObs
+  package "actions" as PActions
+  package "rewards" as PRewards
+  package "termination" as PTerm
+  package "scenarios" as PScen
+  package "wrappers" as PWrap
+  package "baselines" as PBase
+  package "marl" as PMarl
+  package "evaluation" as PEval
+  package "recording" as PRec
+  package "bluesky_adapter" as PAdapter
+}
+
+PEnv ..> PConfig
+PEnv ..> PAgents
+PEnv ..> PObs
+PEnv ..> PActions
+PEnv ..> PRewards
+PEnv ..> PTerm
+PEnv ..> PTypes
+
+PAgents ..> PConfig
+PAgents ..> PTypes
+PAgents ..> PScen
+PObs ..> PConfig
+PObs ..> PTypes
+PActions ..> PConfig
+PActions ..> PTypes
+PRewards ..> PConfig
+PRewards ..> PTypes
+PTerm ..> PConfig
+PTerm ..> PTypes
+
+PScen ..> PConfig
+PScen ..> PTypes
+
+PAdapter ..> PTypes
+PWrap ..> PEnv
+PWrap ..> PTypes
+PBase ..> PEnv
+PBase ..> PTypes
+PMarl ..> PEnv
+PMarl ..> PWrap
+PMarl ..> PTypes
+PEval ..> PEnv
+PEval ..> PRec
+PEval ..> PTypes
+PRec ..> PConfig
+PRec ..> PTypes
+
+note right of PAdapter
+  唯一允许 import bluesky 的包
+  其他包出现该导入即构建失败
+end note
+
+note bottom of PCore
+  core.types 只含数据结构与协议接口，无业务实现
+  core.env 为门面与调度，仅依赖插件抽象接口
+  具体插件由 ComponentRegistry 按配置注入
+  依赖方向单向无环
+end note
+
+note right of PRewards
+  奖励项之间互不依赖
+  新增奖励项不触碰 agents 包
+end note
+
+note right of PScen
+  新增场景不修改环境核心
+  只需实现 ScenarioGenerator 接口
+end note
+@enduml

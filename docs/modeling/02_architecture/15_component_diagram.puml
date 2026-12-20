@@ -1,0 +1,79 @@
+@startuml 15_component_diagram
+title 组件图：接口契约与运行时协作
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+
+component "训练脚本" as Trainer
+component "BlueSkyParallelEnv" as Env
+component "AgentManager" as AM
+component "SimClock" as Clock
+component "ObservationBuilder" as OB
+component "ActionTranslator" as AT
+component "RewardSystem" as RS
+component "TerminationManager" as TM
+component "EventBus" as EB
+component "Recorder" as Rec
+component "Evaluator" as Eval
+component "ScenarioRegistry" as SR
+component "BlueSkyAdapter" as BA
+component "FakeEngine" as FE
+
+() "ParallelEnv API" as IEnv
+() "EngineAdapter" as IEA
+() "ScenarioProvider" as IScen
+() "MetricsSink" as ISink
+
+Trainer --> IEnv
+IEnv -- Env
+
+Env ..> IEA : required
+BA ..|> IEA
+FE ..|> IEA
+
+Env ..> IScen : required
+SR ..|> IScen
+
+Env ..> ISink : required
+Rec ..|> ISink
+Eval ..> Rec : 读取记录并计算指标
+
+Env --> AM
+Env --> Clock
+Env --> OB
+Env --> AT
+Env --> RS
+Env --> TM
+Env --> EB : 发布事件
+EB --> AM : 分发事件
+EB --> Rec : 分发事件
+
+note right of IEnv
+  reset / step
+  agents / possible_agents
+  observation_space / action_space
+  state / metadata
+end note
+
+note right of IEA
+  reset / create_aircraft
+  apply_commands / advance
+  snapshot / close
+end note
+
+note right of IScen
+  list_scenarios
+  build(name, seed, overrides)
+  fingerprint(instance)
+end note
+
+note right of ISink
+  on_step / on_episode_end
+  flush
+end note
+
+note bottom of Env
+  组件之间只通过接口与数据结构交互
+  不跨组件直接读写对方内部状态
+  事件经 EventBus 分发，TerminationManager 通过 judge 参数接收事件
+end note
+@enduml

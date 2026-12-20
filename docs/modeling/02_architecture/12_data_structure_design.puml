@@ -1,0 +1,153 @@
+@startuml 12_data_structure_design
+title 数据结构设计：面向吞吐的数组布局
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+class StateSnapshot <<SoA>> {
+  +sim_time : float
+  +ids : list
+  +x : float64[N]
+  +y : float64[N]
+  +alt : float64[N]
+  +gs : float64[N]
+  +hdg : float64[N]
+  +vs : float64[N]
+  +active : bool[N]
+  +target_hdg : float64[N]
+  +target_spd : float64[N]
+  +target_alt : float64[N]
+  +target_vs : float64[N]
+  +wp_x : float64[N]
+  +wp_y : float64[N]
+  +wp_alt : float64[N]
+  +dist_to_goal : float64[N]
+  +progress : float64[N]
+  +planned_elapsed : float64[N]
+  +xtrack_error : float64[N]
+  --
+  +index_of(agent_id) : int
+  +indices_of(agent_ids) : int64[A]
+  +subset(index_array) : StateSnapshot
+}
+
+class ObservationTensor <<SoA>> {
+  +own : float32[N, F_own]
+  +neighbors : float32[N, K, F_nb]
+  +neighbor_mask : bool[N, K]
+  --
+  +shape() : tuple
+}
+
+class ActionBatch <<SoA>> {
+  +heading_idx : int64[N]
+  +speed_idx : int64[N]
+  +vertical_idx : int64[N]
+  --
+  +from_dict(actions, active_ids) : ActionBatch
+}
+
+class ActionMask <<SoA>> {
+  +mask_hdg : int8[N, 5]
+  +mask_spd : int8[N, 3]
+  +mask_vs : int8[N, 3]
+  --
+  +for_agent(i) : tuple
+}
+
+class CommandBatch <<SoA>> {
+  +target_hdg : float64[N]
+  +target_spd : float64[N]
+  +target_vs : float64[N]
+  +clipped : bool[N, 3]
+  --
+  +from_actions(actions, snap, limits) : CommandBatch
+  +clip(performance_limits) : None
+}
+
+class EventBuffer {
+  +events : list
+  +by_type : dict
+  --
+  +append(event) : None
+  +drain() : list
+  +count(type) : int
+}
+
+class TrajectoryStore {
+  +t : float64[T]
+  +x : float64[T, N]
+  +y : float64[T, N]
+  +alt : float64[T, N]
+  +hdg : float64[T, N]
+  +gs : float64[T, N]
+  +vs : float64[T, N]
+  --
+  +append(snapshot) : None
+  +to_npz(path) : None
+}
+
+class RolloutBuffer {
+  +obs_own : float32[T, N, F_own]
+  +obs_neighbors : float32[T, N, K, F_nb]
+  +obs_neighbor_mask : bool[T, N, K]
+  +state : float32[T, S]
+  +actions : int64[T, N, 3]
+  +logp : float32[T, N]
+  +values : float32[T, N]
+  +rewards : float32[T, N]
+  +terminations : bool[T, N]
+  +truncations : bool[T, N]
+  +valid : bool[T, N]
+  +advantages : float32[T, N]
+  +returns : float32[T, N]
+  --
+  +compute_gae(gamma, lam) : None
+  +clear() : None
+}
+
+StateSnapshot ..> ObservationTensor : 观测构建输入
+ActionBatch ..> ActionMask : 掩码与动作同源
+ActionBatch ..> CommandBatch : 动作翻译
+StateSnapshot ..> TrajectoryStore : 记录器写入
+ObservationTensor ..> RolloutBuffer : 采样写入
+
+note bottom of StateSnapshot
+  一律采用数组结构 SoA，禁止逐架字典 AoS
+  观测、奖励、终止共用同一份快照
+  x/y 为局部平面坐标（m），alt 为 m，gs 与 vs 为 m/s，hdg 为度
+  target_* 为当前控制目标，wp_* 为下一航点，dist_to_goal 与 progress 为任务进度
+  planned_elapsed 为沿计划航迹到达当前位置的计划用时，供效率项计算延误
+  xtrack_error 为当前位置到计划航迹的横向偏离距离（m）
+end note
+
+note right of ObservationTensor
+  K 与 F_own、F_nb 由配置固定
+  F_own 为 13，F_nb 为 11
+  邻机不足时填充并由 mask 标记
+end note
+
+note right of ActionMask
+  单个 Agent 通过 for_agent 返回三元组
+  (int8[5], int8[3], int8[3])，取值 0 或 1
+  可直接传入 MultiDiscrete.sample(mask=...)
+  并写入 infos[agent]["action_mask"]
+end note
+
+note right of RolloutBuffer
+  N 为 ID 池容量
+  valid 为 True 表示该步该槽位是活动 Agent
+  state 仅 MAPPO 集中式 Critic 使用
+  terminations 不 bootstrap，truncations 用 V(s_next) bootstrap 后截断传播
+end note
+
+note bottom of CommandBatch
+  动作语义为增量调整目标值
+  越界由 clip 收敛到性能边界
+  clipped 标记随 info 返回
+end note
+
+note bottom of EventBuffer
+  由环境在子步推进循环中追加引擎事件与进入事件
+end note
+@enduml

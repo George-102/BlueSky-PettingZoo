@@ -1,0 +1,72 @@
+{
+  "engine": "bluesky",
+  "steps": 15,
+  "cases": [
+    {
+      "n_aircraft": 1,
+      "engine": "bluesky",
+      "steps": 15,
+      "wall_time": 4.297156000015093,
+      "env_steps_per_sec": 3.49068081306504,
+      "sim_steps_per_sec": 174.534040653252,
+      "latency_ms_p50": 291.02449998026714,
+      "latency_ms_p95": 348.9407499844674,
+      "memory_peak_mb": 0.03914833068847656
+    },
+    {
+      "n_aircraft": 5,
+      "engine": "bluesky",
+      "steps": 15,
+      "wall_time": 4.8410373000078835,
+      "env_steps_per_sec": 3.098509486794405,
+      "sim_steps_per_sec": 154.92547433972027,
+      "latency_ms_p50": 313.7568999954965,
+      "latency_ms_p95": 386.98343000723975,
+      "memory_peak_mb": 0.10229969024658203
+    },
+    {
+      "n_aircraft": 10,
+      "engine": "bluesky",
+      "steps": 15,
+      "wall_time": 4.981775099993683,
+      "env_steps_per_sec": 3.010974943453192,
+      "sim_steps_per_sec": 150.5487471726596,
+      "latency_ms_p50": 329.5652999950107,
+      "latency_ms_p95": 380.8238099998561,
+      "memory_peak_mb": 0.13661766052246094
+    },
+    {
+      "n_aircraft": 20,
+      "engine": "bluesky",
+      "steps": 15,
+      "wall_time": 5.095793199987384,
+      "env_steps_per_sec": 2.9436045403171263,
+      "sim_steps_per_sec": 147.1802270158563,
+      "latency_ms_p50": 334.06599998124875,
+      "latency_ms_p95": 425.83908000960946,
+      "memory_peak_mb": 0.13630294799804688
+    },
+    {
+      "n_aircraft": 50,
+      "engine": "bluesky",
+      "steps": 15,
+      "wall_time": 5.1218568999902345,
+      "env_steps_per_sec": 2.9286253585156974,
+      "sim_steps_per_sec": 146.43126792578488,
+      "latency_ms_p50": 351.739700010512,
+      "latency_ms_p95": 380.162320000818,
+      "memory_peak_mb": 0.13807106018066406
+    },
+    {
+      "n_aircraft": 100,
+      "engine": "bluesky",
+      "steps": 15,
+      "wall_time": 4.842381000024034,
+      "env_steps_per_sec": 3.097649689259385,
+      "sim_steps_per_sec": 154.88248446296927,
+      "latency_ms_p50": 322.9517999861855,
+      "latency_ms_p95": 386.72328999673476,
+      "memory_peak_mb": 0.14452838897705078
+    }
+  ]
+}

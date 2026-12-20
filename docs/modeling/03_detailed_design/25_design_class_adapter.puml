@@ -1,0 +1,123 @@
+@startuml 25_design_class_adapter
+title 详细设计类图：引擎适配层
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+interface EngineAdapter {
+  +reset(seed) : None
+  +create_aircraft(spec) : None
+  +apply_commands(batch) : None
+  +advance(dt) : list[Event]
+  +snapshot() : StateSnapshot
+  +close() : None
+}
+
+class BlueSkyAdapter {
+  -_lifecycle : EngineLifecycle
+  -_reader : StateReader
+  -_factory : CommandFactory
+  -_targets : dict
+  --
+  +reset(seed) : None
+  +create_aircraft(spec) : None
+  +apply_commands(batch) : None
+  +advance(dt) : list[Event]
+  +snapshot() : StateSnapshot
+  +close() : None
+}
+
+class EngineLifecycle {
+  -_initialized : bool
+  -_instance_ref : object
+  --
+  +ensure_initialized() : None
+  +teardown() : None
+  +is_initialized() : bool
+}
+
+class CommandFactory {
+  --
+  +build(target_hdg, target_spd, target_vs) : list
+  +to_engine_command(command) : object
+}
+
+class StateReader {
+  +ref_lat : float
+  +ref_lon : float
+  --
+  +read_all() : StateSnapshot
+  +read_ids() : list
+}
+
+class UnitConverter <<static>> {
+  +ft_to_m(value) : float
+  +m_to_ft(value) : float
+  +kts_to_ms(value) : float
+  +ms_to_kts(value) : float
+  +ftmin_to_ms(value) : float
+  +ms_to_ftmin(value) : float
+}
+
+class FakeEngine {
+  +reset(seed) : None
+  +create_aircraft(spec) : None
+  +apply_commands(batch) : None
+  +advance(dt) : list[Event]
+  +snapshot() : StateSnapshot
+  +close() : None
+}
+
+class AircraftSpec {
+  +aircraft_id : str
+  +lat : float
+  +lon : float
+  +alt : float
+  +gs : float
+  +hdg : float
+  +vs : float
+  +waypoints : list
+}
+
+BlueSkyAdapter ..|> EngineAdapter
+FakeEngine ..|> EngineAdapter
+BlueSkyAdapter *-- EngineLifecycle
+BlueSkyAdapter *-- StateReader
+BlueSkyAdapter *-- CommandFactory
+BlueSkyAdapter ..> UnitConverter
+BlueSkyAdapter ..> AircraftSpec
+
+note right of EngineLifecycle
+  单进程单实例约束
+  同一实例内 reset 复用引擎
+  同进程创建第二个适配器实例时报错而非静默复用
+  teardown 负责清理全局状态
+end note
+
+note bottom of UnitConverter
+  全项目唯一单位换算点
+  配置与对外接口统一为国际单位制：m、m/s、s、度
+  引擎指令所需航空单位仅在此转换
+end note
+
+note right of StateReader
+  将 WGS84 经纬度投影为以场景空域中心为原点的局部平面坐标 x、y（m）
+  同时汇总当前控制目标、下一航点、任务进度、planned_elapsed 与 xtrack_error
+end note
+
+note bottom of EngineLifecycle
+  仿真时间推进由 advance(dt) 显式驱动，决策间隔之间不调用 advance 即保持暂停
+  锁定单一 BlueSky 版本，通过适配层契约测试管理版本兼容性
+end note
+
+note bottom of CommandFactory
+  将目标值转换为引擎指令
+  advance 根据引擎状态合成 AircraftLeft、TaskCompleted、CollisionDetected 事件
+  AircraftEntered 由环境按进入计划创建飞机时产生
+end note
+
+note right of FakeEngine
+  纯 numpy 运动学实现
+  不依赖引擎，供单元测试使用
+end note
+@enduml

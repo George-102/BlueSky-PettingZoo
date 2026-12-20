@@ -1,0 +1,80 @@
+@startuml 17_design_patterns
+title 设计模式落地：适配器、策略、观察者、门面、注册表
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+package "适配器 Adapter" {
+  interface "EngineAdapter" as Target
+  class "BlueSkyAdapter" as Adapter
+  class "BlueSky 引擎" as Adaptee
+  Adapter ..|> Target
+  Adapter --> Adaptee : 转换单位与指令
+}
+
+package "策略 Strategy" {
+  interface "RewardTerm" as Strategy
+  class "SafetyTerm" as T1
+  class "EfficiencyTerm" as T2
+  class "ProgressTerm" as T3
+  class "ManeuverTerm" as T4
+  class "TerminalTerm" as T5
+  class "WeightedRewardSystem" as Context
+  T1 ..|> Strategy
+  T2 ..|> Strategy
+  T3 ..|> Strategy
+  T4 ..|> Strategy
+  T5 ..|> Strategy
+  Context o-- Strategy : 权重由配置给出
+}
+
+package "观察者 Observer" {
+  class "EventBus" as Subject
+  interface "EventSubscriber" as Observer
+  class "AgentManager" as O1
+  class "Recorder" as O3
+  O1 ..|> Observer
+  O3 ..|> Observer
+  Subject --> Observer : 分发事件
+}
+
+package "门面 Facade" {
+  class "BlueSkyParallelEnv" as Facade
+  Facade ..> Target
+  Facade ..> Context
+  Facade ..> Subject
+}
+
+package "注册表 Registry" {
+  class "ComponentRegistry" as Registry
+  interface "ObservationBuilder" as OB
+  interface "ActionTranslator" as AT
+  interface "RewardSystem" as RS
+  interface "TerminationManager" as TM
+  Registry ..> OB : 按配置创建
+  Registry ..> AT : 按配置创建
+  Registry ..> RS : 按配置创建
+  Registry ..> TM : 按配置创建
+}
+
+note right of Adapter
+  隔离引擎全局状态与单位差异
+  换引擎只改这一层
+end note
+
+note right of Context
+  新增奖励项只加一个策略类
+  不修改环境核心与生命周期
+end note
+
+note bottom of Subject
+  事件先收集后统一分发
+  订阅者之间互不知情
+  TerminationManager 通过 judge 参数接收事件，不订阅
+end note
+
+note right of Registry
+  配置驱动装配
+  同一环境类可跑不同观测、动作、奖励与终止配置
+end note
+@enduml

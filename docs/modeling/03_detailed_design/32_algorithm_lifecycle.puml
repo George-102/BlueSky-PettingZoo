@@ -1,0 +1,72 @@
+@startuml 32_algorithm_lifecycle
+title 算法流程：生命周期更新与终止判定
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+
+partition "应用生命周期事件" {
+  start
+  :清空待激活列表;
+
+  repeat
+    :取下一个事件;
+
+    if (事件类型是飞机进入?) then (是)
+      :登记到待激活列表;
+      note right
+        只登记不立即激活
+      end note
+    else (否)
+      if (事件类型是任务完成?) then (是)
+        :终止 Agent 并记录原因 COMPLETED;
+      else (否)
+        if (事件类型是离开空域?) then (是)
+          :终止 Agent 并记录原因 LEFT_AIRSPACE;
+        else (否)
+          if (事件类型是碰撞?) then (是)
+            :终止 Agent 并记录原因 COLLISION;
+          endif
+        endif
+      endif
+    endif
+
+  repeat while (还有未处理事件?) is (是)
+  ->否;
+
+  :遍历待激活列表;
+  :未终止的 Agent 置为活动并记入新激活列表;
+  note right
+    本步末尾激活
+    新激活 Agent 在本步返回值中
+    附带初始观测 零奖励 未终止
+    下一步开始提交动作
+  end note
+
+  :更新活动表;
+  :possible_agents 保持不变;
+}
+
+partition "判定终止与截断" {
+  :按事件置位 termination;
+  :基于快照累计活动 Agent 的失去间隔持续时间;
+
+  if (失去间隔持续时间超过容忍阈值?) then (是)
+    :置位 termination 并记录 LOSS_OF_SEPARATION;
+  endif
+
+  if (激活至今超过任务时限?) then (是)
+    :置位 truncation 并记录原因 TIMEOUT;
+  endif
+
+  if (所有 possible_agents 已终止或截断 或 达到最大仿真时间?) then (是)
+    :标记 episode 结束;
+    :本步仍在活动且未终止的 Agent 置位 truncation TIMEOUT;
+  endif
+
+  :返回终止字典、截断字典与原因字典;
+  note right
+    终止与截断互斥 终止优先
+    终止原因写入 info 供评估与诊断使用
+  end note
+  stop
+}
+@enduml

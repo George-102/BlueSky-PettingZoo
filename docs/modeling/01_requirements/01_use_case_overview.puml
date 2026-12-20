@@ -1,0 +1,71 @@
+@startuml 01_use_case_overview
+title BlueSky-PettingZoo 用例总览（用户视角）
+left to right direction
+skinparam defaultFontName "Microsoft YaHei"
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "研究人员" as Researcher
+actor "论文复现者" as Reproducer
+actor "平台维护者" as Maintainer
+actor "训练脚本 / MARL 算法" as Trainer
+
+Reproducer --|> Researcher
+Maintainer --|> Researcher
+
+rectangle "BlueSky-PettingZoo" {
+  usecase "安装并跑通 Quick Start" as UC1
+  usecase "准备仿真场景" as UC2
+  usecase "加载预置场景" as UC2a
+  usecase "随机生成场景" as UC2b
+  usecase "配置观测/动作/奖励" as UC3
+  usecase "执行一次决策周期" as UC4
+  usecase "训练 MARL 算法" as UC5
+  usecase "评估模型" as UC6
+  usecase "记录轨迹与安全事件" as UC7
+  usecase "导出实验数据" as UC8
+  usecase "复现实验结果" as UC9
+  usecase "性能与可扩展性测试" as UC10
+  usecase "保真度对照验证" as UC11
+  usecase "扩展环境组件" as UC12
+}
+
+UC2a --|> UC2
+UC2b --|> UC2
+
+UC4 .> UC2 : <<include>>
+UC4 .> UC3 : <<include>>
+UC5 .> UC4 : <<include>>
+UC5 .> UC6 : <<include>>
+UC6 .> UC7 : <<include>>
+UC8 .> UC7 : <<include>>
+UC9 .> UC2 : <<include>>
+UC9 .> UC8 : <<include>>
+UC10 .> UC4 : <<include>>
+UC11 .> UC4 : <<include>>
+
+Researcher --> UC1
+Researcher --> UC2
+Researcher --> UC3
+Researcher --> UC4
+Researcher --> UC5
+Researcher --> UC6
+Researcher --> UC8
+Researcher --> UC10
+Researcher --> UC11
+Reproducer --> UC9
+Trainer --> UC4
+Trainer --> UC5
+Trainer --> UC6
+Maintainer --> UC12
+
+note right of UC4
+  对应 FR-019 ~ FR-029
+  同步决策与统一时间推进
+end note
+
+note right of UC7
+  对应 FR-084 ~ FR-094
+  安全指标独立于奖励计算
+end note
+@enduml
