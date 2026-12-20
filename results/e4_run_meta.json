@@ -115,5 +115,5 @@
   },
   "engine_version": "bluesky-simulator==1.1.1",
   "platform_version": "bluesky-pettingzoo==0.1.0 python==3.12.16",
-  "git_commit": "unknown"
+  "git_commit": "4a15a857a767a6ca469bf75bbfea0294492ae3a5"
 }

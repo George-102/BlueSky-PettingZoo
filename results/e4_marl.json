@@ -1,18 +1,41 @@
 {
   "config": {
-    "full": false,
+    "full": true,
     "scenarios": [
-      "crossing"
+      "crossing",
+      "merging",
+      "dense"
     ],
     "train_seeds": [
-      0
+      0,
+      1,
+      2,
+      3,
+      4
     ],
     "eval_seeds": [
       0,
       1,
-      2
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
     ],
-    "train_steps": 512
+    "train_steps": 4096
   },
   "runs": [
     {
@@ -25,28 +48,172 @@
           "std": 0.0
         },
         "los_count": {
-          "mean": 1.6666666666666667,
-          "std": 0.9428090415820634
+          "mean": 1.35,
+          "std": 1.0136567466356645
         },
         "conflict_rate": {
-          "mean": 0.27777777777777773,
-          "std": 0.15713484026367722
+          "mean": 0.22499999999999995,
+          "std": 0.1689427911059441
         },
         "task_completion_rate": {
-          "mean": 0.08333333333333333,
-          "std": 0.11785113019775792
+          "mean": 0.1875,
+          "std": 0.19162137145944866
         },
         "avg_flight_time": {
-          "mean": 55.0,
-          "std": 77.78174593052023
+          "mean": 111.75,
+          "std": 115.7424403578912
         },
         "episode_return": {
-          "mean": -4329.174409040526,
-          "std": 580.1774108057109
+          "mean": -4175.517176243644,
+          "std": 994.233878089865
         },
         "env_steps_per_sec": {
-          "mean": 238.10659900147093,
-          "std": 29.195753357105968
+          "mean": 389.66772608842734,
+          "std": 62.477364290497235
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "crossing",
+      "method": "random",
+      "seed": 1,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 1.05,
+          "std": 1.0712142642814275
+        },
+        "conflict_rate": {
+          "mean": 0.175,
+          "std": 0.17853571071357124
+        },
+        "task_completion_rate": {
+          "mean": 0.15,
+          "std": 0.14577379737113252
+        },
+        "avg_flight_time": {
+          "mean": 110.625,
+          "std": 105.61094581055507
+        },
+        "episode_return": {
+          "mean": -4403.5070738872755,
+          "std": 1115.9153616302278
+        },
+        "env_steps_per_sec": {
+          "mean": 386.86075596226453,
+          "std": 74.38974315396284
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "crossing",
+      "method": "random",
+      "seed": 2,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 0.85,
+          "std": 0.792148975887743
+        },
+        "conflict_rate": {
+          "mean": 0.14166666666666666,
+          "std": 0.1320248293146238
+        },
+        "task_completion_rate": {
+          "mean": 0.1375,
+          "std": 0.1849831073368593
+        },
+        "avg_flight_time": {
+          "mean": 113.5,
+          "std": 193.88205177375238
+        },
+        "episode_return": {
+          "mean": -4776.63019683344,
+          "std": 1354.071111434355
+        },
+        "env_steps_per_sec": {
+          "mean": 404.2725371440992,
+          "std": 51.26441311208436
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "crossing",
+      "method": "random",
+      "seed": 3,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 1.2,
+          "std": 0.9273618495495703
+        },
+        "conflict_rate": {
+          "mean": 0.19999999999999998,
+          "std": 0.15456030825826172
+        },
+        "task_completion_rate": {
+          "mean": 0.225,
+          "std": 0.1920286436967152
+        },
+        "avg_flight_time": {
+          "mean": 213.58333333333331,
+          "std": 228.45816235023088
+        },
+        "episode_return": {
+          "mean": -4477.614436456624,
+          "std": 1138.5805148710883
+        },
+        "env_steps_per_sec": {
+          "mean": 420.4322597138879,
+          "std": 66.9915590415006
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "crossing",
+      "method": "random",
+      "seed": 4,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 1.1,
+          "std": 0.8306623862918076
+        },
+        "conflict_rate": {
+          "mean": 0.1833333333333333,
+          "std": 0.13844373104863458
+        },
+        "task_completion_rate": {
+          "mean": 0.1625,
+          "std": 0.18157298807917438
+        },
+        "avg_flight_time": {
+          "mean": 108.0,
+          "std": 114.6778095361086
+        },
+        "episode_return": {
+          "mean": -4121.026742036805,
+          "std": 972.6001453967749
+        },
+        "env_steps_per_sec": {
+          "mean": 457.432154570946,
+          "std": 88.73592331998883
         }
       },
       "training_history": []
@@ -61,28 +228,172 @@
           "std": 0.0
         },
         "los_count": {
-          "mean": 0.3333333333333333,
-          "std": 0.4714045207910317
+          "mean": 0.35,
+          "std": 0.5722761571129799
         },
         "conflict_rate": {
-          "mean": 0.05555555555555555,
-          "std": 0.07856742013183861
+          "mean": 0.058333333333333334,
+          "std": 0.09537935951882998
         },
         "task_completion_rate": {
-          "mean": 0.75,
-          "std": 0.2041241452319315
+          "mean": 0.875,
+          "std": 0.24366985862022408
         },
         "avg_flight_time": {
-          "mean": 688.3333333333334,
-          "std": 179.79540841992846
+          "mean": 646.2083333333333,
+          "std": 121.67272387890027
         },
         "episode_return": {
-          "mean": -3690.161400663657,
-          "std": 1784.4714273205789
+          "mean": -3179.3091766652697,
+          "std": 1167.735497017342
         },
         "env_steps_per_sec": {
-          "mean": 229.6166201793836,
-          "std": 16.879736545238575
+          "mean": 445.1289092124356,
+          "std": 67.03115155514902
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "crossing",
+      "method": "rule",
+      "seed": 1,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 0.35,
+          "std": 0.5722761571129799
+        },
+        "conflict_rate": {
+          "mean": 0.058333333333333334,
+          "std": 0.09537935951882998
+        },
+        "task_completion_rate": {
+          "mean": 0.875,
+          "std": 0.24366985862022408
+        },
+        "avg_flight_time": {
+          "mean": 646.2083333333333,
+          "std": 121.67272387890027
+        },
+        "episode_return": {
+          "mean": -3179.3091766652697,
+          "std": 1167.735497017342
+        },
+        "env_steps_per_sec": {
+          "mean": 449.2414360262716,
+          "std": 56.970301185816815
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "crossing",
+      "method": "rule",
+      "seed": 2,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 0.35,
+          "std": 0.5722761571129799
+        },
+        "conflict_rate": {
+          "mean": 0.058333333333333334,
+          "std": 0.09537935951882998
+        },
+        "task_completion_rate": {
+          "mean": 0.875,
+          "std": 0.24366985862022408
+        },
+        "avg_flight_time": {
+          "mean": 646.2083333333333,
+          "std": 121.67272387890027
+        },
+        "episode_return": {
+          "mean": -3179.3091766652697,
+          "std": 1167.735497017342
+        },
+        "env_steps_per_sec": {
+          "mean": 443.70493801459617,
+          "std": 58.23052345523264
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "crossing",
+      "method": "rule",
+      "seed": 3,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 0.35,
+          "std": 0.5722761571129799
+        },
+        "conflict_rate": {
+          "mean": 0.058333333333333334,
+          "std": 0.09537935951882998
+        },
+        "task_completion_rate": {
+          "mean": 0.875,
+          "std": 0.24366985862022408
+        },
+        "avg_flight_time": {
+          "mean": 646.2083333333333,
+          "std": 121.67272387890027
+        },
+        "episode_return": {
+          "mean": -3179.3091766652697,
+          "std": 1167.735497017342
+        },
+        "env_steps_per_sec": {
+          "mean": 482.92631362470513,
+          "std": 76.46208402417166
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "crossing",
+      "method": "rule",
+      "seed": 4,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 0.35,
+          "std": 0.5722761571129799
+        },
+        "conflict_rate": {
+          "mean": 0.058333333333333334,
+          "std": 0.09537935951882998
+        },
+        "task_completion_rate": {
+          "mean": 0.875,
+          "std": 0.24366985862022408
+        },
+        "avg_flight_time": {
+          "mean": 646.2083333333333,
+          "std": 121.67272387890027
+        },
+        "episode_return": {
+          "mean": -3179.3091766652697,
+          "std": 1167.735497017342
+        },
+        "env_steps_per_sec": {
+          "mean": 461.8222284763248,
+          "std": 73.66362438130786
         }
       },
       "training_history": []
@@ -97,12 +408,12 @@
           "std": 0.0
         },
         "los_count": {
-          "mean": 0.3333333333333333,
-          "std": 0.4714045207910317
+          "mean": 0.0,
+          "std": 0.0
         },
         "conflict_rate": {
-          "mean": 0.05555555555555555,
-          "std": 0.07856742013183861
+          "mean": 0.0,
+          "std": 0.0
         },
         "task_completion_rate": {
           "mean": 0.0,
@@ -113,30 +424,802 @@
           "std": 0.0
         },
         "episode_return": {
-          "mean": -2807.8864944150087,
-          "std": 111.76138901260593
+          "mean": -3251.859895902478,
+          "std": 0.4609262759100359
         },
         "env_steps_per_sec": {
-          "mean": 140.94530159959737,
-          "std": 10.991475976851907
+          "mean": 243.30525900261932,
+          "std": 19.61019802524793
         }
       },
       "training_history": [
         {
-          "policy_loss": -0.004911214375169948,
-          "value_loss": 10327.813781738281,
-          "entropy": 3.7486142019430795,
-          "total_loss": 5163.864451090495,
+          "policy_loss": -0.004423612486183022,
+          "value_loss": 10426.977132161459,
+          "entropy": 3.749261269966761,
+          "total_loss": 5213.446634928386,
           "updates": 24.0,
           "steps": 256.0
         },
         {
-          "policy_loss": 0.0016279603393437962,
-          "value_loss": 11993.327351888021,
-          "entropy": 3.760481148958206,
-          "total_loss": 5996.627705891927,
+          "policy_loss": 0.0017962713512436796,
+          "value_loss": 11891.457356770834,
+          "entropy": 3.7695599496364594,
+          "total_loss": 5945.6929117838545,
           "updates": 24.0,
           "steps": 512.0
+        },
+        {
+          "policy_loss": -0.0027634539666386054,
+          "value_loss": 11163.55043247768,
+          "entropy": 3.7324054752077376,
+          "total_loss": 5581.735055106027,
+          "updates": 28.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.004088950118914779,
+          "value_loss": 14982.365757533482,
+          "entropy": 3.660294226237706,
+          "total_loss": 7491.142229352678,
+          "updates": 28.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.000821449953946285,
+          "value_loss": 19019.238037109375,
+          "entropy": 3.5628448203206062,
+          "total_loss": 9509.582550048828,
+          "updates": 32.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.006460608228475654,
+          "value_loss": 11768.748709542411,
+          "entropy": 3.513185143470764,
+          "total_loss": 5884.332781110491,
+          "updates": 28.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.0021013239820604213,
+          "value_loss": 10126.951263427734,
+          "entropy": 3.5471599474549294,
+          "total_loss": 5063.438003540039,
+          "updates": 32.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.008069150670053205,
+          "value_loss": 7968.316955566406,
+          "entropy": 3.520989455282688,
+          "total_loss": 3984.1151962280273,
+          "updates": 32.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.0007780252448615751,
+          "value_loss": 6577.550571986607,
+          "entropy": 3.447342497961862,
+          "total_loss": 3288.740016392299,
+          "updates": 28.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.0077958271285751835,
+          "value_loss": 7152.539840698242,
+          "entropy": 3.4077304527163506,
+          "total_loss": 3576.228042602539,
+          "updates": 32.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.004317924671340734,
+          "value_loss": 8494.611434936523,
+          "entropy": 3.360049284994602,
+          "total_loss": 4247.267837524414,
+          "updates": 32.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.006153939903015271,
+          "value_loss": 9511.33317565918,
+          "entropy": 3.326070800423622,
+          "total_loss": 4755.627166748047,
+          "updates": 32.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.00420524647597631,
+          "value_loss": 12202.806884765625,
+          "entropy": 3.3111299499869347,
+          "total_loss": 6101.366119384766,
+          "updates": 32.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.008766736133111408,
+          "value_loss": 3729.1976928710938,
+          "entropy": 3.298197962343693,
+          "total_loss": 1864.5571022033691,
+          "updates": 32.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.0028846175991930068,
+          "value_loss": 5138.832092285156,
+          "entropy": 3.279488183557987,
+          "total_loss": 2569.3803634643555,
+          "updates": 32.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.003007328399689868,
+          "value_loss": 3494.3007278442383,
+          "entropy": 3.233986519277096,
+          "total_loss": 1747.1150131225586,
+          "updates": 32.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "crossing",
+      "method": "ippo",
+      "seed": 1,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "conflict_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "task_completion_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "avg_flight_time": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "episode_return": {
+          "mean": -2751.6359644090257,
+          "std": 16.571460126046876
+        },
+        "env_steps_per_sec": {
+          "mean": 238.54613486503195,
+          "std": 20.233464150567517
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.002357201030008582,
+          "value_loss": 15514.297485351562,
+          "entropy": 3.7249885722994804,
+          "total_loss": 7757.109100341797,
+          "updates": 32.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": 0.0010644231751939515,
+          "value_loss": 17982.003479003906,
+          "entropy": 3.7013792768120766,
+          "total_loss": 8990.965728759766,
+          "updates": 32.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": -0.003231318623875268,
+          "value_loss": 21030.773406982422,
+          "entropy": 3.715998962521553,
+          "total_loss": 10515.346420288086,
+          "updates": 32.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.007288748907740228,
+          "value_loss": 8884.180297851562,
+          "entropy": 3.6983670741319656,
+          "total_loss": 4442.045867919922,
+          "updates": 32.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.002915482771641109,
+          "value_loss": 13374.717010498047,
+          "entropy": 3.5882294103503227,
+          "total_loss": 6687.319732666016,
+          "updates": 32.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.00680455396650359,
+          "value_loss": 5122.916732788086,
+          "entropy": 3.547406956553459,
+          "total_loss": 2561.41609954834,
+          "updates": 32.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.003205242144758813,
+          "value_loss": 2119.2080459594727,
+          "entropy": 3.517857886850834,
+          "total_loss": 1059.5656356811523,
+          "updates": 32.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.004307698996854015,
+          "value_loss": 3358.128147125244,
+          "entropy": 3.5485306084156036,
+          "total_loss": 1679.0242767333984,
+          "updates": 32.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.002758925489615649,
+          "value_loss": 11179.236251831055,
+          "entropy": 3.520960494875908,
+          "total_loss": 5589.580230712891,
+          "updates": 32.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.005362841751775704,
+          "value_loss": 3310.071617126465,
+          "entropy": 3.4540671929717064,
+          "total_loss": 1654.9958992004395,
+          "updates": 32.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.004924413820845075,
+          "value_loss": 2000.8534240722656,
+          "entropy": 3.4262165501713753,
+          "total_loss": 1000.387529373169,
+          "updates": 32.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.009364031575387344,
+          "value_loss": 1752.7500762939453,
+          "entropy": 3.374877743422985,
+          "total_loss": 876.3319282531738,
+          "updates": 32.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.010706075525376946,
+          "value_loss": 2946.9947814941406,
+          "entropy": 3.3419374972581863,
+          "total_loss": 1473.4532585144043,
+          "updates": 32.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.003363378724316135,
+          "value_loss": 1204.5580711364746,
+          "entropy": 3.2497961595654488,
+          "total_loss": 602.2431745529175,
+          "updates": 32.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.00374201952945441,
+          "value_loss": 631.0425453186035,
+          "entropy": 3.199698470532894,
+          "total_loss": 315.4855318069458,
+          "updates": 32.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.004523901923676021,
+          "value_loss": 1195.8714790344238,
+          "entropy": 3.234807975590229,
+          "total_loss": 597.8988666534424,
+          "updates": 32.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "crossing",
+      "method": "ippo",
+      "seed": 2,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "conflict_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "task_completion_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "avg_flight_time": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "episode_return": {
+          "mean": -2751.8862339251464,
+          "std": 16.520009806106966
+        },
+        "env_steps_per_sec": {
+          "mean": 264.1017223937469,
+          "std": 20.167528618395075
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.002629351660289103,
+          "value_loss": 17141.377197265625,
+          "entropy": 3.745860278606415,
+          "total_loss": 8570.648701985678,
+          "updates": 24.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": -0.0016628429119009524,
+          "value_loss": 4297.963732910156,
+          "entropy": 3.70580073595047,
+          "total_loss": 2148.9431335449217,
+          "updates": 20.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": 0.0009560591250192374,
+          "value_loss": 4720.73203125,
+          "entropy": 3.719091844558716,
+          "total_loss": 2360.3297912597654,
+          "updates": 20.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.0005423409456852823,
+          "value_loss": 18720.564041137695,
+          "entropy": 3.640420898795128,
+          "total_loss": 9360.245162963867,
+          "updates": 32.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.002421231587504735,
+          "value_loss": 7116.301803588867,
+          "entropy": 3.6194324493408203,
+          "total_loss": 3558.1122436523438,
+          "updates": 32.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.004662850808017538,
+          "value_loss": 12157.128234863281,
+          "entropy": 3.6603604406118393,
+          "total_loss": 6078.522811889648,
+          "updates": 32.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.005031760025303811,
+          "value_loss": 5622.676681518555,
+          "entropy": 3.5871476158499718,
+          "total_loss": 2811.2974395751953,
+          "updates": 32.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.0015294899058062583,
+          "value_loss": 8475.510055541992,
+          "entropy": 3.612495556473732,
+          "total_loss": 4237.717399597168,
+          "updates": 32.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.004422797726874705,
+          "value_loss": 2931.7282104492188,
+          "entropy": 3.589970037341118,
+          "total_loss": 1465.8237800598145,
+          "updates": 32.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.00604914290306624,
+          "value_loss": 4427.243431091309,
+          "entropy": 3.567366562783718,
+          "total_loss": 2213.5799980163574,
+          "updates": 32.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.006190223270095885,
+          "value_loss": 2969.939842224121,
+          "entropy": 3.5074910894036293,
+          "total_loss": 1484.9286575317383,
+          "updates": 32.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.01031464842526475,
+          "value_loss": 1209.998134613037,
+          "entropy": 3.423801265656948,
+          "total_loss": 604.954517364502,
+          "updates": 32.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.006055724166799337,
+          "value_loss": 2285.819751739502,
+          "entropy": 3.4564549699425697,
+          "total_loss": 1142.8692646026611,
+          "updates": 32.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.0006989468092797324,
+          "value_loss": 2074.1229553222656,
+          "entropy": 3.4501897022128105,
+          "total_loss": 1037.0262870788574,
+          "updates": 32.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.005284884435241111,
+          "value_loss": 1514.9096908569336,
+          "entropy": 3.4313516095280647,
+          "total_loss": 757.415246963501,
+          "updates": 32.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.00571036123437807,
+          "value_loss": 2193.7018814086914,
+          "entropy": 3.3785790875554085,
+          "total_loss": 1096.8114395141602,
+          "updates": 32.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "crossing",
+      "method": "ippo",
+      "seed": 3,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "conflict_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "task_completion_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "avg_flight_time": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "episode_return": {
+          "mean": -1656.7315333841266,
+          "std": 4.747361776470353
+        },
+        "env_steps_per_sec": {
+          "mean": 258.0588236427899,
+          "std": 19.665164216477308
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.000838060412206687,
+          "value_loss": 8907.837951660156,
+          "entropy": 3.73661045730114,
+          "total_loss": 4453.8807373046875,
+          "updates": 32.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": -0.002550768665969372,
+          "value_loss": 14604.216003417969,
+          "entropy": 3.718032531440258,
+          "total_loss": 7302.068328857422,
+          "updates": 32.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": -0.005955669976953816,
+          "value_loss": 22534.384626116072,
+          "entropy": 3.720679998397827,
+          "total_loss": 11267.14927455357,
+          "updates": 28.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": 0.00010185795690631494,
+          "value_loss": 9774.493194580078,
+          "entropy": 3.683501496911049,
+          "total_loss": 4887.209884643555,
+          "updates": 32.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.0034358400880591944,
+          "value_loss": 6545.915969848633,
+          "entropy": 3.64515084028244,
+          "total_loss": 3272.9181213378906,
+          "updates": 32.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.003338778333272785,
+          "value_loss": 19219.940394810266,
+          "entropy": 3.6528661336217607,
+          "total_loss": 9609.930367606026,
+          "updates": 28.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.0029229079127617297,
+          "value_loss": 7520.086090087891,
+          "entropy": 3.61941546946764,
+          "total_loss": 3760.0039138793945,
+          "updates": 32.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.0031625112585191217,
+          "value_loss": 3239.378435407366,
+          "entropy": 3.586997866630554,
+          "total_loss": 1619.6501988002233,
+          "updates": 28.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.003497582016279921,
+          "value_loss": 3968.2295684814453,
+          "entropy": 3.576006755232811,
+          "total_loss": 1984.075527191162,
+          "updates": 32.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.003906642887159251,
+          "value_loss": 6806.062194824219,
+          "entropy": 3.562149301171303,
+          "total_loss": 3402.991554260254,
+          "updates": 32.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.005033248191466555,
+          "value_loss": 2587.6357421875,
+          "entropy": 3.5023962408304214,
+          "total_loss": 1293.7778129577637,
+          "updates": 32.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.002908552181906998,
+          "value_loss": 4828.857109069824,
+          "entropy": 3.477126196026802,
+          "total_loss": 2414.3908882141113,
+          "updates": 32.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.0020021011296194047,
+          "value_loss": 1430.0272941589355,
+          "entropy": 3.391931965947151,
+          "total_loss": 714.9777202606201,
+          "updates": 32.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.007024133432423696,
+          "value_loss": 2212.887062072754,
+          "entropy": 3.293803460896015,
+          "total_loss": 1106.4035530090332,
+          "updates": 32.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.0012907783093396574,
+          "value_loss": 1347.1227111816406,
+          "entropy": 3.2934523224830627,
+          "total_loss": 673.5271339416504,
+          "updates": 32.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.0027929477364523336,
+          "value_loss": 1166.3520812988281,
+          "entropy": 3.208284057676792,
+          "total_loss": 583.1411600112915,
+          "updates": 32.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "crossing",
+      "method": "ippo",
+      "seed": 4,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "conflict_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "task_completion_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "avg_flight_time": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "episode_return": {
+          "mean": -1419.926687615984,
+          "std": 2.2459350238091917
+        },
+        "env_steps_per_sec": {
+          "mean": 268.38131041443603,
+          "std": 22.612656418821885
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.0026106208706551115,
+          "value_loss": 18942.461639404297,
+          "entropy": 3.7574992328882217,
+          "total_loss": 9471.190719604492,
+          "updates": 32.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": -0.0013823394663631916,
+          "value_loss": 12306.041552734376,
+          "entropy": 3.7146721363067625,
+          "total_loss": 6152.982275390625,
+          "updates": 20.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": -0.0030715050525031984,
+          "value_loss": 12157.511199951172,
+          "entropy": 3.6776282861828804,
+          "total_loss": 6078.715744018555,
+          "updates": 32.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": 9.992550015643549e-05,
+          "value_loss": 17279.629231770832,
+          "entropy": 3.650313933690389,
+          "total_loss": 8639.7783203125,
+          "updates": 24.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.0046603173517117584,
+          "value_loss": 9546.061991373697,
+          "entropy": 3.6138407985369363,
+          "total_loss": 4772.99018351237,
+          "updates": 24.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.0015867233596509323,
+          "value_loss": 21572.093688964844,
+          "entropy": 3.559783026576042,
+          "total_loss": 10786.009704589844,
+          "updates": 32.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.003232444536024559,
+          "value_loss": 6064.908508300781,
+          "entropy": 3.4684879928827286,
+          "total_loss": 3032.416343688965,
+          "updates": 32.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.006075359488022514,
+          "value_loss": 6588.614898681641,
+          "entropy": 3.554497703909874,
+          "total_loss": 3294.2658309936523,
+          "updates": 32.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.003567377638319158,
+          "value_loss": 11325.241027832031,
+          "entropy": 3.5712012499570847,
+          "total_loss": 5662.581268310547,
+          "updates": 32.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.007681408455027849,
+          "value_loss": 11812.557983398438,
+          "entropy": 3.612952210009098,
+          "total_loss": 5906.235214233398,
+          "updates": 32.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.003822723707084411,
+          "value_loss": 6573.855172293527,
+          "entropy": 3.563769204275949,
+          "total_loss": 3286.8880789620534,
+          "updates": 28.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.002003199335636704,
+          "value_loss": 15522.895751953125,
+          "entropy": 3.5494122420038496,
+          "total_loss": 7761.410435267857,
+          "updates": 28.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.0015501914042813172,
+          "value_loss": 9827.034458705357,
+          "entropy": 3.5530204432351247,
+          "total_loss": 4913.480119977678,
+          "updates": 28.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.001948576222639531,
+          "value_loss": 9181.285302734375,
+          "entropy": 3.5457577228546144,
+          "total_loss": 4590.605200195312,
+          "updates": 20.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.004568983351418865,
+          "value_loss": 11250.996012369791,
+          "entropy": 3.4536067247390747,
+          "total_loss": 5625.458964029948,
+          "updates": 24.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.003345035234815441,
+          "value_loss": 6437.050079345703,
+          "entropy": 3.3677977547049522,
+          "total_loss": 3218.488006591797,
+          "updates": 32.0,
+          "steps": 4096.0
         }
       ]
     },
@@ -150,46 +1233,4838 @@
           "std": 0.0
         },
         "los_count": {
-          "mean": 1.0,
-          "std": 0.816496580927726
+          "mean": 0.35,
+          "std": 0.47696960070847283
         },
         "conflict_rate": {
-          "mean": 0.16666666666666666,
-          "std": 0.13608276348795434
+          "mean": 0.058333333333333334,
+          "std": 0.07949493345141213
         },
         "task_completion_rate": {
-          "mean": 0.08333333333333333,
-          "std": 0.11785113019775792
+          "mean": 0.0375,
+          "std": 0.11924240017711821
         },
         "avg_flight_time": {
-          "mean": 125.0,
-          "std": 176.7766952966369
+          "mean": 72.125,
+          "std": 221.098500390663
         },
         "episode_return": {
-          "mean": -4438.903953601292,
-          "std": 902.7209990251339
+          "mean": -2053.4005462061477,
+          "std": 688.1600426386675
         },
         "env_steps_per_sec": {
-          "mean": 162.12293217817228,
-          "std": 16.9186261353944
+          "mean": 242.532785046015,
+          "std": 18.873019138210083
         }
       },
       "training_history": [
         {
-          "policy_loss": -0.008473445665523676,
-          "value_loss": 14244.949288504464,
-          "entropy": 3.7817010624068126,
-          "total_loss": 7122.428327287947,
+          "policy_loss": -0.0068489180661604875,
+          "value_loss": 14241.921351841518,
+          "entropy": 3.7820251073156084,
+          "total_loss": 7120.915998186384,
           "updates": 28.0,
           "steps": 256.0
         },
         {
-          "policy_loss": -0.0038170703359355685,
-          "value_loss": 11069.177734375,
-          "entropy": 3.756561887264252,
-          "total_loss": 5534.5474609375,
+          "policy_loss": -0.005151939514325932,
+          "value_loss": 13076.557666015626,
+          "entropy": 3.7585529565811155,
+          "total_loss": 6538.236108398438,
           "updates": 20.0,
           "steps": 512.0
+        },
+        {
+          "policy_loss": -0.007230127026559785,
+          "value_loss": 14071.391845703125,
+          "entropy": 3.7562963888049126,
+          "total_loss": 7035.651123046875,
+          "updates": 32.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.01005576123134233,
+          "value_loss": 13215.372589111328,
+          "entropy": 3.743176482617855,
+          "total_loss": 6607.638717651367,
+          "updates": 32.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.00714165349927498,
+          "value_loss": 6751.608825683594,
+          "entropy": 3.7172486037015915,
+          "total_loss": 3375.7601776123047,
+          "updates": 16.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.00492128908081213,
+          "value_loss": 17134.135498046875,
+          "entropy": 3.734306387603283,
+          "total_loss": 8567.02571105957,
+          "updates": 32.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.005863576996489428,
+          "value_loss": 17025.531768798828,
+          "entropy": 3.717560112476349,
+          "total_loss": 8512.722961425781,
+          "updates": 32.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.005556864244031853,
+          "value_loss": 10806.13929966518,
+          "entropy": 3.686726382800511,
+          "total_loss": 5403.0272216796875,
+          "updates": 28.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.007720995116479961,
+          "value_loss": 8434.671909877232,
+          "entropy": 3.68005131823676,
+          "total_loss": 4217.291469029018,
+          "updates": 28.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.008113040884685082,
+          "value_loss": 6702.915710449219,
+          "entropy": 3.6344737509886422,
+          "total_loss": 3351.413401285807,
+          "updates": 24.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.0057185418208973715,
+          "value_loss": 7309.856979370117,
+          "entropy": 3.5803172439336777,
+          "total_loss": 3654.886962890625,
+          "updates": 32.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.0035898183227150832,
+          "value_loss": 7495.415980747768,
+          "entropy": 3.5866980722972324,
+          "total_loss": 3747.6685180664062,
+          "updates": 28.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.0035121058172080666,
+          "value_loss": 19076.546356201172,
+          "entropy": 3.6120700016617775,
+          "total_loss": 9538.233505249023,
+          "updates": 32.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.0037521342492254917,
+          "value_loss": 14301.086486816406,
+          "entropy": 3.593247704207897,
+          "total_loss": 7150.503494262695,
+          "updates": 32.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.005551794842176605,
+          "value_loss": 9368.419952392578,
+          "entropy": 3.6164423897862434,
+          "total_loss": 4684.168327331543,
+          "updates": 32.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.005434536768007092,
+          "value_loss": 5940.877593994141,
+          "entropy": 3.588127590715885,
+          "total_loss": 2970.3974838256836,
+          "updates": 32.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "crossing",
+      "method": "mappo",
+      "seed": 1,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 0.2,
+          "std": 0.4000000000000001
+        },
+        "conflict_rate": {
+          "mean": 0.03333333333333333,
+          "std": 0.06666666666666667
+        },
+        "task_completion_rate": {
+          "mean": 0.0125,
+          "std": 0.05448623679425841
+        },
+        "avg_flight_time": {
+          "mean": 20.75,
+          "std": 90.44715307846897
+        },
+        "episode_return": {
+          "mean": -1705.9372544243747,
+          "std": 190.35006413749392
+        },
+        "env_steps_per_sec": {
+          "mean": 242.04423639854954,
+          "std": 12.620725495166203
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.013267545245720871,
+          "value_loss": 15718.281040736607,
+          "entropy": 3.7186776655060902,
+          "total_loss": 7859.090140206473,
+          "updates": 28.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": -0.00820946499256284,
+          "value_loss": 9556.333722795758,
+          "entropy": 3.7134563071387157,
+          "total_loss": 4778.121529715402,
+          "updates": 28.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": -0.002568803681545736,
+          "value_loss": 16358.353230794271,
+          "entropy": 3.6954136888186135,
+          "total_loss": 8179.136983235677,
+          "updates": 24.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.006038787911945421,
+          "value_loss": 14924.042096819196,
+          "entropy": 3.700585586684091,
+          "total_loss": 7461.977940150669,
+          "updates": 28.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.004203880196049188,
+          "value_loss": 16445.31201171875,
+          "entropy": 3.6519856452941895,
+          "total_loss": 8222.615315755209,
+          "updates": 24.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.006045612841262482,
+          "value_loss": 17216.112182617188,
+          "entropy": 3.6747105345129967,
+          "total_loss": 8608.01318359375,
+          "updates": 32.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.004065877015688914,
+          "value_loss": 22031.76834542411,
+          "entropy": 3.671385952404567,
+          "total_loss": 11015.84326171875,
+          "updates": 28.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.00632297653646674,
+          "value_loss": 3738.346545410156,
+          "entropy": 3.6602721214294434,
+          "total_loss": 1869.13037109375,
+          "updates": 20.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.004069424636327312,
+          "value_loss": 17831.44268798828,
+          "entropy": 3.587595947086811,
+          "total_loss": 8915.681198120117,
+          "updates": 32.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.005425223743562431,
+          "value_loss": 12265.60791015625,
+          "entropy": 3.6421462297439575,
+          "total_loss": 6132.762044270833,
+          "updates": 24.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.004332694851785034,
+          "value_loss": 14182.717668805804,
+          "entropy": 3.619883026395525,
+          "total_loss": 7091.318324497768,
+          "updates": 28.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.00348856441451062,
+          "value_loss": 22013.740173339844,
+          "entropy": 3.6353660002350807,
+          "total_loss": 11006.830444335938,
+          "updates": 32.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.0036728961727931163,
+          "value_loss": 8909.05166015625,
+          "entropy": 3.613877868652344,
+          "total_loss": 4454.48603515625,
+          "updates": 20.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.008107602252234105,
+          "value_loss": 7416.051618303572,
+          "entropy": 3.6103411998067583,
+          "total_loss": 3707.9815848214284,
+          "updates": 28.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.01041686320968438,
+          "value_loss": 7226.124008178711,
+          "entropy": 3.6012065410614014,
+          "total_loss": 3613.0155715942383,
+          "updates": 32.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.008887100317224395,
+          "value_loss": 6102.4718017578125,
+          "entropy": 3.6146525889635086,
+          "total_loss": 3051.190887451172,
+          "updates": 32.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "crossing",
+      "method": "mappo",
+      "seed": 2,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "conflict_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "task_completion_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "avg_flight_time": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "episode_return": {
+          "mean": -1381.631832824591,
+          "std": 161.81439004767287
+        },
+        "env_steps_per_sec": {
+          "mean": 247.35131830535403,
+          "std": 23.658379546708563
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.007164723526719692,
+          "value_loss": 12473.445382254464,
+          "entropy": 3.730137961251395,
+          "total_loss": 6236.678274972098,
+          "updates": 28.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": -0.0037923192971252967,
+          "value_loss": 8910.98228236607,
+          "entropy": 3.7554106371743337,
+          "total_loss": 4455.449759347098,
+          "updates": 28.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": -0.0019363507817615755,
+          "value_loss": 17766.318033854168,
+          "entropy": 3.7534094154834747,
+          "total_loss": 8883.119750976562,
+          "updates": 24.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.004610665691351252,
+          "value_loss": 19154.59992327009,
+          "entropy": 3.736322419984,
+          "total_loss": 9577.258196149554,
+          "updates": 28.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.0025465232944649565,
+          "value_loss": 11270.282633463541,
+          "entropy": 3.7627760469913483,
+          "total_loss": 5635.101216634114,
+          "updates": 24.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.0027044340822612867,
+          "value_loss": 18005.647552490234,
+          "entropy": 3.7317232117056847,
+          "total_loss": 9002.783889770508,
+          "updates": 32.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.004268526327678046,
+          "value_loss": 13199.587188720703,
+          "entropy": 3.749772809445858,
+          "total_loss": 6599.75178527832,
+          "updates": 32.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.002530931736276086,
+          "value_loss": 12382.748046875,
+          "entropy": 3.733963744980948,
+          "total_loss": 6191.334123883928,
+          "updates": 28.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.003135105237431292,
+          "value_loss": 10503.812779017857,
+          "entropy": 3.7145229407719205,
+          "total_loss": 5251.866106305803,
+          "updates": 28.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.006070392482797615,
+          "value_loss": 20503.6669921875,
+          "entropy": 3.6864783838391304,
+          "total_loss": 10251.790405273438,
+          "updates": 32.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.005290456538205035,
+          "value_loss": 12301.087036132812,
+          "entropy": 3.6916883140802383,
+          "total_loss": 6150.501312255859,
+          "updates": 32.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.002894907069276087,
+          "value_loss": 14583.396392822266,
+          "entropy": 3.672081060707569,
+          "total_loss": 7291.658630371094,
+          "updates": 32.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.005689350252006469,
+          "value_loss": 19004.454136439734,
+          "entropy": 3.672308078833989,
+          "total_loss": 9502.184517996651,
+          "updates": 28.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": 0.0018916562257800251,
+          "value_loss": 10161.29303741455,
+          "entropy": 3.5885200649499893,
+          "total_loss": 5080.612510681152,
+          "updates": 32.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.005673942290741252,
+          "value_loss": 10730.312713623047,
+          "entropy": 3.6638150811195374,
+          "total_loss": 5365.114105224609,
+          "updates": 32.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.006848820921732113,
+          "value_loss": 5779.489273071289,
+          "entropy": 3.5825853645801544,
+          "total_loss": 2889.7019577026367,
+          "updates": 32.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "crossing",
+      "method": "mappo",
+      "seed": 3,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 1.95,
+          "std": 0.7399324293474371
+        },
+        "conflict_rate": {
+          "mean": 0.325,
+          "std": 0.12332207155790618
+        },
+        "task_completion_rate": {
+          "mean": 0.1375,
+          "std": 0.1243734296383275
+        },
+        "avg_flight_time": {
+          "mean": 149.5,
+          "std": 135.53505081712257
+        },
+        "episode_return": {
+          "mean": -3413.6498022918686,
+          "std": 1350.2395793609505
+        },
+        "env_steps_per_sec": {
+          "mean": 314.28985958863467,
+          "std": 79.94120182131981
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.009064079328839268,
+          "value_loss": 10347.349853515625,
+          "entropy": 3.744781562260219,
+          "total_loss": 5173.628365652902,
+          "updates": 28.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": -0.0049701907046255656,
+          "value_loss": 9728.446794782367,
+          "entropy": 3.748213972364153,
+          "total_loss": 4864.180890764509,
+          "updates": 28.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": -0.002332827694772277,
+          "value_loss": 21334.983032226562,
+          "entropy": 3.7043798714876175,
+          "total_loss": 10667.452102661133,
+          "updates": 32.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.0034381661880615866,
+          "value_loss": 15692.189575195312,
+          "entropy": 3.677134148776531,
+          "total_loss": 7846.054504394531,
+          "updates": 32.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.004371149839114098,
+          "value_loss": 6982.506766183035,
+          "entropy": 3.7019058721406117,
+          "total_loss": 3491.211983816964,
+          "updates": 28.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.00464205659864092,
+          "value_loss": 8438.044921875,
+          "entropy": 3.683950997889042,
+          "total_loss": 4218.9809646606445,
+          "updates": 32.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.0038362573795893695,
+          "value_loss": 10544.062469482422,
+          "entropy": 3.6863194182515144,
+          "total_loss": 5271.990509033203,
+          "updates": 32.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.0030135479755699635,
+          "value_loss": 6349.051300048828,
+          "entropy": 3.7023410573601723,
+          "total_loss": 3174.4856338500977,
+          "updates": 32.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.006966389956362816,
+          "value_loss": 8094.628226143973,
+          "entropy": 3.674418423857008,
+          "total_loss": 4047.2704467773438,
+          "updates": 28.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.0030830682413319926,
+          "value_loss": 12398.135637555804,
+          "entropy": 3.6547042386872426,
+          "total_loss": 6199.02814592634,
+          "updates": 28.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.006079556844529829,
+          "value_loss": 14653.984095982143,
+          "entropy": 3.664902465684073,
+          "total_loss": 7326.949305943081,
+          "updates": 28.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.007214806755655445,
+          "value_loss": 12545.926635742188,
+          "entropy": 3.649052672088146,
+          "total_loss": 6272.919509887695,
+          "updates": 32.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.005754403478931636,
+          "value_loss": 8395.698287963867,
+          "entropy": 3.588178426027298,
+          "total_loss": 4197.807510375977,
+          "updates": 32.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.004679004219984303,
+          "value_loss": 8209.33651297433,
+          "entropy": 3.599793119089944,
+          "total_loss": 4104.627554757254,
+          "updates": 28.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.003970085519995337,
+          "value_loss": 16202.71078491211,
+          "entropy": 3.643662691116333,
+          "total_loss": 8101.315093994141,
+          "updates": 32.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.0032074520234246506,
+          "value_loss": 18106.275604248047,
+          "entropy": 3.616479314863682,
+          "total_loss": 9053.09848022461,
+          "updates": 32.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "crossing",
+      "method": "mappo",
+      "seed": 4,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 3.65,
+          "std": 1.6209565077447328
+        },
+        "conflict_rate": {
+          "mean": 0.6083333333333334,
+          "std": 0.2701594179574555
+        },
+        "task_completion_rate": {
+          "mean": 0.1,
+          "std": 0.12247448713915891
+        },
+        "avg_flight_time": {
+          "mean": 78.0,
+          "std": 99.5163303181945
+        },
+        "episode_return": {
+          "mean": -2515.1389553252675,
+          "std": 868.0539070192422
+        },
+        "env_steps_per_sec": {
+          "mean": 360.52423228892843,
+          "std": 87.37319504676762
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.009354587658890523,
+          "value_loss": 17586.208770751953,
+          "entropy": 3.747043788433075,
+          "total_loss": 8793.057678222656,
+          "updates": 32.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": -0.005836115010814475,
+          "value_loss": 14756.787876674107,
+          "entropy": 3.753132632800511,
+          "total_loss": 7378.350481305803,
+          "updates": 28.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": -0.0030216739225059947,
+          "value_loss": 20099.216378348214,
+          "entropy": 3.705732388155801,
+          "total_loss": 10049.568045479911,
+          "updates": 28.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.006895502570841927,
+          "value_loss": 5712.61882019043,
+          "entropy": 3.6951875537633896,
+          "total_loss": 2856.2655868530273,
+          "updates": 32.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.0012403121800161898,
+          "value_loss": 15694.677449544271,
+          "entropy": 3.707915335893631,
+          "total_loss": 7847.300455729167,
+          "updates": 24.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.004370420167106204,
+          "value_loss": 9580.246032714844,
+          "entropy": 3.7322836369276047,
+          "total_loss": 4790.0812911987305,
+          "updates": 32.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.0037786933556032765,
+          "value_loss": 15718.35288783482,
+          "entropy": 3.693437704018184,
+          "total_loss": 7859.135689871652,
+          "updates": 28.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.012353769115482768,
+          "value_loss": 4133.061981201172,
+          "entropy": 3.6744316816329956,
+          "total_loss": 2066.481887817383,
+          "updates": 24.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.004898743714355598,
+          "value_loss": 16876.578369140625,
+          "entropy": 3.6552561010633196,
+          "total_loss": 8438.247750418526,
+          "updates": 28.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.0071687281364575025,
+          "value_loss": 8896.82998046875,
+          "entropy": 3.651166522502899,
+          "total_loss": 4448.371301269532,
+          "updates": 20.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.007922750948637258,
+          "value_loss": 14665.949127197266,
+          "entropy": 3.5550079867243767,
+          "total_loss": 7332.931137084961,
+          "updates": 32.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.005130196178340286,
+          "value_loss": 10618.85581752232,
+          "entropy": 3.5005370548793246,
+          "total_loss": 5309.387730189732,
+          "updates": 28.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.004189565145809736,
+          "value_loss": 14959.091622488839,
+          "entropy": 3.5871013147490367,
+          "total_loss": 7479.505632672991,
+          "updates": 28.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.0044257103581912816,
+          "value_loss": 13825.494035993304,
+          "entropy": 3.6374508483069286,
+          "total_loss": 6912.70622907366,
+          "updates": 28.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.0037936157480414423,
+          "value_loss": 11187.793038504464,
+          "entropy": 3.6126590882028853,
+          "total_loss": 5593.856480189732,
+          "updates": 28.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.010117165971314535,
+          "value_loss": 3738.9721557617186,
+          "entropy": 3.6049644231796263,
+          "total_loss": 1869.4398986816407,
+          "updates": 20.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "merging",
+      "method": "random",
+      "seed": 0,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 2.25,
+          "std": 0.7664854858377946
+        },
+        "conflict_rate": {
+          "mean": 0.375,
+          "std": 0.12774758097296576
+        },
+        "task_completion_rate": {
+          "mean": 0.075,
+          "std": 0.13919410907075053
+        },
+        "avg_flight_time": {
+          "mean": 36.5,
+          "std": 63.36600034718934
+        },
+        "episode_return": {
+          "mean": -4804.52761395686,
+          "std": 1281.7588435990647
+        },
+        "env_steps_per_sec": {
+          "mean": 399.0664051159358,
+          "std": 55.1762037416137
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "merging",
+      "method": "random",
+      "seed": 1,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 2.8,
+          "std": 0.9273618495495703
+        },
+        "conflict_rate": {
+          "mean": 0.4666666666666668,
+          "std": 0.15456030825826175
+        },
+        "task_completion_rate": {
+          "mean": 0.1875,
+          "std": 0.17455300054711176
+        },
+        "avg_flight_time": {
+          "mean": 134.5,
+          "std": 183.98301552045504
+        },
+        "episode_return": {
+          "mean": -4523.339332701964,
+          "std": 1178.7709508624514
+        },
+        "env_steps_per_sec": {
+          "mean": 411.1019174123973,
+          "std": 77.46141968879624
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "merging",
+      "method": "random",
+      "seed": 2,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 2.35,
+          "std": 1.2757350822173072
+        },
+        "conflict_rate": {
+          "mean": 0.3916666666666666,
+          "std": 0.21262251370288457
+        },
+        "task_completion_rate": {
+          "mean": 0.0375,
+          "std": 0.08926785535678562
+        },
+        "avg_flight_time": {
+          "mean": 22.0,
+          "std": 52.56900227320279
+        },
+        "episode_return": {
+          "mean": -4434.078930141349,
+          "std": 1559.8177083814326
+        },
+        "env_steps_per_sec": {
+          "mean": 455.7302990738117,
+          "std": 84.88518430204515
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "merging",
+      "method": "random",
+      "seed": 3,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 3.1,
+          "std": 1.3379088160259653
+        },
+        "conflict_rate": {
+          "mean": 0.5166666666666666,
+          "std": 0.22298480267099421
+        },
+        "task_completion_rate": {
+          "mean": 0.0875,
+          "std": 0.1192424001771182
+        },
+        "avg_flight_time": {
+          "mean": 68.25,
+          "std": 111.44813816300388
+        },
+        "episode_return": {
+          "mean": -3784.249672281262,
+          "std": 1507.5574193968173
+        },
+        "env_steps_per_sec": {
+          "mean": 467.4658872297265,
+          "std": 98.74927532728341
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "merging",
+      "method": "random",
+      "seed": 4,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 2.45,
+          "std": 1.3592277219068187
+        },
+        "conflict_rate": {
+          "mean": 0.4083333333333333,
+          "std": 0.22653795365113646
+        },
+        "task_completion_rate": {
+          "mean": 0.125,
+          "std": 0.16770509831248423
+        },
+        "avg_flight_time": {
+          "mean": 69.0,
+          "std": 100.14801545712227
+        },
+        "episode_return": {
+          "mean": -4581.988684268007,
+          "std": 1094.259954354169
+        },
+        "env_steps_per_sec": {
+          "mean": 424.896860223917,
+          "std": 60.756089804629724
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "merging",
+      "method": "rule",
+      "seed": 0,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 1.5,
+          "std": 0.5916079783099616
+        },
+        "conflict_rate": {
+          "mean": 0.24999999999999994,
+          "std": 0.09860132971832694
+        },
+        "task_completion_rate": {
+          "mean": 0.9,
+          "std": 0.2
+        },
+        "avg_flight_time": {
+          "mean": 325.875,
+          "std": 84.14004323150779
+        },
+        "episode_return": {
+          "mean": -242.37119247289684,
+          "std": 232.53336166633161
+        },
+        "env_steps_per_sec": {
+          "mean": 487.64827476154295,
+          "std": 57.031296379168595
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "merging",
+      "method": "rule",
+      "seed": 1,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 1.5,
+          "std": 0.5916079783099616
+        },
+        "conflict_rate": {
+          "mean": 0.24999999999999994,
+          "std": 0.09860132971832694
+        },
+        "task_completion_rate": {
+          "mean": 0.9,
+          "std": 0.2
+        },
+        "avg_flight_time": {
+          "mean": 325.875,
+          "std": 84.14004323150779
+        },
+        "episode_return": {
+          "mean": -242.37119247289684,
+          "std": 232.53336166633161
+        },
+        "env_steps_per_sec": {
+          "mean": 536.0480292324328,
+          "std": 82.60686416289198
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "merging",
+      "method": "rule",
+      "seed": 2,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 1.5,
+          "std": 0.5916079783099616
+        },
+        "conflict_rate": {
+          "mean": 0.24999999999999994,
+          "std": 0.09860132971832694
+        },
+        "task_completion_rate": {
+          "mean": 0.9,
+          "std": 0.2
+        },
+        "avg_flight_time": {
+          "mean": 325.875,
+          "std": 84.14004323150779
+        },
+        "episode_return": {
+          "mean": -242.37119247289684,
+          "std": 232.53336166633161
+        },
+        "env_steps_per_sec": {
+          "mean": 516.881279445787,
+          "std": 58.663728987009726
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "merging",
+      "method": "rule",
+      "seed": 3,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 1.5,
+          "std": 0.5916079783099616
+        },
+        "conflict_rate": {
+          "mean": 0.24999999999999994,
+          "std": 0.09860132971832694
+        },
+        "task_completion_rate": {
+          "mean": 0.9,
+          "std": 0.2
+        },
+        "avg_flight_time": {
+          "mean": 325.875,
+          "std": 84.14004323150779
+        },
+        "episode_return": {
+          "mean": -242.37119247289684,
+          "std": 232.53336166633161
+        },
+        "env_steps_per_sec": {
+          "mean": 505.3309125830041,
+          "std": 66.43156090782846
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "merging",
+      "method": "rule",
+      "seed": 4,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 1.5,
+          "std": 0.5916079783099616
+        },
+        "conflict_rate": {
+          "mean": 0.24999999999999994,
+          "std": 0.09860132971832694
+        },
+        "task_completion_rate": {
+          "mean": 0.9,
+          "std": 0.2
+        },
+        "avg_flight_time": {
+          "mean": 325.875,
+          "std": 84.14004323150779
+        },
+        "episode_return": {
+          "mean": -242.37119247289684,
+          "std": 232.53336166633161
+        },
+        "env_steps_per_sec": {
+          "mean": 501.21585921141514,
+          "std": 56.6039838425424
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "merging",
+      "method": "ippo",
+      "seed": 0,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 3.15,
+          "std": 0.3570714214271425
+        },
+        "conflict_rate": {
+          "mean": 0.5249999999999999,
+          "std": 0.059511903571190405
+        },
+        "task_completion_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "avg_flight_time": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "episode_return": {
+          "mean": -2338.06995863009,
+          "std": 14.554304437675809
+        },
+        "env_steps_per_sec": {
+          "mean": 249.13196675788217,
+          "std": 20.140802276108726
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.00014338090633308248,
+          "value_loss": 19055.751499720984,
+          "entropy": 3.7523816227912903,
+          "total_loss": 9527.83829171317,
+          "updates": 28.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": -0.00391902873525396,
+          "value_loss": 21112.555725097656,
+          "entropy": 3.7253241911530495,
+          "total_loss": 10556.236877441406,
+          "updates": 32.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": 0.00021473406481423548,
+          "value_loss": 18455.2060546875,
+          "entropy": 3.6904041937419345,
+          "total_loss": 9227.566179547992,
+          "updates": 28.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.0011286297646750296,
+          "value_loss": 21196.149832589286,
+          "entropy": 3.6121529170445035,
+          "total_loss": 10598.037772042411,
+          "updates": 28.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.0020697502186521888,
+          "value_loss": 15195.828683035714,
+          "entropy": 3.5376584018979753,
+          "total_loss": 7597.876970563616,
+          "updates": 28.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.0040548055751839585,
+          "value_loss": 20015.27713448661,
+          "entropy": 3.530260579926627,
+          "total_loss": 10007.599347795758,
+          "updates": 28.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.003155019984357447,
+          "value_loss": 25018.29443359375,
+          "entropy": 3.5771188835302987,
+          "total_loss": 12509.108194986979,
+          "updates": 24.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.0033172899475175655,
+          "value_loss": 14217.294830322266,
+          "entropy": 3.5552004277706146,
+          "total_loss": 7108.608627319336,
+          "updates": 32.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.004004840971902013,
+          "value_loss": 12756.107875279018,
+          "entropy": 3.5712102225848605,
+          "total_loss": 6378.014317103794,
+          "updates": 28.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.007741864823661412,
+          "value_loss": 4447.344482421875,
+          "entropy": 3.572185184274401,
+          "total_loss": 2223.6287798200333,
+          "updates": 28.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.0001554980335640721,
+          "value_loss": 6216.848693847656,
+          "entropy": 3.586518608033657,
+          "total_loss": 3108.388313293457,
+          "updates": 32.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.002991105505316227,
+          "value_loss": 4517.163764953613,
+          "entropy": 3.496806263923645,
+          "total_loss": 2258.5439453125,
+          "updates": 32.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.002433730427583214,
+          "value_loss": 3924.730079650879,
+          "entropy": 3.379817508161068,
+          "total_loss": 1962.3288192749023,
+          "updates": 32.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.0038835661589473602,
+          "value_loss": 5506.3707275390625,
+          "entropy": 3.347352035343647,
+          "total_loss": 2753.147994995117,
+          "updates": 32.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.006960289745620685,
+          "value_loss": 5146.95198059082,
+          "entropy": 3.343845710158348,
+          "total_loss": 2573.43563079834,
+          "updates": 32.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.0017097351769085176,
+          "value_loss": 2884.7449689592636,
+          "entropy": 3.26801198720932,
+          "total_loss": 1442.338091169085,
+          "updates": 28.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "merging",
+      "method": "ippo",
+      "seed": 1,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 2.7,
+          "std": 0.45825756949558405
+        },
+        "conflict_rate": {
+          "mean": 0.45,
+          "std": 0.07637626158259735
+        },
+        "task_completion_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "avg_flight_time": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "episode_return": {
+          "mean": -2742.645555103132,
+          "std": 16.993749558372112
+        },
+        "env_steps_per_sec": {
+          "mean": 243.44399889965948,
+          "std": 15.547196258095571
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.002846276171372405,
+          "value_loss": 11974.78724888393,
+          "entropy": 3.7495711871555875,
+          "total_loss": 5987.353236607143,
+          "updates": 28.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": 0.0012495666991786233,
+          "value_loss": 20796.602887834822,
+          "entropy": 3.7466345855167935,
+          "total_loss": 10398.265311104911,
+          "updates": 28.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": -0.00012154563349516441,
+          "value_loss": 6718.5589599609375,
+          "entropy": 3.703953524430593,
+          "total_loss": 3359.2423299153647,
+          "updates": 24.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.0021374837035961847,
+          "value_loss": 10514.537806919643,
+          "entropy": 3.6568455014910017,
+          "total_loss": 5257.230146135603,
+          "updates": 28.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.00677568354876712,
+          "value_loss": 4877.74365234375,
+          "entropy": 3.6989943236112595,
+          "total_loss": 2438.8280715942383,
+          "updates": 32.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.0038254401962538914,
+          "value_loss": 14374.890311104911,
+          "entropy": 3.6924307346343994,
+          "total_loss": 7187.404384068081,
+          "updates": 28.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.003980516426963732,
+          "value_loss": 12162.334381103516,
+          "entropy": 3.618783228099346,
+          "total_loss": 6081.127044677734,
+          "updates": 32.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.003743544490134809,
+          "value_loss": 11321.160034179688,
+          "entropy": 3.651636965572834,
+          "total_loss": 5660.539741516113,
+          "updates": 32.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.004072006134568558,
+          "value_loss": 6141.795023600261,
+          "entropy": 3.6522207955519357,
+          "total_loss": 3070.856903076172,
+          "updates": 24.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.005911097974084052,
+          "value_loss": 9501.94278390067,
+          "entropy": 3.67697035414832,
+          "total_loss": 4750.9287109375,
+          "updates": 28.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.0038196816109120845,
+          "value_loss": 10081.560009765624,
+          "entropy": 3.6909223437309264,
+          "total_loss": 5040.739233398437,
+          "updates": 20.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.0060506092850118876,
+          "value_loss": 13012.933872767857,
+          "entropy": 3.5776738694735934,
+          "total_loss": 6506.425083705357,
+          "updates": 28.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.005065955519967247,
+          "value_loss": 14776.27700805664,
+          "entropy": 3.6089079305529594,
+          "total_loss": 7388.097305297852,
+          "updates": 32.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.0061100560463576885,
+          "value_loss": 4732.982838948567,
+          "entropy": 3.559199740489324,
+          "total_loss": 2366.449717203776,
+          "updates": 24.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.0060266587035065254,
+          "value_loss": 11781.608956473214,
+          "entropy": 3.5210654820714677,
+          "total_loss": 5890.763288225447,
+          "updates": 28.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.004574682272505015,
+          "value_loss": 7646.065775553386,
+          "entropy": 3.5483896732330322,
+          "total_loss": 3822.9928080240884,
+          "updates": 24.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "merging",
+      "method": "ippo",
+      "seed": 2,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "conflict_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "task_completion_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "avg_flight_time": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "episode_return": {
+          "mean": -1634.3608832267023,
+          "std": 11.640713016849539
+        },
+        "env_steps_per_sec": {
+          "mean": 238.59270000276797,
+          "std": 19.608207511692534
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -8.047129449550994e-05,
+          "value_loss": 24393.120544433594,
+          "entropy": 3.7468737438321114,
+          "total_loss": 12196.522918701172,
+          "updates": 32.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": 0.004776597754763705,
+          "value_loss": 23224.83419363839,
+          "entropy": 3.6980539730616977,
+          "total_loss": 11612.384765625,
+          "updates": 28.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": -0.00365618199742,
+          "value_loss": 9730.03369140625,
+          "entropy": 3.662309910569872,
+          "total_loss": 4864.976536342076,
+          "updates": 28.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.004940168000757694,
+          "value_loss": 3796.593469238281,
+          "entropy": 3.676861321926117,
+          "total_loss": 1898.2550354003906,
+          "updates": 20.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.0026189173452924783,
+          "value_loss": 5492.081705729167,
+          "entropy": 3.5900208552678428,
+          "total_loss": 2746.0023193359375,
+          "updates": 24.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.0019202542840503155,
+          "value_loss": 4168.664202880859,
+          "entropy": 3.6122063279151915,
+          "total_loss": 2084.294055175781,
+          "updates": 20.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.0009296821501720842,
+          "value_loss": 5019.790199279785,
+          "entropy": 3.598285771906376,
+          "total_loss": 2509.8581771850586,
+          "updates": 32.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.004547739317786181,
+          "value_loss": 7173.759613037109,
+          "entropy": 3.516315706074238,
+          "total_loss": 3586.8400650024414,
+          "updates": 32.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.00690565208424232,
+          "value_loss": 4563.786422729492,
+          "entropy": 3.5519191697239876,
+          "total_loss": 2281.850788116455,
+          "updates": 32.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.005767872025899123,
+          "value_loss": 2777.3755950927734,
+          "entropy": 3.5203094109892845,
+          "total_loss": 1388.646827697754,
+          "updates": 32.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.00351293400672148,
+          "value_loss": 4386.836700439453,
+          "entropy": 3.5278585329651833,
+          "total_loss": 2193.3795623779297,
+          "updates": 32.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.005077089444966987,
+          "value_loss": 3230.4103622436523,
+          "entropy": 3.532320186495781,
+          "total_loss": 1615.1647911071777,
+          "updates": 32.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.0023472921930078883,
+          "value_loss": 2532.930435180664,
+          "entropy": 3.5269148498773575,
+          "total_loss": 1266.4275817871094,
+          "updates": 32.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.0058380191621836275,
+          "value_loss": 1082.5981273651123,
+          "entropy": 3.520593449473381,
+          "total_loss": 541.258017539978,
+          "updates": 32.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.004538676136689901,
+          "value_loss": 1324.023838043213,
+          "entropy": 3.4075872376561165,
+          "total_loss": 661.9732990264893,
+          "updates": 32.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.0017422994242224377,
+          "value_loss": 1101.6678466796875,
+          "entropy": 3.39889495074749,
+          "total_loss": 550.7981958389282,
+          "updates": 32.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "merging",
+      "method": "ippo",
+      "seed": 3,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 3.0,
+          "std": 0.0
+        },
+        "conflict_rate": {
+          "mean": 0.5,
+          "std": 0.0
+        },
+        "task_completion_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "avg_flight_time": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "episode_return": {
+          "mean": -712.5274064209037,
+          "std": 310.1715240265374
+        },
+        "env_steps_per_sec": {
+          "mean": 293.8449555238657,
+          "std": 48.13556503201925
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.002821601623769051,
+          "value_loss": 6804.444632393973,
+          "entropy": 3.7016628980636597,
+          "total_loss": 3402.1824340820312,
+          "updates": 28.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": -0.0019226609656470828,
+          "value_loss": 14394.594543457031,
+          "entropy": 3.7242618426680565,
+          "total_loss": 7197.258163452148,
+          "updates": 32.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": -0.0015395231566799339,
+          "value_loss": 12101.159606933594,
+          "entropy": 3.698854051530361,
+          "total_loss": 6050.541275024414,
+          "updates": 32.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.0003946147917304188,
+          "value_loss": 14007.212036132812,
+          "entropy": 3.6889808773994446,
+          "total_loss": 7003.568710327148,
+          "updates": 32.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": 0.0007957502384670079,
+          "value_loss": 8084.968027750651,
+          "entropy": 3.678470124801,
+          "total_loss": 4042.448008219401,
+          "updates": 24.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": 0.001816848038288299,
+          "value_loss": 13580.104108537946,
+          "entropy": 3.715521122728075,
+          "total_loss": 6790.016688755581,
+          "updates": 28.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.0008889898599591106,
+          "value_loss": 12227.51235961914,
+          "entropy": 3.748612016439438,
+          "total_loss": 6113.717727661133,
+          "updates": 32.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.0037604689631345017,
+          "value_loss": 11790.491524832589,
+          "entropy": 3.728335908481053,
+          "total_loss": 5895.204729352678,
+          "updates": 28.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.001667525888478849,
+          "value_loss": 26258.15771484375,
+          "entropy": 3.7332863509655,
+          "total_loss": 13129.040130615234,
+          "updates": 32.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.005632353211694863,
+          "value_loss": 11837.612030029297,
+          "entropy": 3.685623101890087,
+          "total_loss": 5918.763580322266,
+          "updates": 32.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.004422924859682098,
+          "value_loss": 7985.974792480469,
+          "entropy": 3.6666592806577682,
+          "total_loss": 3992.946304321289,
+          "updates": 32.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.007465707846373941,
+          "value_loss": 19702.588785807293,
+          "entropy": 3.6679421067237854,
+          "total_loss": 9851.250284830729,
+          "updates": 24.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.008055209793383256,
+          "value_loss": 10420.345916748047,
+          "entropy": 3.5895788446068764,
+          "total_loss": 5210.128952026367,
+          "updates": 32.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.0038059511680330615,
+          "value_loss": 12405.0830078125,
+          "entropy": 3.587591700255871,
+          "total_loss": 6202.501815795898,
+          "updates": 32.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.003597636688417489,
+          "value_loss": 7618.168160574777,
+          "entropy": 3.5558344892093112,
+          "total_loss": 3809.044930594308,
+          "updates": 28.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": 6.169712287373841e-05,
+          "value_loss": 12881.123672485352,
+          "entropy": 3.5949651896953583,
+          "total_loss": 6440.52596282959,
+          "updates": 32.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "merging",
+      "method": "ippo",
+      "seed": 4,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 2.25,
+          "std": 0.5361902647381804
+        },
+        "conflict_rate": {
+          "mean": 0.37499999999999994,
+          "std": 0.08936504412303006
+        },
+        "task_completion_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "avg_flight_time": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "episode_return": {
+          "mean": -1769.0564175329553,
+          "std": 8.996571316589748
+        },
+        "env_steps_per_sec": {
+          "mean": 236.82544157480638,
+          "std": 12.576048090775746
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.0029155232671958706,
+          "value_loss": 20622.680541992188,
+          "entropy": 3.760553777217865,
+          "total_loss": 10311.299723307291,
+          "updates": 24.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": 3.7174815328658693e-05,
+          "value_loss": 20169.095145089286,
+          "entropy": 3.734624070780618,
+          "total_loss": 10084.51060267857,
+          "updates": 28.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": -0.0015401725540868938,
+          "value_loss": 9033.191345214844,
+          "entropy": 3.707289586464564,
+          "total_loss": 4516.557037353516,
+          "updates": 24.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.006513729167636484,
+          "value_loss": 13300.981811523438,
+          "entropy": 3.586277852455775,
+          "total_loss": 6650.4485270182295,
+          "updates": 24.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.009175836108624935,
+          "value_loss": 9566.723929268974,
+          "entropy": 3.4556066734450206,
+          "total_loss": 4783.318202427456,
+          "updates": 28.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.0030934047730018697,
+          "value_loss": 9957.72178141276,
+          "entropy": 3.46977307399114,
+          "total_loss": 4978.823170979817,
+          "updates": 24.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.004724792643173714,
+          "value_loss": 13530.248809814453,
+          "entropy": 3.329727701842785,
+          "total_loss": 6765.086410522461,
+          "updates": 32.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": 0.0001065468365725662,
+          "value_loss": 8117.253958565848,
+          "entropy": 3.3831612212317332,
+          "total_loss": 4058.59317452567,
+          "updates": 28.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.009949409921578731,
+          "value_loss": 4697.499372209822,
+          "entropy": 3.373003159250532,
+          "total_loss": 2348.705984933036,
+          "updates": 28.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.0015334973049903056,
+          "value_loss": 5493.583457946777,
+          "entropy": 3.3818784952163696,
+          "total_loss": 2746.7563819885254,
+          "updates": 32.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": 0.0010935359071784962,
+          "value_loss": 4403.30859375,
+          "entropy": 3.3245575726032257,
+          "total_loss": 2201.622126261393,
+          "updates": 24.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.0042803376148055705,
+          "value_loss": 4214.848693847656,
+          "entropy": 3.287478506565094,
+          "total_loss": 2107.3871721540177,
+          "updates": 28.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.0057708911148698205,
+          "value_loss": 4225.424987792969,
+          "entropy": 3.2968793511390686,
+          "total_loss": 2112.6737452915736,
+          "updates": 28.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.002309799543581903,
+          "value_loss": 3148.437975202288,
+          "entropy": 3.2895929302488054,
+          "total_loss": 1574.1837790352959,
+          "updates": 28.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.00980921385344118,
+          "value_loss": 1662.4606140136718,
+          "entropy": 3.317783200740814,
+          "total_loss": 831.1873229980469,
+          "updates": 20.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": 0.0001669978373683989,
+          "value_loss": 3117.5991287231445,
+          "entropy": 3.2806395515799522,
+          "total_loss": 1558.7669258117676,
+          "updates": 32.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "merging",
+      "method": "mappo",
+      "seed": 0,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 3.4,
+          "std": 0.8
+        },
+        "conflict_rate": {
+          "mean": 0.5666666666666667,
+          "std": 0.13333333333333333
+        },
+        "task_completion_rate": {
+          "mean": 0.0375,
+          "std": 0.08926785535678562
+        },
+        "avg_flight_time": {
+          "mean": 122.75,
+          "std": 292.5511707377019
+        },
+        "episode_return": {
+          "mean": -2045.712715813981,
+          "std": 443.52289894439144
+        },
+        "env_steps_per_sec": {
+          "mean": 241.7425799146572,
+          "std": 25.565123419785433
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.009248970300957029,
+          "value_loss": 13384.73011997768,
+          "entropy": 3.747360961777823,
+          "total_loss": 6692.318376813616,
+          "updates": 28.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": -0.002730052319488355,
+          "value_loss": 11302.638706752232,
+          "entropy": 3.770374136311667,
+          "total_loss": 5651.278965541294,
+          "updates": 28.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": -0.0038771464369347086,
+          "value_loss": 14594.520050048828,
+          "entropy": 3.7626645267009735,
+          "total_loss": 7297.218566894531,
+          "updates": 32.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.0031854606282390057,
+          "value_loss": 19074.617292131697,
+          "entropy": 3.75299585717065,
+          "total_loss": 9537.26806640625,
+          "updates": 28.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.0025499160796503668,
+          "value_loss": 15743.236118861607,
+          "entropy": 3.7460118361881802,
+          "total_loss": 7871.578090122768,
+          "updates": 28.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.003179737483151257,
+          "value_loss": 11413.538696289062,
+          "entropy": 3.7321785986423492,
+          "total_loss": 5706.728902180989,
+          "updates": 24.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.0024522915009583812,
+          "value_loss": 17276.82357788086,
+          "entropy": 3.7263652086257935,
+          "total_loss": 8638.372177124023,
+          "updates": 32.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.0026728429802460596,
+          "value_loss": 8065.917749023438,
+          "entropy": 3.717834436893463,
+          "total_loss": 4032.91904296875,
+          "updates": 20.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.0035377689637243748,
+          "value_loss": 20764.312072753906,
+          "entropy": 3.6967410147190094,
+          "total_loss": 10382.115417480469,
+          "updates": 32.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.0023590733981109224,
+          "value_loss": 21654.133719308036,
+          "entropy": 3.7189551847321645,
+          "total_loss": 10827.02748325893,
+          "updates": 28.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.002896213194617303,
+          "value_loss": 20654.255859375,
+          "entropy": 3.739434137940407,
+          "total_loss": 10327.087875366211,
+          "updates": 32.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.0031815414540687925,
+          "value_loss": 21168.881958007812,
+          "entropy": 3.7196337580680847,
+          "total_loss": 10584.400650024414,
+          "updates": 32.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.0034053468968652722,
+          "value_loss": 14844.908935546875,
+          "entropy": 3.7308413301195418,
+          "total_loss": 7422.413853236607,
+          "updates": 28.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.005193153068830725,
+          "value_loss": 11440.596150716146,
+          "entropy": 3.7055670619010925,
+          "total_loss": 5720.2557373046875,
+          "updates": 24.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.005690853242413141,
+          "value_loss": 14366.515563964844,
+          "entropy": 3.723501555621624,
+          "total_loss": 7183.21501159668,
+          "updates": 32.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.0037208916037343442,
+          "value_loss": 10241.614545822144,
+          "entropy": 3.6935665607452393,
+          "total_loss": 5120.766628265381,
+          "updates": 32.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "merging",
+      "method": "mappo",
+      "seed": 1,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 3.85,
+          "std": 0.3570714214271425
+        },
+        "conflict_rate": {
+          "mean": 0.6416666666666665,
+          "std": 0.05951190357119039
+        },
+        "task_completion_rate": {
+          "mean": 0.125,
+          "std": 0.18540496217739158
+        },
+        "avg_flight_time": {
+          "mean": 69.75,
+          "std": 123.88729757323792
+        },
+        "episode_return": {
+          "mean": -2057.7105103614513,
+          "std": 590.0931113635295
+        },
+        "env_steps_per_sec": {
+          "mean": 410.94532938006006,
+          "std": 89.31244424305974
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.010564321950369049,
+          "value_loss": 20419.841369628906,
+          "entropy": 3.713138446211815,
+          "total_loss": 10209.873016357422,
+          "updates": 32.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": -0.003812041792636072,
+          "value_loss": 23413.419852120536,
+          "entropy": 3.722171425819397,
+          "total_loss": 11706.6689453125,
+          "updates": 28.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": -0.004148772402654036,
+          "value_loss": 22799.252859933036,
+          "entropy": 3.7410673073359897,
+          "total_loss": 11399.585170200893,
+          "updates": 28.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.006553075509145856,
+          "value_loss": 13142.244175502232,
+          "entropy": 3.717431289809091,
+          "total_loss": 6571.07843889509,
+          "updates": 28.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.007305831468935746,
+          "value_loss": 13929.027994791666,
+          "entropy": 3.760176340738932,
+          "total_loss": 6964.469095865886,
+          "updates": 24.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.005052383558774766,
+          "value_loss": 12186.162562779018,
+          "entropy": 3.721842978681837,
+          "total_loss": 6093.039097377232,
+          "updates": 28.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.00539709363511065,
+          "value_loss": 10560.257614135742,
+          "entropy": 3.739130049943924,
+          "total_loss": 5280.086013793945,
+          "updates": 32.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.004513522144407034,
+          "value_loss": 10819.158621651786,
+          "entropy": 3.729512163570949,
+          "total_loss": 5409.537562779018,
+          "updates": 28.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.005320117201335961,
+          "value_loss": 9471.389343261719,
+          "entropy": 3.7309586480259895,
+          "total_loss": 4735.6520919799805,
+          "updates": 32.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.0030794028352829628,
+          "value_loss": 11818.673624674479,
+          "entropy": 3.741789619127909,
+          "total_loss": 5909.296223958333,
+          "updates": 24.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.005357864574762061,
+          "value_loss": 13701.144653320312,
+          "entropy": 3.7230108280976615,
+          "total_loss": 6850.529805501302,
+          "updates": 24.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.0034530325595239575,
+          "value_loss": 22061.91385323661,
+          "entropy": 3.690847933292389,
+          "total_loss": 11030.91636439732,
+          "updates": 28.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.00466789715158354,
+          "value_loss": 11761.04896763393,
+          "entropy": 3.6998280031340465,
+          "total_loss": 5880.48273577009,
+          "updates": 28.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.0034585460252856137,
+          "value_loss": 10437.794852120536,
+          "entropy": 3.7022521836417064,
+          "total_loss": 5218.856898716518,
+          "updates": 28.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.009258267320027309,
+          "value_loss": 21101.06787109375,
+          "entropy": 3.6902672137532915,
+          "total_loss": 10550.487618582589,
+          "updates": 28.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.005147317152780791,
+          "value_loss": 15917.608439127604,
+          "entropy": 3.659038325150808,
+          "total_loss": 7958.762451171875,
+          "updates": 24.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "merging",
+      "method": "mappo",
+      "seed": 2,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 2.5,
+          "std": 1.02469507659596
+        },
+        "conflict_rate": {
+          "mean": 0.41666666666666663,
+          "std": 0.1707825127659933
+        },
+        "task_completion_rate": {
+          "mean": 0.0125,
+          "std": 0.05448623679425841
+        },
+        "avg_flight_time": {
+          "mean": 34.0,
+          "std": 148.2025640803829
+        },
+        "episode_return": {
+          "mean": -2592.270613972293,
+          "std": 658.6000614508133
+        },
+        "env_steps_per_sec": {
+          "mean": 281.65421590758984,
+          "std": 24.414989359856968
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.009270420550213506,
+          "value_loss": 19448.559244791668,
+          "entropy": 3.7389798760414124,
+          "total_loss": 9724.233174641928,
+          "updates": 24.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": -0.005917826785922183,
+          "value_loss": 17579.28438895089,
+          "entropy": 3.7527058720588684,
+          "total_loss": 8789.598929268974,
+          "updates": 28.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": -0.0031443332748798034,
+          "value_loss": 12520.39198811849,
+          "entropy": 3.7285935481389365,
+          "total_loss": 6260.155619303386,
+          "updates": 24.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.0011518309838720597,
+          "value_loss": 30326.022338867188,
+          "entropy": 3.7360242754220963,
+          "total_loss": 15162.972930908203,
+          "updates": 32.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.0022786576758205357,
+          "value_loss": 16577.63445172991,
+          "entropy": 3.746542956147875,
+          "total_loss": 8288.777535574776,
+          "updates": 28.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.0026424098505231086,
+          "value_loss": 16699.429901123047,
+          "entropy": 3.7193989977240562,
+          "total_loss": 8349.675170898438,
+          "updates": 32.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.002898371551834446,
+          "value_loss": 28062.578543526786,
+          "entropy": 3.7338740399905612,
+          "total_loss": 14031.249232700893,
+          "updates": 28.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.0030332126548273664,
+          "value_loss": 21947.216674804688,
+          "entropy": 3.730532132089138,
+          "total_loss": 10973.568145751953,
+          "updates": 32.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.0017827594274422154,
+          "value_loss": 20396.306022644043,
+          "entropy": 3.7368816435337067,
+          "total_loss": 10198.113990783691,
+          "updates": 32.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.0034480425529181957,
+          "value_loss": 24836.93289620536,
+          "entropy": 3.7202008622033254,
+          "total_loss": 12418.425885881696,
+          "updates": 28.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.0074390561785548925,
+          "value_loss": 11254.58970424107,
+          "entropy": 3.7202766963413785,
+          "total_loss": 5627.250261579241,
+          "updates": 28.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.0035810343854661498,
+          "value_loss": 12959.009312220982,
+          "entropy": 3.7307295203208923,
+          "total_loss": 6479.463788713728,
+          "updates": 28.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.004247274913723231,
+          "value_loss": 17447.258514404297,
+          "entropy": 3.6939646154642105,
+          "total_loss": 8723.587936401367,
+          "updates": 32.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.0032760802465158383,
+          "value_loss": 14935.585379464286,
+          "entropy": 3.6938955868993486,
+          "total_loss": 7467.75244140625,
+          "updates": 28.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.007855851641943445,
+          "value_loss": 5624.466455078125,
+          "entropy": 3.7249523878097532,
+          "total_loss": 2812.188134765625,
+          "updates": 20.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.0018646848438947927,
+          "value_loss": 29749.96856689453,
+          "entropy": 3.6974179819226265,
+          "total_loss": 14874.945281982422,
+          "updates": 32.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "merging",
+      "method": "mappo",
+      "seed": 3,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 3.1,
+          "std": 0.9433981132056605
+        },
+        "conflict_rate": {
+          "mean": 0.5166666666666666,
+          "std": 0.15723301886761007
+        },
+        "task_completion_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "avg_flight_time": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "episode_return": {
+          "mean": -1077.3626827586124,
+          "std": 812.0644166090221
+        },
+        "env_steps_per_sec": {
+          "mean": 349.9962802942283,
+          "std": 40.176174783061526
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.008175790435416275,
+          "value_loss": 14523.317901611328,
+          "entropy": 3.7688687443733215,
+          "total_loss": 7261.613174438477,
+          "updates": 32.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": -0.004021551309051574,
+          "value_loss": 14250.217742919922,
+          "entropy": 3.7347103655338287,
+          "total_loss": 7125.0675048828125,
+          "updates": 32.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": -0.0018153452159216006,
+          "value_loss": 17854.783447265625,
+          "entropy": 3.771663715442022,
+          "total_loss": 8927.352183024088,
+          "updates": 24.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.0030442369128910025,
+          "value_loss": 13904.494315011161,
+          "entropy": 3.7318397845540727,
+          "total_loss": 6952.206787109375,
+          "updates": 28.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.0029574699874501675,
+          "value_loss": 11799.080008370536,
+          "entropy": 3.7092844588415965,
+          "total_loss": 5899.499930245535,
+          "updates": 28.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.004438130731744293,
+          "value_loss": 10822.503976004464,
+          "entropy": 3.7211609993662154,
+          "total_loss": 5411.210396902902,
+          "updates": 28.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.003842458007056848,
+          "value_loss": 13296.461242675781,
+          "entropy": 3.7160488963127136,
+          "total_loss": 6648.189605712891,
+          "updates": 32.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.005473228487452226,
+          "value_loss": 10299.231201171875,
+          "entropy": 3.7120249441691806,
+          "total_loss": 5149.572963169643,
+          "updates": 28.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.0023598690459039062,
+          "value_loss": 15058.18687220982,
+          "entropy": 3.7018104706491743,
+          "total_loss": 7529.053989955357,
+          "updates": 28.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.0028914973154314794,
+          "value_loss": 9411.229553222656,
+          "entropy": 3.70811128616333,
+          "total_loss": 4705.574775695801,
+          "updates": 32.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.002791537068939457,
+          "value_loss": 8188.094828287761,
+          "entropy": 3.71287077665329,
+          "total_loss": 4094.0074361165366,
+          "updates": 24.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.00426314917513082,
+          "value_loss": 12024.619079589844,
+          "entropy": 3.6709652841091156,
+          "total_loss": 6012.268600463867,
+          "updates": 32.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.00413221467169933,
+          "value_loss": 9944.750226702008,
+          "entropy": 3.648178364549364,
+          "total_loss": 4972.33451625279,
+          "updates": 28.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.004689854530235087,
+          "value_loss": 7046.337193080357,
+          "entropy": 3.6821592705590382,
+          "total_loss": 3523.1271013532364,
+          "updates": 28.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.006655352808593307,
+          "value_loss": 3699.5096282958984,
+          "entropy": 3.6309949457645416,
+          "total_loss": 1849.711856842041,
+          "updates": 32.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.00719556312833447,
+          "value_loss": 4372.051651000977,
+          "entropy": 3.6056156158447266,
+          "total_loss": 2185.9825592041016,
+          "updates": 32.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "merging",
+      "method": "mappo",
+      "seed": 4,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 4.75,
+          "std": 0.698212002188447
+        },
+        "conflict_rate": {
+          "mean": 0.7916666666666667,
+          "std": 0.11636866703140786
+        },
+        "task_completion_rate": {
+          "mean": 0.0125,
+          "std": 0.05448623679425841
+        },
+        "avg_flight_time": {
+          "mean": 10.5,
+          "std": 45.76843890717707
+        },
+        "episode_return": {
+          "mean": -328.89320123346204,
+          "std": 350.5279113847263
+        },
+        "env_steps_per_sec": {
+          "mean": 299.243042063825,
+          "std": 58.801386039509275
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.009163712849840522,
+          "value_loss": 16746.14730834961,
+          "entropy": 3.7417529076337814,
+          "total_loss": 8373.027130126953,
+          "updates": 32.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": -0.003990152775908687,
+          "value_loss": 15335.045445033482,
+          "entropy": 3.715825012751988,
+          "total_loss": 7667.4815673828125,
+          "updates": 28.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": -0.0033718481302327874,
+          "value_loss": 7464.850010463169,
+          "entropy": 3.7429292372294833,
+          "total_loss": 3732.3841639927455,
+          "updates": 28.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.004938339833253329,
+          "value_loss": 16990.359619140625,
+          "entropy": 3.7228561895234242,
+          "total_loss": 8495.137747628349,
+          "updates": 28.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.001591230443045788,
+          "value_loss": 19767.014697265626,
+          "entropy": 3.761424720287323,
+          "total_loss": 9883.467993164062,
+          "updates": 20.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.004248166774535396,
+          "value_loss": 15353.476277669271,
+          "entropy": 3.708353747924169,
+          "total_loss": 7676.696797688802,
+          "updates": 24.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.004993177915973017,
+          "value_loss": 11948.013102213541,
+          "entropy": 3.7069330513477325,
+          "total_loss": 5973.964497884114,
+          "updates": 24.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.0043772877917425445,
+          "value_loss": 10513.58544921875,
+          "entropy": 3.719274972166334,
+          "total_loss": 5256.751246861049,
+          "updates": 28.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.005568451973279783,
+          "value_loss": 12619.224853515625,
+          "entropy": 3.6598619719346366,
+          "total_loss": 6309.570292154948,
+          "updates": 24.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.0034098228982960186,
+          "value_loss": 12575.071385701498,
+          "entropy": 3.7120710810025535,
+          "total_loss": 6287.495178222656,
+          "updates": 24.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.003105144330350283,
+          "value_loss": 11132.347063337054,
+          "entropy": 3.735822558403015,
+          "total_loss": 5566.133108956473,
+          "updates": 28.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.003756146179512143,
+          "value_loss": 6972.218701171875,
+          "entropy": 3.697080171108246,
+          "total_loss": 3486.0686279296874,
+          "updates": 20.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.002110661492527773,
+          "value_loss": 17066.703974405926,
+          "entropy": 3.693606754144033,
+          "total_loss": 8533.312833150228,
+          "updates": 24.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.005092533754317888,
+          "value_loss": 13414.159458705357,
+          "entropy": 3.6936317086219788,
+          "total_loss": 6707.037667410715,
+          "updates": 28.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.004130592952909258,
+          "value_loss": 12883.562866210938,
+          "entropy": 3.662141273419062,
+          "total_loss": 6441.740620930989,
+          "updates": 24.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.004439937359295852,
+          "value_loss": 12797.272705078125,
+          "entropy": 3.6724329590797424,
+          "total_loss": 6398.595162527902,
+          "updates": 28.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "dense",
+      "method": "random",
+      "seed": 0,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 8.45,
+          "std": 2.6734808770589704
+        },
+        "conflict_rate": {
+          "mean": 0.18965811965811968,
+          "std": 0.06172449326553786
+        },
+        "task_completion_rate": {
+          "mean": 0.15000000000000002,
+          "std": 0.1072380529476361
+        },
+        "avg_flight_time": {
+          "mean": 225.97916666666669,
+          "std": 181.80514957831764
+        },
+        "episode_return": {
+          "mean": -10655.215733322173,
+          "std": 2189.6218844254618
+        },
+        "env_steps_per_sec": {
+          "mean": 202.04029942034637,
+          "std": 34.93370362055975
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "dense",
+      "method": "random",
+      "seed": 1,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 7.85,
+          "std": 2.95423424934449
+        },
+        "conflict_rate": {
+          "mean": 0.17444444444444443,
+          "std": 0.0656496499854331
+        },
+        "task_completion_rate": {
+          "mean": 0.11500000000000002,
+          "std": 0.09630680142129112
+        },
+        "avg_flight_time": {
+          "mean": 161.29166666666666,
+          "std": 113.17896196093848
+        },
+        "episode_return": {
+          "mean": -11002.768961820899,
+          "std": 2039.9463836812567
+        },
+        "env_steps_per_sec": {
+          "mean": 201.62498974082843,
+          "std": 27.053169441129924
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "dense",
+      "method": "random",
+      "seed": 2,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 9.4,
+          "std": 3.7603191353926335
+        },
+        "conflict_rate": {
+          "mean": 0.2088888888888889,
+          "std": 0.08356264745316963
+        },
+        "task_completion_rate": {
+          "mean": 0.17,
+          "std": 0.11000000000000001
+        },
+        "avg_flight_time": {
+          "mean": 237.41666666666666,
+          "std": 169.25631860846107
+        },
+        "episode_return": {
+          "mean": -10015.714329428072,
+          "std": 2384.059241583116
+        },
+        "env_steps_per_sec": {
+          "mean": 215.23893937305874,
+          "std": 29.64613906214019
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "dense",
+      "method": "random",
+      "seed": 3,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 8.05,
+          "std": 2.854382595238417
+        },
+        "conflict_rate": {
+          "mean": 0.17888888888888888,
+          "std": 0.06343072433863148
+        },
+        "task_completion_rate": {
+          "mean": 0.135,
+          "std": 0.09630680142129111
+        },
+        "avg_flight_time": {
+          "mean": 206.79166666666669,
+          "std": 168.62048013051216
+        },
+        "episode_return": {
+          "mean": -11013.92569040981,
+          "std": 2229.7621988151986
+        },
+        "env_steps_per_sec": {
+          "mean": 202.37544530458766,
+          "std": 24.569829653284902
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "dense",
+      "method": "random",
+      "seed": 4,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 7.4,
+          "std": 3.056141357987225
+        },
+        "conflict_rate": {
+          "mean": 0.16590368980612885,
+          "std": 0.06712432666210699
+        },
+        "task_completion_rate": {
+          "mean": 0.18500000000000003,
+          "std": 0.13518505834595773
+        },
+        "avg_flight_time": {
+          "mean": 216.6875,
+          "std": 164.39532906609602
+        },
+        "episode_return": {
+          "mean": -9289.960749107446,
+          "std": 2562.835910084844
+        },
+        "env_steps_per_sec": {
+          "mean": 236.44731526945202,
+          "std": 42.20254695514902
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "dense",
+      "method": "rule",
+      "seed": 0,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 3.05,
+          "std": 1.5321553446044562
+        },
+        "conflict_rate": {
+          "mean": 0.06777777777777778,
+          "std": 0.03404789654676569
+        },
+        "task_completion_rate": {
+          "mean": 0.74,
+          "std": 0.20591260281974
+        },
+        "avg_flight_time": {
+          "mean": 519.0673611111112,
+          "std": 80.4206863851359
+        },
+        "episode_return": {
+          "mean": -5831.625539056259,
+          "std": 2189.9938026573022
+        },
+        "env_steps_per_sec": {
+          "mean": 230.317949382388,
+          "std": 25.58651570084786
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "dense",
+      "method": "rule",
+      "seed": 1,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 3.05,
+          "std": 1.5321553446044562
+        },
+        "conflict_rate": {
+          "mean": 0.06777777777777778,
+          "std": 0.03404789654676569
+        },
+        "task_completion_rate": {
+          "mean": 0.74,
+          "std": 0.20591260281974
+        },
+        "avg_flight_time": {
+          "mean": 519.0673611111112,
+          "std": 80.4206863851359
+        },
+        "episode_return": {
+          "mean": -5831.625539056259,
+          "std": 2189.9938026573022
+        },
+        "env_steps_per_sec": {
+          "mean": 231.98996674486438,
+          "std": 39.85459157910879
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "dense",
+      "method": "rule",
+      "seed": 2,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 3.05,
+          "std": 1.5321553446044562
+        },
+        "conflict_rate": {
+          "mean": 0.06777777777777778,
+          "std": 0.03404789654676569
+        },
+        "task_completion_rate": {
+          "mean": 0.74,
+          "std": 0.20591260281974
+        },
+        "avg_flight_time": {
+          "mean": 519.0673611111112,
+          "std": 80.4206863851359
+        },
+        "episode_return": {
+          "mean": -5831.625539056259,
+          "std": 2189.9938026573022
+        },
+        "env_steps_per_sec": {
+          "mean": 225.5376217295223,
+          "std": 29.247283378598866
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "dense",
+      "method": "rule",
+      "seed": 3,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 3.05,
+          "std": 1.5321553446044562
+        },
+        "conflict_rate": {
+          "mean": 0.06777777777777778,
+          "std": 0.03404789654676569
+        },
+        "task_completion_rate": {
+          "mean": 0.74,
+          "std": 0.20591260281974
+        },
+        "avg_flight_time": {
+          "mean": 519.0673611111112,
+          "std": 80.4206863851359
+        },
+        "episode_return": {
+          "mean": -5831.625539056259,
+          "std": 2189.9938026573022
+        },
+        "env_steps_per_sec": {
+          "mean": 257.13440438793253,
+          "std": 30.844416287399472
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "dense",
+      "method": "rule",
+      "seed": 4,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 3.05,
+          "std": 1.5321553446044562
+        },
+        "conflict_rate": {
+          "mean": 0.06777777777777778,
+          "std": 0.03404789654676569
+        },
+        "task_completion_rate": {
+          "mean": 0.74,
+          "std": 0.20591260281974
+        },
+        "avg_flight_time": {
+          "mean": 519.0673611111112,
+          "std": 80.4206863851359
+        },
+        "episode_return": {
+          "mean": -5831.625539056259,
+          "std": 2189.9938026573022
+        },
+        "env_steps_per_sec": {
+          "mean": 247.0290395613594,
+          "std": 33.046750941308424
+        }
+      },
+      "training_history": []
+    },
+    {
+      "scenario": "dense",
+      "method": "ippo",
+      "seed": 0,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 4.7,
+          "std": 1.5524174696260025
+        },
+        "conflict_rate": {
+          "mean": 0.10444444444444442,
+          "std": 0.03449816599168894
+        },
+        "task_completion_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "avg_flight_time": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "episode_return": {
+          "mean": -7856.8903050532945,
+          "std": 639.8164333019547
+        },
+        "env_steps_per_sec": {
+          "mean": 133.71755922776495,
+          "std": 11.84352473159978
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": 0.0007440969763722803,
+          "value_loss": 21530.44304547991,
+          "entropy": 3.755607639040266,
+          "total_loss": 10765.184779575893,
+          "updates": 56.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": -0.0012780214674421586,
+          "value_loss": 16880.082290649414,
+          "entropy": 3.715520426630974,
+          "total_loss": 8440.002731323242,
+          "updates": 64.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": -0.004119792199857971,
+          "value_loss": 18472.97433651195,
+          "entropy": 3.7325425218133366,
+          "total_loss": 9236.445872587316,
+          "updates": 68.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.0007605907003380707,
+          "value_loss": 12253.195846557617,
+          "entropy": 3.7280314937233925,
+          "total_loss": 6126.55997467041,
+          "updates": 64.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.0024872765789041296,
+          "value_loss": 11083.917381286621,
+          "entropy": 3.6883277371525764,
+          "total_loss": 5541.919326782227,
+          "updates": 64.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.005841606152444001,
+          "value_loss": 11267.400207519531,
+          "entropy": 3.7134504781828985,
+          "total_loss": 5633.657124837239,
+          "updates": 72.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.004355637576629627,
+          "value_loss": 7977.123736213235,
+          "entropy": 3.7190017489825977,
+          "total_loss": 3988.5203247070312,
+          "updates": 68.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.002471002086167573,
+          "value_loss": 8102.888909233941,
+          "entropy": 3.7124753296375275,
+          "total_loss": 4051.404863145616,
+          "updates": 72.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.003071534110737654,
+          "value_loss": 9300.3658203125,
+          "entropy": 3.698187466462453,
+          "total_loss": 4650.142838541667,
+          "updates": 60.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.002527172009649803,
+          "value_loss": 5183.107963562012,
+          "entropy": 3.7062059119343758,
+          "total_loss": 2591.514389038086,
+          "updates": 64.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.002564937314566444,
+          "value_loss": 11392.098015280331,
+          "entropy": 3.675996843506308,
+          "total_loss": 5696.009715360754,
+          "updates": 68.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.0068688030587509274,
+          "value_loss": 8170.447610294118,
+          "entropy": 3.6263603848569534,
+          "total_loss": 4085.1806784237133,
+          "updates": 68.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.004983299871027056,
+          "value_loss": 4376.681671142578,
+          "entropy": 3.56806324256791,
+          "total_loss": 2188.300154791938,
+          "updates": 72.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.0019513372745778826,
+          "value_loss": 3783.858374701606,
+          "entropy": 3.4969851507080927,
+          "total_loss": 1891.8922627766926,
+          "updates": 72.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.0023780060795476087,
+          "value_loss": 3730.365013709435,
+          "entropy": 3.478522254870488,
+          "total_loss": 1865.1453434870793,
+          "updates": 52.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.0015795478442062934,
+          "value_loss": 1668.4285909016928,
+          "entropy": 3.4637760440508525,
+          "total_loss": 834.1780822753906,
+          "updates": 60.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "dense",
+      "method": "ippo",
+      "seed": 1,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 1.6,
+          "std": 0.9165151389911681
+        },
+        "conflict_rate": {
+          "mean": 0.03572649572649573,
+          "std": 0.020268487870465087
+        },
+        "task_completion_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "avg_flight_time": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "episode_return": {
+          "mean": -6964.899249752077,
+          "std": 658.3180406457998
+        },
+        "env_steps_per_sec": {
+          "mean": 116.92180787335057,
+          "std": 10.059122488812926
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.0011195715686137025,
+          "value_loss": 11133.26766690341,
+          "entropy": 3.7370353612032803,
+          "total_loss": 5566.595264781605,
+          "updates": 44.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": -0.0011841606739086703,
+          "value_loss": 16843.70556640625,
+          "entropy": 3.702825192142935,
+          "total_loss": 8421.814481847427,
+          "updates": 68.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": -0.0016646199161186813,
+          "value_loss": 11179.050748697917,
+          "entropy": 3.7247384985287986,
+          "total_loss": 5589.486547851562,
+          "updates": 60.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.0024992179474793374,
+          "value_loss": 15736.923453776042,
+          "entropy": 3.6955273032188414,
+          "total_loss": 7868.422200520833,
+          "updates": 60.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.0025992571442787138,
+          "value_loss": 21101.125348772322,
+          "entropy": 3.682451533419745,
+          "total_loss": 10550.52303641183,
+          "updates": 56.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.004466313348316094,
+          "value_loss": 9757.658856560201,
+          "entropy": 3.6561493417795967,
+          "total_loss": 4878.788409064798,
+          "updates": 68.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.009419989699381404,
+          "value_loss": 6102.8256759643555,
+          "entropy": 3.611398834735155,
+          "total_loss": 3051.3673133850098,
+          "updates": 64.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.0007973818398621755,
+          "value_loss": 2935.917817957261,
+          "entropy": 3.5410244640182045,
+          "total_loss": 1467.9226971794578,
+          "updates": 68.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.0033904187293956056,
+          "value_loss": 3239.026943206787,
+          "entropy": 3.5188685096800327,
+          "total_loss": 1619.4748973846436,
+          "updates": 64.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.004373546465002518,
+          "value_loss": 3592.831756591797,
+          "entropy": 3.438238398896323,
+          "total_loss": 1796.3771311442058,
+          "updates": 72.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.004228356924346264,
+          "value_loss": 2042.796699075138,
+          "entropy": 3.3558810598710003,
+          "total_loss": 1021.3605589025161,
+          "updates": 68.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": 0.0011627317742548054,
+          "value_loss": 2015.8584497239854,
+          "entropy": 3.322139239973492,
+          "total_loss": 1007.8971695899963,
+          "updates": 72.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.0060479919684439665,
+          "value_loss": 2080.637496948242,
+          "entropy": 3.235285636037588,
+          "total_loss": 1040.2803440093994,
+          "updates": 64.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.0022159225440451075,
+          "value_loss": 966.521862574986,
+          "entropy": 3.2436553282397136,
+          "total_loss": 483.22627857753207,
+          "updates": 56.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.003504493881741332,
+          "value_loss": 1079.6911816067166,
+          "entropy": 3.24992933538225,
+          "total_loss": 539.8095893859863,
+          "updates": 72.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.003757805250643287,
+          "value_loss": 1138.9466228485107,
+          "entropy": 3.2438384741544724,
+          "total_loss": 569.4371128082275,
+          "updates": 64.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "dense",
+      "method": "ippo",
+      "seed": 2,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 5.7,
+          "std": 1.6763054614240211
+        },
+        "conflict_rate": {
+          "mean": 0.12666666666666665,
+          "std": 0.03725123247608936
+        },
+        "task_completion_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "avg_flight_time": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "episode_return": {
+          "mean": -6813.753438446863,
+          "std": 539.1779016477975
+        },
+        "env_steps_per_sec": {
+          "mean": 123.02829922069341,
+          "std": 9.496326705239849
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": 0.0015168697841895314,
+          "value_loss": 12351.573260967549,
+          "entropy": 3.7340863209504347,
+          "total_loss": 6175.750769981971,
+          "updates": 52.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": 0.002845280123158143,
+          "value_loss": 16515.993257962742,
+          "entropy": 3.6606629949349623,
+          "total_loss": 8257.962834284855,
+          "updates": 52.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": -0.0035254712812065217,
+          "value_loss": 14990.777869591346,
+          "entropy": 3.656437351153447,
+          "total_loss": 7495.348792442908,
+          "updates": 52.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.0036694938762058668,
+          "value_loss": 12643.599666819853,
+          "entropy": 3.6429106768439796,
+          "total_loss": 6321.759765625,
+          "updates": 68.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.0019140869780029687,
+          "value_loss": 6468.658677842882,
+          "entropy": 3.612666298945745,
+          "total_loss": 3234.291293674045,
+          "updates": 72.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.003808064628780509,
+          "value_loss": 4327.079698350694,
+          "entropy": 3.61871161725786,
+          "total_loss": 2163.4998389350044,
+          "updates": 72.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.004752898465893749,
+          "value_loss": 3978.07228257921,
+          "entropy": 3.576272325383292,
+          "total_loss": 1988.995624118381,
+          "updates": 72.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.0024002580547757032,
+          "value_loss": 3545.094930013021,
+          "entropy": 3.537240836355421,
+          "total_loss": 1772.5096893310547,
+          "updates": 72.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.0033668359836964454,
+          "value_loss": 2586.7149319118926,
+          "entropy": 3.5078163709905414,
+          "total_loss": 1293.3190197414822,
+          "updates": 72.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.004777876697416004,
+          "value_loss": 2876.448476155599,
+          "entropy": 3.416045609447691,
+          "total_loss": 1438.185299343533,
+          "updates": 72.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.0035675436245381003,
+          "value_loss": 1831.1988423665364,
+          "entropy": 3.3714517023828297,
+          "total_loss": 915.5621337890625,
+          "updates": 72.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.005205948022194207,
+          "value_loss": 2243.467859903971,
+          "entropy": 3.3541613618532815,
+          "total_loss": 1121.6951819525825,
+          "updates": 72.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.005696437361621065,
+          "value_loss": 1164.3169841766357,
+          "entropy": 3.3139856196939945,
+          "total_loss": 582.119658946991,
+          "updates": 64.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.005465761989600853,
+          "value_loss": 1539.5121765136719,
+          "entropy": 3.2660661273532443,
+          "total_loss": 769.7179650200737,
+          "updates": 72.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.006947511588805355,
+          "value_loss": 1115.2728519439697,
+          "entropy": 3.239046636968851,
+          "total_loss": 557.597083568573,
+          "updates": 64.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.0011381349565150838,
+          "value_loss": 1222.3926823933919,
+          "entropy": 3.2122729884253607,
+          "total_loss": 611.1630778842502,
+          "updates": 72.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "dense",
+      "method": "ippo",
+      "seed": 3,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 28.65,
+          "std": 4.6289847699036555
+        },
+        "conflict_rate": {
+          "mean": 0.6366666666666665,
+          "std": 0.10286632822008124
+        },
+        "task_completion_rate": {
+          "mean": 0.05499999999999999,
+          "std": 0.0804673846971554
+        },
+        "avg_flight_time": {
+          "mean": 92.5,
+          "std": 126.09272381862483
+        },
+        "episode_return": {
+          "mean": -1675.9637105038105,
+          "std": 177.27828008172395
+        },
+        "env_steps_per_sec": {
+          "mean": 171.98873605263617,
+          "std": 21.886970662505025
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.000992450128251221,
+          "value_loss": 18639.366485595703,
+          "entropy": 3.734617594629526,
+          "total_loss": 9319.64510345459,
+          "updates": 64.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": -0.005349304847186431,
+          "value_loss": 5207.114390055339,
+          "entropy": 3.732399642467499,
+          "total_loss": 2603.5145212809243,
+          "updates": 48.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": -0.003011432340523849,
+          "value_loss": 16305.596211751303,
+          "entropy": 3.704944372177124,
+          "total_loss": 8152.7580159505205,
+          "updates": 48.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.0033256044601633525,
+          "value_loss": 8005.128896077474,
+          "entropy": 3.661081925034523,
+          "total_loss": 4002.5245157877603,
+          "updates": 48.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.006616449339643997,
+          "value_loss": 11822.667595358456,
+          "entropy": 3.63231062187868,
+          "total_loss": 5911.290850471048,
+          "updates": 68.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -8.900329703465104e-05,
+          "value_loss": 7910.151038536658,
+          "entropy": 3.62832726423557,
+          "total_loss": 3955.0391939603364,
+          "updates": 52.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.006040945649147034,
+          "value_loss": 8495.01944508272,
+          "entropy": 3.586415427572587,
+          "total_loss": 4247.467834472656,
+          "updates": 68.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.003578484721051959,
+          "value_loss": 7859.728506234976,
+          "entropy": 3.54103231888551,
+          "total_loss": 3929.825275127704,
+          "updates": 52.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.0042053699871758,
+          "value_loss": 5660.034862518311,
+          "entropy": 3.470140676945448,
+          "total_loss": 2829.9785137176514,
+          "updates": 64.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.004106692021845707,
+          "value_loss": 2656.1290441240585,
+          "entropy": 3.439572368349348,
+          "total_loss": 1328.0260203225273,
+          "updates": 56.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.003598533442709595,
+          "value_loss": 2998.160673014323,
+          "entropy": 3.3850667754809063,
+          "total_loss": 1499.042881266276,
+          "updates": 60.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": 0.010420453476919127,
+          "value_loss": 2755.4826692853653,
+          "entropy": 3.410187440259116,
+          "total_loss": 1377.7176535470146,
+          "updates": 56.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": 0.0008474848116748035,
+          "value_loss": 3793.690702311198,
+          "entropy": 3.386870805422465,
+          "total_loss": 1896.8123291015625,
+          "updates": 60.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.0037130417048876338,
+          "value_loss": 3158.900275735294,
+          "entropy": 3.3854128508006824,
+          "total_loss": 1579.4125599580652,
+          "updates": 68.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.0034709987845013123,
+          "value_loss": 4424.90724351671,
+          "entropy": 3.3944036298327975,
+          "total_loss": 2212.416220770942,
+          "updates": 72.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.0029629688011482357,
+          "value_loss": 2566.960868326823,
+          "entropy": 3.4408573746681212,
+          "total_loss": 1283.44306640625,
+          "updates": 60.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "dense",
+      "method": "ippo",
+      "seed": 4,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 9.0,
+          "std": 1.9748417658131499
+        },
+        "conflict_rate": {
+          "mean": 0.19999999999999998,
+          "std": 0.04388537257362555
+        },
+        "task_completion_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "avg_flight_time": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "episode_return": {
+          "mean": -5471.0671019734455,
+          "std": 1307.6389545535353
+        },
+        "env_steps_per_sec": {
+          "mean": 160.9681348587013,
+          "std": 28.608870971366652
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.002469600316544529,
+          "value_loss": 14553.510269165039,
+          "entropy": 3.727804932743311,
+          "total_loss": 7276.715408325195,
+          "updates": 64.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": -0.0022371470903246,
+          "value_loss": 18210.777151925224,
+          "entropy": 3.7046370932034085,
+          "total_loss": 9105.349225725446,
+          "updates": 56.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": -0.002368135221331613,
+          "value_loss": 6602.477012634277,
+          "entropy": 3.710838783532381,
+          "total_loss": 3301.1990394592285,
+          "updates": 64.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.006840447022113949,
+          "value_loss": 10141.899642944336,
+          "entropy": 3.6956240199506283,
+          "total_loss": 5070.905994415283,
+          "updates": 64.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.003586678104641448,
+          "value_loss": 9823.975123814174,
+          "entropy": 3.6771130519253865,
+          "total_loss": 4911.947296142578,
+          "updates": 56.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.0039158733909264104,
+          "value_loss": 6999.176140679254,
+          "entropy": 3.6399747563732996,
+          "total_loss": 3499.5477769639756,
+          "updates": 72.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.004655237446593887,
+          "value_loss": 9282.3486328125,
+          "entropy": 3.6367096795755276,
+          "total_loss": 4641.1333259133735,
+          "updates": 68.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.00656184967738227,
+          "value_loss": 8760.648712158203,
+          "entropy": 3.625148419290781,
+          "total_loss": 4380.281536102295,
+          "updates": 64.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.002011080419955154,
+          "value_loss": 3594.2541625976564,
+          "entropy": 3.599521780014038,
+          "total_loss": 1797.0890625,
+          "updates": 60.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.00045448754745949473,
+          "value_loss": 6803.632212320964,
+          "entropy": 3.642447511355082,
+          "total_loss": 3401.7792205810547,
+          "updates": 72.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.004859768929343452,
+          "value_loss": 10084.531573127299,
+          "entropy": 3.6461860607652103,
+          "total_loss": 5042.224451401655,
+          "updates": 68.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.004540680112161984,
+          "value_loss": 6338.844557020399,
+          "entropy": 3.601096706257926,
+          "total_loss": 3169.3817274305557,
+          "updates": 72.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.00314617984307309,
+          "value_loss": 3311.888981119792,
+          "entropy": 3.549358626206716,
+          "total_loss": 1655.9058410644532,
+          "updates": 60.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.005777551152277738,
+          "value_loss": 2273.3194563123916,
+          "entropy": 3.462541401386261,
+          "total_loss": 1136.6193177964951,
+          "updates": 72.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.0018640443042386324,
+          "value_loss": 1818.3339233398438,
+          "entropy": 3.4412487268447878,
+          "total_loss": 909.1306793212891,
+          "updates": 60.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.003748253031517379,
+          "value_loss": 2346.7236194610596,
+          "entropy": 3.3776854798197746,
+          "total_loss": 1173.3242816925049,
+          "updates": 64.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "dense",
+      "method": "mappo",
+      "seed": 0,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 7.65,
+          "std": 2.3296995514443486
+        },
+        "conflict_rate": {
+          "mean": 0.17222222222222222,
+          "std": 0.052056474556099894
+        },
+        "task_completion_rate": {
+          "mean": 0.025,
+          "std": 0.04330127018922194
+        },
+        "avg_flight_time": {
+          "mean": 152.25,
+          "std": 298.69078911141537
+        },
+        "episode_return": {
+          "mean": -6283.40236420933,
+          "std": 983.8233008557366
+        },
+        "env_steps_per_sec": {
+          "mean": 122.34692498292114,
+          "std": 13.68204178297812
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.010231070395093411,
+          "value_loss": 20976.155487060547,
+          "entropy": 3.7629383727908134,
+          "total_loss": 10488.029724121094,
+          "updates": 64.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": -0.00601586077177404,
+          "value_loss": 17075.9093951057,
+          "entropy": 3.7320975556093106,
+          "total_loss": 8537.911484662225,
+          "updates": 68.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": -0.009531458782605893,
+          "value_loss": 10446.873700823102,
+          "entropy": 3.746160532746996,
+          "total_loss": 5223.3897705078125,
+          "updates": 56.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.009863560680327389,
+          "value_loss": 14148.81413717831,
+          "entropy": 3.7226159782970654,
+          "total_loss": 7074.360035615809,
+          "updates": 68.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.009697465618955903,
+          "value_loss": 12288.096717834473,
+          "entropy": 3.73024220764637,
+          "total_loss": 6144.00142288208,
+          "updates": 64.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.013151267536644203,
+          "value_loss": 8012.524576822917,
+          "entropy": 3.717469378312429,
+          "total_loss": 4006.2119750976562,
+          "updates": 60.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.00936568681544696,
+          "value_loss": 9050.016554612379,
+          "entropy": 3.6889719779674826,
+          "total_loss": 4524.961984487681,
+          "updates": 52.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.010620767980193098,
+          "value_loss": 7908.067976888021,
+          "entropy": 3.6991819461186726,
+          "total_loss": 3953.9863498687746,
+          "updates": 60.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.007550459668998562,
+          "value_loss": 15718.39883961397,
+          "entropy": 3.7016272650045505,
+          "total_loss": 7859.154799517463,
+          "updates": 68.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.007675599436933065,
+          "value_loss": 11459.043083639706,
+          "entropy": 3.693856186726514,
+          "total_loss": 5729.476885627298,
+          "updates": 68.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.008556976725230925,
+          "value_loss": 10711.975036621094,
+          "entropy": 3.6730526573956013,
+          "total_loss": 5355.942291259766,
+          "updates": 64.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.008156391662209096,
+          "value_loss": 16268.130141314337,
+          "entropy": 3.6710913496858932,
+          "total_loss": 8134.020170323989,
+          "updates": 68.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.009924424321070546,
+          "value_loss": 11220.044379340277,
+          "entropy": 3.657949533727434,
+          "total_loss": 5609.975687662761,
+          "updates": 72.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.014389125565260959,
+          "value_loss": 6553.960660807292,
+          "entropy": 3.6347586353619894,
+          "total_loss": 3276.9295857747397,
+          "updates": 60.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.010626889754978318,
+          "value_loss": 7512.473398061899,
+          "entropy": 3.6653280716675978,
+          "total_loss": 3756.189439039964,
+          "updates": 52.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.015007312416427714,
+          "value_loss": 5236.62979664522,
+          "entropy": 3.6224390443633583,
+          "total_loss": 2618.2636485380285,
+          "updates": 68.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "dense",
+      "method": "mappo",
+      "seed": 1,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 11.7,
+          "std": 4.405678154382138
+        },
+        "conflict_rate": {
+          "mean": 0.26138888888888895,
+          "std": 0.09595965909088833
+        },
+        "task_completion_rate": {
+          "mean": 0.02,
+          "std": 0.04
+        },
+        "avg_flight_time": {
+          "mean": 158.5,
+          "std": 320.4687972330536
+        },
+        "episode_return": {
+          "mean": -3768.740070978899,
+          "std": 770.5225054518953
+        },
+        "env_steps_per_sec": {
+          "mean": 136.92192811340033,
+          "std": 11.699467706995732
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.011914505609848466,
+          "value_loss": 13461.351130558895,
+          "entropy": 3.7193121359898496,
+          "total_loss": 6730.626455453726,
+          "updates": 52.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": -0.006578881186074936,
+          "value_loss": 15899.308856670674,
+          "entropy": 3.7155722150435815,
+          "total_loss": 7949.610736553485,
+          "updates": 52.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": -0.005606167845304727,
+          "value_loss": 17706.329087201288,
+          "entropy": 3.712398248560288,
+          "total_loss": 8853.121854894302,
+          "updates": 68.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.009218956514294925,
+          "value_loss": 12214.580984933036,
+          "entropy": 3.7312252947262357,
+          "total_loss": 6107.243992396763,
+          "updates": 56.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.008021702170870932,
+          "value_loss": 19801.693202427454,
+          "entropy": 3.72459562761443,
+          "total_loss": 9900.801461356026,
+          "updates": 56.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.007225636149729218,
+          "value_loss": 16266.37859030331,
+          "entropy": 3.701245006392984,
+          "total_loss": 8133.144983628217,
+          "updates": 68.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.00802658598695416,
+          "value_loss": 14263.97102355957,
+          "entropy": 3.684085473418236,
+          "total_loss": 7131.940673828125,
+          "updates": 64.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.01080710655682756,
+          "value_loss": 10427.92157451923,
+          "entropy": 3.655082886035626,
+          "total_loss": 5213.913447453426,
+          "updates": 52.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.007631756423506886,
+          "value_loss": 10083.002227783203,
+          "entropy": 3.648639813065529,
+          "total_loss": 5041.45698038737,
+          "updates": 48.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.004515797636486241,
+          "value_loss": 12334.957784016928,
+          "entropy": 3.6599518110354743,
+          "total_loss": 6167.437795003255,
+          "updates": 48.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.009055345819797367,
+          "value_loss": 11373.379899088543,
+          "entropy": 3.677637533346812,
+          "total_loss": 5686.644156901041,
+          "updates": 60.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.011670345436029423,
+          "value_loss": 11522.55245267428,
+          "entropy": 3.668809335965377,
+          "total_loss": 5761.227924053485,
+          "updates": 52.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.010355851660920855,
+          "value_loss": 12679.452033547794,
+          "entropy": 3.6104664837612823,
+          "total_loss": 6339.679540297564,
+          "updates": 68.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.011313479497724021,
+          "value_loss": 12242.179170496323,
+          "entropy": 3.5822995690738453,
+          "total_loss": 6121.0424589269305,
+          "updates": 68.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.011518250528752105,
+          "value_loss": 6155.889289855957,
+          "entropy": 3.5824152566492558,
+          "total_loss": 3077.8972969055176,
+          "updates": 64.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.0128621115659674,
+          "value_loss": 9211.016943359375,
+          "entropy": 3.5738269130388898,
+          "total_loss": 4605.459875488281,
+          "updates": 60.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "dense",
+      "method": "mappo",
+      "seed": 2,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 19.85,
+          "std": 4.735768153108849
+        },
+        "conflict_rate": {
+          "mean": 0.44111111111111106,
+          "std": 0.10523929229130775
+        },
+        "task_completion_rate": {
+          "mean": 0.06000000000000001,
+          "std": 0.08602325267042626
+        },
+        "avg_flight_time": {
+          "mean": 90.54166666666666,
+          "std": 114.43225646400776
+        },
+        "episode_return": {
+          "mean": -3972.1564456145475,
+          "std": 1082.9186939736578
+        },
+        "env_steps_per_sec": {
+          "mean": 188.84650375290377,
+          "std": 17.012485971649788
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.010009784335125005,
+          "value_loss": 13934.025809151786,
+          "entropy": 3.7511706139360155,
+          "total_loss": 6966.965349469866,
+          "updates": 56.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": -0.008548786343453685,
+          "value_loss": 15405.061264038086,
+          "entropy": 3.7462289854884148,
+          "total_loss": 7702.484672546387,
+          "updates": 64.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": -0.00807824455575125,
+          "value_loss": 15128.166927083334,
+          "entropy": 3.7355547348658242,
+          "total_loss": 7564.038110351563,
+          "updates": 60.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.005381649544955615,
+          "value_loss": 17953.33022173713,
+          "entropy": 3.7410880712901844,
+          "total_loss": 8976.622508329503,
+          "updates": 68.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.006371558302946921,
+          "value_loss": 15308.262869698661,
+          "entropy": 3.7375677057674954,
+          "total_loss": 7654.087724958147,
+          "updates": 56.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.009428853052668273,
+          "value_loss": 15899.241402762276,
+          "entropy": 3.724442903484617,
+          "total_loss": 7949.574087960379,
+          "updates": 56.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.004847857417189516,
+          "value_loss": 15842.267211914062,
+          "entropy": 3.7006499618291855,
+          "total_loss": 7921.091654459636,
+          "updates": 48.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.006436044646761729,
+          "value_loss": 16723.245869954426,
+          "entropy": 3.6812503784894943,
+          "total_loss": 8361.579508463541,
+          "updates": 48.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.009112120995951045,
+          "value_loss": 16098.968185424805,
+          "entropy": 3.671219013631344,
+          "total_loss": 8049.438262939453,
+          "updates": 64.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.011071856501406397,
+          "value_loss": 8839.70781915838,
+          "entropy": 3.6827979683876038,
+          "total_loss": 4419.806069113992,
+          "updates": 44.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.008969110274587624,
+          "value_loss": 10264.038591657367,
+          "entropy": 3.6601617336273193,
+          "total_loss": 5131.973711286272,
+          "updates": 56.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.012883649396826513,
+          "value_loss": 7806.456394740513,
+          "entropy": 3.6517640905720845,
+          "total_loss": 3903.1787719726562,
+          "updates": 56.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.009783851746760774,
+          "value_loss": 11107.751761300224,
+          "entropy": 3.641869021313531,
+          "total_loss": 5553.82965523856,
+          "updates": 56.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.005879069382111387,
+          "value_loss": 12849.175423177083,
+          "entropy": 3.6481191317240396,
+          "total_loss": 6424.545320638021,
+          "updates": 60.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.010078294825059576,
+          "value_loss": 8753.459698016826,
+          "entropy": 3.647204339504242,
+          "total_loss": 4376.683288574219,
+          "updates": 52.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.011005281314282911,
+          "value_loss": 10397.985909598214,
+          "entropy": 3.6388963844094957,
+          "total_loss": 5198.945574079241,
+          "updates": 56.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "dense",
+      "method": "mappo",
+      "seed": 3,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 22.85,
+          "std": 4.7251984085327035
+        },
+        "conflict_rate": {
+          "mean": 0.5077777777777778,
+          "std": 0.10500440907850452
+        },
+        "task_completion_rate": {
+          "mean": 0.02,
+          "std": 0.060000000000000005
+        },
+        "avg_flight_time": {
+          "mean": 31.5,
+          "std": 101.83442443496207
+        },
+        "episode_return": {
+          "mean": -2208.3965951359355,
+          "std": 1013.0556451325554
+        },
+        "env_steps_per_sec": {
+          "mean": 213.55265452616618,
+          "std": 31.536763312103222
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.010944086183111981,
+          "value_loss": 10415.180053710938,
+          "entropy": 3.738545890365328,
+          "total_loss": 5207.541687011719,
+          "updates": 56.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": -0.007177551234648986,
+          "value_loss": 11425.936789772728,
+          "entropy": 3.72990142215382,
+          "total_loss": 5712.923939098011,
+          "updates": 44.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": -0.004045629277243279,
+          "value_loss": 12356.457275390625,
+          "entropy": 3.689310595393181,
+          "total_loss": 6178.187675476074,
+          "updates": 64.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.006965323619974347,
+          "value_loss": 9674.25018780048,
+          "entropy": 3.6551082730293274,
+          "total_loss": 4837.081552358774,
+          "updates": 52.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.009080226991015176,
+          "value_loss": 7359.235734049479,
+          "entropy": 3.64758141040802,
+          "total_loss": 3679.572294108073,
+          "updates": 60.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.007635436973941978,
+          "value_loss": 8765.198051452637,
+          "entropy": 3.627325192093849,
+          "total_loss": 4382.55513381958,
+          "updates": 64.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.006099621825463449,
+          "value_loss": 8973.768090820313,
+          "entropy": 3.6602561632792154,
+          "total_loss": 4486.841337076823,
+          "updates": 60.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.01083711353567196,
+          "value_loss": 6339.550453186035,
+          "entropy": 3.655334483832121,
+          "total_loss": 3169.727809906006,
+          "updates": 64.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.011971503977353375,
+          "value_loss": 7070.873189290364,
+          "entropy": 3.6345733682314556,
+          "total_loss": 3535.3882975260417,
+          "updates": 60.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.0065677038619469386,
+          "value_loss": 9068.344100952148,
+          "entropy": 3.6133652701973915,
+          "total_loss": 4534.129325866699,
+          "updates": 64.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.008569130662810774,
+          "value_loss": 9143.978149414062,
+          "entropy": 3.5696590772041907,
+          "total_loss": 4571.944786658654,
+          "updates": 52.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.0090520098901299,
+          "value_loss": 11534.945829503677,
+          "entropy": 3.591102750862346,
+          "total_loss": 5767.427992876838,
+          "updates": 68.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.013206621470789496,
+          "value_loss": 4420.54331618089,
+          "entropy": 3.6157301114155698,
+          "total_loss": 2210.2222970815806,
+          "updates": 52.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.012673429083353019,
+          "value_loss": 4357.873305376838,
+          "entropy": 3.5486118758425995,
+          "total_loss": 2178.888499540441,
+          "updates": 68.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.014119079585985414,
+          "value_loss": 5020.379791259766,
+          "entropy": 3.567514943225043,
+          "total_loss": 2510.140106201172,
+          "updates": 56.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.010700271207107497,
+          "value_loss": 4168.721056256975,
+          "entropy": 3.5730210414954593,
+          "total_loss": 2084.3141152518137,
+          "updates": 56.0,
+          "steps": 4096.0
+        }
+      ]
+    },
+    {
+      "scenario": "dense",
+      "method": "mappo",
+      "seed": 4,
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 18.7,
+          "std": 4.290687590584987
+        },
+        "conflict_rate": {
+          "mean": 0.4155555555555555,
+          "std": 0.09534861312411082
+        },
+        "task_completion_rate": {
+          "mean": 0.3450000000000001,
+          "std": 0.1935846068260594
+        },
+        "avg_flight_time": {
+          "mean": 259.43472222222226,
+          "std": 43.52971728200443
+        },
+        "episode_return": {
+          "mean": -3005.4564245812617,
+          "std": 1127.3154082815486
+        },
+        "env_steps_per_sec": {
+          "mean": 248.72302884727893,
+          "std": 46.99730765503192
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.010681897899000129,
+          "value_loss": 11297.120808919271,
+          "entropy": 3.758471285303434,
+          "total_loss": 5648.512125651042,
+          "updates": 48.0,
+          "steps": 256.0
+        },
+        {
+          "policy_loss": -0.006399427665331002,
+          "value_loss": 12027.217189243862,
+          "entropy": 3.7411396418298994,
+          "total_loss": 6013.564745221819,
+          "updates": 56.0,
+          "steps": 512.0
+        },
+        {
+          "policy_loss": -0.008849862751958426,
+          "value_loss": 18546.514739990234,
+          "entropy": 3.7411167584359646,
+          "total_loss": 9273.21134185791,
+          "updates": 64.0,
+          "steps": 768.0
+        },
+        {
+          "policy_loss": -0.0051523092227468556,
+          "value_loss": 17792.272855318508,
+          "entropy": 3.745918319775508,
+          "total_loss": 8896.09395658053,
+          "updates": 52.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.006282027927227318,
+          "value_loss": 20686.455291748047,
+          "entropy": 3.73105176538229,
+          "total_loss": 10343.184226989746,
+          "updates": 64.0,
+          "steps": 1280.0
+        },
+        {
+          "policy_loss": -0.007731146157311741,
+          "value_loss": 9421.985752105713,
+          "entropy": 3.7123726718127728,
+          "total_loss": 4710.94801902771,
+          "updates": 64.0,
+          "steps": 1536.0
+        },
+        {
+          "policy_loss": -0.009807700291275978,
+          "value_loss": 18773.084503173828,
+          "entropy": 3.692503374069929,
+          "total_loss": 9386.495412826538,
+          "updates": 64.0,
+          "steps": 1792.0
+        },
+        {
+          "policy_loss": -0.005317294238401311,
+          "value_loss": 10727.511622837612,
+          "entropy": 3.7226848772593906,
+          "total_loss": 5363.713352748326,
+          "updates": 56.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.004419315002451185,
+          "value_loss": 8119.229378836496,
+          "entropy": 3.7131317598479137,
+          "total_loss": 4059.5731375558034,
+          "updates": 56.0,
+          "steps": 2304.0
+        },
+        {
+          "policy_loss": -0.005753019778400331,
+          "value_loss": 18148.578555836397,
+          "entropy": 3.700390265268438,
+          "total_loss": 9074.246438419117,
+          "updates": 68.0,
+          "steps": 2560.0
+        },
+        {
+          "policy_loss": -0.00678497867374972,
+          "value_loss": 12541.924407958984,
+          "entropy": 3.7122583016753197,
+          "total_loss": 6270.918327331543,
+          "updates": 64.0,
+          "steps": 2816.0
+        },
+        {
+          "policy_loss": -0.012291639528344743,
+          "value_loss": 3852.9456787109375,
+          "entropy": 3.696786825473492,
+          "total_loss": 1926.423591026893,
+          "updates": 52.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.00681691914146273,
+          "value_loss": 13345.920180376837,
+          "entropy": 3.7102755974320805,
+          "total_loss": 6672.916173598345,
+          "updates": 68.0,
+          "steps": 3328.0
+        },
+        {
+          "policy_loss": -0.008394104782312822,
+          "value_loss": 8095.01230093149,
+          "entropy": 3.716008099225851,
+          "total_loss": 4047.4606417142427,
+          "updates": 52.0,
+          "steps": 3584.0
+        },
+        {
+          "policy_loss": -0.008372701973712537,
+          "value_loss": 10966.48046875,
+          "entropy": 3.6978376023471355,
+          "total_loss": 5483.194854736328,
+          "updates": 64.0,
+          "steps": 3840.0
+        },
+        {
+          "policy_loss": -0.006642198459303472,
+          "value_loss": 13802.747276306152,
+          "entropy": 3.7071206718683243,
+          "total_loss": 6901.329921722412,
+          "updates": 64.0,
+          "steps": 4096.0
         }
       ]
     }

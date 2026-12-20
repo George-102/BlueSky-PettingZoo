@@ -105,3 +105,16 @@ def test_ippo_mappo_smoke_and_checkpoint(tmp_path) -> None:
 
 
 import pytest  # noqa: E402
+
+
+def test_update_single_sample_minibatch_no_nan() -> None:
+    cfg = {
+        "scenario": {"name": "crossing", "n_aircraft": 2, "seed": 0},
+        "termination": {"los_tolerance": 100.0},
+    }
+    env = BlueSkyParallelEnv(engine="fake", config=cfg)
+    trainer = IPPOTrainer(env=env, hidden=[16], epochs=1, minibatch_size=1, seed=0)
+    buf = trainer.collect(1, seed=0)
+    stats = trainer.update(buf, epochs=1)
+    assert np.isfinite(stats["total_loss"])
+    env.close()

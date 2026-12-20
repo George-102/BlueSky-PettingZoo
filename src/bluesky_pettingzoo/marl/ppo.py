@@ -256,7 +256,8 @@ class PPOTrainer:
                     entropy = entropy + dist.entropy()
                 logp_old = batch["logp_old"].to(self.device)
                 adv = batch["advantages"].to(self.device)
-                adv = (adv - adv.mean()) / (adv.std() + 1e-8)
+                std = adv.std(unbiased=False)
+                adv = (adv - adv.mean()) / (std + 1e-8)
                 ratio = torch.exp(logp_new - logp_old)
                 surr1 = ratio * adv
                 surr2 = torch.clamp(ratio, 1.0 - self.clip_eps, 1.0 + self.clip_eps) * adv

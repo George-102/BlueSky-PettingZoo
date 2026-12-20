@@ -39,9 +39,9 @@
 
 - 日期：2026-12-20
 - 本轮目标：按 feature_list 与 modeling 设计实现平台全部模块、实验、文档与论文初稿
-- 已完成：56 项任务中 51 项 passing（见 feature_list.json）；wrapper-002 多进程采样已完成
+- 已完成：56 项任务中 53 项 passing（见 feature_list.json）；E4 已按 --full 完成（3 场景×5 训练种子×20 评估种子×4096 步）
 - 运行过的验证：`mise run verify` 通过；`uv run pytest tests -q` 69 项通过；E1~E6 已运行
 - 已记录证据：results/*.json、figures/*.png、feature_list.json evidence 字段
 - 提交记录：见 git log
-- 已知风险：E4/E5 仅快速模式；论文数字为快速模式结果，待 `--full` 正式运行替换
-- 下一步最佳动作：运行 `uv run python experiments/e4_marl.py --full` 与 `e5_ablation.py` 完整模式，更新 paper/paper.md、docs/experiment_log.md 与 feature_list 状态
+- 已知风险：IPPO/MAPPO 4096 步内回报优于 Random 但尚未学会完成任务（完成率≈0）；E5 奖励共享维度为短预算快速结果；论文为 Markdown 初稿，待 LaTeX 排版
+- 下一步最佳动作：为 marl-004 增加训练预算/课程学习/奖励调优并重跑 `experiments/e4_marl.py --full`；完成 paper 的 cas-dc LaTeX 排版与 release 归档

@@ -108,19 +108,34 @@ class BlueSkyParallelEnv(ParallelEnv):
         return self.action_spaces[agent]
 
     def state(self) -> np.ndarray:
+        """全局状态：固定形状 1 + 13N（N = possible_agents 数量），按槽位顺序排列。"""
         if self._snap is None:
             raise RuntimeError("environment not reset")
         snap = self._snap
-        active = snap.active.astype(np.float64)
-        return np.concatenate(
-            [
-                np.full(1, snap.sim_time, dtype=np.float64),
-                active,
-                snap.x, snap.y, snap.alt, snap.gs, snap.hdg, snap.vs,
-                snap.target_hdg, snap.target_spd, snap.target_alt, snap.target_vs,
-                snap.progress, snap.dist_to_goal,
-            ]
-        ).astype(np.float32)
+        n = len(self.possible_agents)
+        out = np.zeros(1 + 13 * n, dtype=np.float32)
+        out[0] = snap.sim_time
+        lookup = {aid: i for i, aid in enumerate(snap.ids)}
+        active = np.zeros(n, dtype=np.float64)
+        fields = (
+            "x", "y", "alt", "gs", "hdg", "vs",
+            "target_hdg", "target_spd", "target_alt", "target_vs",
+            "progress", "dist_to_goal",
+        )
+        blocks = {f: np.zeros(n, dtype=np.float64) for f in fields}
+        for slot, aid in enumerate(self.possible_agents):
+            j = lookup.get(aid)
+            if j is None:
+                continue
+            active[slot] = float(snap.active[j])
+            for f in fields:
+                blocks[f][slot] = float(getattr(snap, f)[j])
+        out[1 : 1 + n] = active
+        offset = 1 + n
+        for f in fields:
+            out[offset : offset + n] = blocks[f]
+            offset += n
+        return out
 
     def render(self) -> None:
         return None

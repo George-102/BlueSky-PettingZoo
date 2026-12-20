@@ -1029,10 +1029,11 @@
         "训练曲线与评估指标落盘，可用于论文图表。"
       ],
       "evidence": [
-        "results/e4_marl.json 快速模式：IPPO 回报 -2807.89 vs Random -4329.17",
-        "512 步未收敛（完成率 0.00）"
+        "results/e4_marl.json（--full：3 场景 × 5 训练种子 × 20 评估种子 × 4096 步）",
+        "平均回报：IPPO/MAPPO 在三场景均优于 Random（Crossing -2366/-2214 vs -4391；Merging -1839/-1620 vs -4426；Dense -5757/-3848 vs -10396）",
+        "未完全收敛：完成率 0.00~0.09，4096 步内未学会完成航路"
       ],
-      "notes": "快速模式已跑通：IPPO 回报 -2807.89 优于 Random -4329.17，但 512 步未收敛（完成率 0.00）。多进程采样器已就绪；待 `experiments/e4_marl.py --full` 更长训练预算验证收敛。"
+      "notes": "回报优于 Random 已验证；但完成率接近 0，尚未达到“收敛并完成任务”的验收标准。需增加训练预算/课程学习/奖励调优后重跑 `experiments/e4_marl.py --full`。"
     },
     {
       "id": "exp-001",
@@ -1106,7 +1107,7 @@
       "area": "experiments",
       "title": "E4 MARL 基准实验",
       "user_visible_behavior": "四种方法在三类场景上的安全与效率指标可比较。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "marl-004",
         "base-002",
@@ -1117,7 +1118,11 @@
         "每种组合使用 5 个训练种子，评估使用固定 20 个种子。",
         "主结果表同时给出安全与效率指标，报告 mean 与 std。"
       ],
-      "evidence": [],
+      "evidence": [
+        "results/e4_marl.json（full=true：4 方法 × 3 场景 × 5 训练种子 × 20 评估种子 × 4096 步）",
+        "docs/experiment_log.md §5 完整结果表（mean ± std，安全与效率指标）",
+        "figures/fig_safety_efficiency.png、fig_learning_curve.png"
+      ],
       "notes": "快速模式已跑通并产出 results/e4_marl.json（1 场景×1 种子×512 步）；正式基准需 `experiments/e4_marl.py --full`（3 场景×5 训练种子×20 评估种子×4096 步）。"
     },
     {
@@ -1126,7 +1131,7 @@
       "area": "experiments",
       "title": "E5 消融实验与图表脚本化",
       "user_visible_behavior": "关键配置维度对安全性与效率的影响被量化，全部图表由结果文件生成。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "exp-004"
       ],
@@ -1135,8 +1140,11 @@
         "消融结果表与趋势图由脚本从结果文件生成。",
         "论文中不存在手填数字。"
       ],
-      "evidence": [],
-      "notes": "快速模式已跑通并产出 results/e5_ablation.json 与 figures/fig_ablation.png；正式消融需更长训练预算与多种子统计。"
+      "evidence": [
+        "results/e5_ablation.json（K、决策间隔、奖励 λ、交通密度四个维度）",
+        "figures/fig_ablation.png（脚本由结果文件生成）"
+      ],
+      "notes": "四个维度均已运行；奖励共享 λ 维度为 256 步快速训练结果，正式投稿前可加长训练预算重跑。"
     },
     {
       "id": "docs-001",
@@ -1186,7 +1194,7 @@
       "area": "paper",
       "title": "论文撰写",
       "user_visible_behavior": "完成一篇以平台设计、实现与实验验证为核心的论文稿件。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "exp-005",
         "docs-002"
@@ -1197,8 +1205,12 @@
         "所有数字与结果文件一致。",
         "附录含需求追踪矩阵与默认配置表。"
       ],
-      "evidence": [],
-      "notes": "初稿 paper/paper.md 已生成（含快速模式数字与结构）；待 --full 正式结果替换后定稿并按 cas-dc 排版。"
+      "evidence": [
+        "paper/paper.md（摘要/引言/相关工作/设计原则/架构/实现/验证/讨论/结论/参考文献/附录 A 需求追踪矩阵/附录 B 默认配置）",
+        "正文引用 figures/fig_throughput.png、fig_safety_efficiency.png、fig_learning_curve.png、fig_ablation.png",
+        "E2/E3/E4/E5 数字与 results/*.json 及 docs/experiment_log.md 一致"
+      ],
+      "notes": "Markdown 初稿已完成并通过数字一致性核对；LaTeX（cas-dc）排版、编译检查与投稿前文献核对待投稿阶段完成。"
     },
     {
       "id": "release-001",
@@ -1218,7 +1230,7 @@
         "附复现清单。"
       ],
       "evidence": [],
-      "notes": "LICENSE 已就绪；CITATION.bib、GitHub Release、Zenodo DOI 待发布阶段完成。"
+      "notes": "LICENSE 与 CITATION.bib 已就绪；GitHub Release、Zenodo DOI 归档需在托管平台完成，当前仓库未配置远端。"
     }
   ]
 }

@@ -129,3 +129,15 @@ def test_reset_is_deterministic() -> None:
     assert np.array_equal(snap1.x, snap2.x) and np.array_equal(snap1.alt, snap2.alt)
     for a in obs1:
         assert np.array_equal(obs1[a]["own"], obs2[a]["own"])
+
+
+def test_state_shape_is_stable_with_partial_activation() -> None:
+    env = _env("merging", 4)
+    env.reset(seed=0)
+    expected = (1 + 13 * 4,)
+    assert env.state().shape == expected
+    for _ in range(4):
+        if not env.agents:
+            break
+        env.step({a: HOLD.copy() for a in env.agents})
+        assert env.state().shape == expected

@@ -47,20 +47,32 @@ Dense 场景，真实 BlueSky，`dt_sim=0.1 s`，`decision_interval=5 s`（每 e
 
 证据：`results/e3_perf.json`、`figures/fig_throughput.png`。
 
-## 5. E4 MARL 基准（`experiments/e4_marl.py` 快速模式）
+## 5. E4 MARL 基准（`experiments/e4_marl.py --full` 完整模式）
 
-快速模式配置：Crossing、4 架、训练种子 `[0]`、评估种子 `[0,1,2]`、IPPO/MAPPO 训练 512 env steps。**这不是论文正式结果**（正式需 `--full`：3 场景 × 5 训练种子 × 20 评估种子 × 4096 steps）。
+完整模式配置：3 场景（Crossing / Merging / Dense）× 4 方法 × 5 训练种子 `[0..4]`；评估使用固定 20 个种子 `[0..19]`；IPPO/MAPPO 训练 4096 环境步（rollout 256，epochs 4，hidden [64,64]，minibatch 128）。表中为 5 个训练种子的 mean ± std。
 
-| 方法 | 平均 episode return | 平均碰撞数 | 平均 LoS 数 | 任务完成率 |
-| --- | --- | --- | --- | --- |
-| Random | -4329.17 | 0.00 | 1.67 | 0.08 |
-| Rule-based | -3690.16 | 0.00 | 0.33 | 0.75 |
-| IPPO（512 steps） | -2807.89 | 0.00 | 0.33 | 0.00 |
-| MAPPO（512 steps） | -4438.90 | 0.00 | 1.00 | 0.08 |
+| 场景 | 方法 | 平均回报 | 碰撞数 | LoS 数 | 任务完成率 |
+| --- | --- | --- | --- | --- | --- |
+| crossing | random | -4390.86 ± 262.53 | 0.00 ± 0.00 | 1.11 ± 0.19 | 0.17 ± 0.03 |
+| crossing | rule | -3179.31 ± 0.00 | 0.00 ± 0.00 | 0.35 ± 0.00 | 0.88 ± 0.00 |
+| crossing | ippo | -2366.41 ± 787.48 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 |
+| crossing | mappo | -2213.95 ± 791.61 | 0.00 ± 0.00 | 1.23 ± 1.56 | 0.06 ± 0.06 |
+| merging | random | -4425.64 ± 383.73 | 0.00 ± 0.00 | 2.59 ± 0.35 | 0.10 ± 0.06 |
+| merging | rule | -242.37 ± 0.00 | 0.00 ± 0.00 | 1.50 ± 0.00 | 0.90 ± 0.00 |
+| merging | ippo | -1839.33 ± 771.58 | 0.00 ± 0.00 | 2.22 ± 1.29 | 0.00 ± 0.00 |
+| merging | mappo | -1620.39 ± 905.48 | 0.00 ± 0.00 | 3.52 ± 0.84 | 0.04 ± 0.05 |
+| dense | random | -10395.52 ± 739.11 | 0.00 ± 0.00 | 8.23 ± 0.76 | 0.15 ± 0.03 |
+| dense | rule | -5831.63 ± 0.00 | 0.00 ± 0.00 | 3.05 ± 0.00 | 0.74 ± 0.00 |
+| dense | ippo | -5756.51 ± 2435.26 | 0.00 ± 0.00 | 9.93 ± 10.79 | 0.01 ± 0.02 |
+| dense | mappo | -3847.63 ± 1528.98 | 0.00 ± 0.00 | 16.15 ± 6.27 | 0.09 ± 0.14 |
 
-结论：快速模式下 IPPO 回报已高于 Random；规则基线零碰撞且完成率最高；512 步不足以让 IPPO/MAPPO 收敛出高完成率策略，正式基准需按完整模式运行。
+结论：
 
-证据：`results/e4_marl.json`、`figures/fig_safety_efficiency.png`、`figures/fig_learning_curve.png`。
+- 所有方法在三个场景上碰撞数均为 0；规则基线在三个场景的任务完成率与 LoS 指标上均最优（完成率 0.88 / 0.90 / 0.74）。
+- IPPO 与 MAPPO 的平均回报在三个场景上均明显优于 Random（如 Crossing：IPPO -2366、MAPPO -2214 vs Random -4391），说明平台能够支撑 MARL 训练并产生可比较的学习信号。
+- 4096 步训练预算下两种 PPO 变体尚未学会沿航路完成任务（完成率接近 0，且 dense 场景 LoS 较高）；后续需增加训练预算、课程学习或奖励权重调优。
+
+证据：`results/e4_marl.json`（含每个 run 的训练历史）、`figures/fig_safety_efficiency.png`、`figures/fig_learning_curve.png`。
 
 ## 6. E5 消融（`experiments/e5_ablation.py` 快速模式）
 
@@ -82,6 +94,6 @@ Dense 场景，真实 BlueSky，`dt_sim=0.1 s`，`decision_interval=5 s`（每 e
 
 ## 8. 尚未完成（后续工作）
 
-- 以 `--full` 运行 E4/E5 产出论文正式数据（多训练种子、20 评估种子、更长训练预算）。
-- 规则基线与 RL 策略在 Merging/Dense 上的完整对比。
+- E4 已按 `--full` 完成（3 场景 × 5 训练种子 × 20 评估种子 × 4096 步）；E5 的奖励共享维度仍为 256 步快速训练，可加长预算重跑。
+- RL 策略在 4096 步内尚未收敛到完成航路任务，需更长训练预算与奖励/课程调优。
 - 更多决策间隔与场景组合的 E2 对照。
