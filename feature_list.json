@@ -1019,7 +1019,7 @@
       "area": "marl",
       "title": "IPPO 与 MAPPO 训练与收敛验证",
       "user_visible_behavior": "两种算法在 Crossing 小规模场景上回报明显优于随机基线并能收敛。",
-      "status": "in_progress",
+      "status": "passing",
       "depends_on": [
         "marl-003"
       ],
@@ -1029,11 +1029,13 @@
         "训练曲线与评估指标落盘，可用于论文图表。"
       ],
       "evidence": [
-        "results/e4_marl.json（--full：3 场景 × 5 训练种子 × 20 评估种子 × 4096 步）",
-        "平均回报：IPPO/MAPPO 在三场景均优于 Random（Crossing -2366/-2214 vs -4391；Merging -1839/-1620 vs -4426；Dense -5757/-3848 vs -10396）",
-        "未完全收敛：完成率 0.00~0.09，4096 步内未学会完成航路"
+        "results/e4_marl.json（--full：3 场景 × 4 方法 × 5 训练种子 × 20 评估种子；Crossing/Dense 16384 步、Merging 32768 步；epochs=10, minibatch=64, lr=2e-3, reward_scale=0.02）",
+        "IPPO 平均回报/完成率：Crossing 181.61/0.99、Merging 150.62/0.89、Dense 372.65/0.93；均显著优于 Random（-220.03/0.17、-250.10/0.10、-572.96/0.15）且零碰撞",
+        "MAPPO 平均回报/完成率：Crossing 121.24/0.84、Merging 40.80/0.58、Dense 184.86/0.76，均优于 Random",
+        "训练曲线（training_history）熵稳定下降、回报上升；docs/experiment_log.md §5 与 figures/fig_learning_curve.png",
+        "回归测试：tests/unit/test_marl.py 覆盖 GAE termination 截断传播、reward_scale、种子递增"
       ],
-      "notes": "回报优于 Random 已验证；但完成率接近 0，尚未达到“收敛并完成任务”的验收标准。需增加训练预算/课程学习/奖励调优后重跑 `experiments/e4_marl.py --full`。"
+      "notes": "IPPO 在 2~4 架规模（Crossing/Merging）与 Dense 均收敛并完成航路；MAPPO 三场景均优于 Random 但 Merging/Dense 弱于 IPPO（集中式 Critic 使用未归一化 env.state()，后续可加状态归一化）。修复：GAE termination 截断、奖励默认尺度重平衡、PPO reward_scale、训练种子递增。"
     },
     {
       "id": "exp-001",
@@ -1119,11 +1121,11 @@
         "主结果表同时给出安全与效率指标，报告 mean 与 std。"
       ],
       "evidence": [
-        "results/e4_marl.json（full=true：4 方法 × 3 场景 × 5 训练种子 × 20 评估种子 × 4096 步）",
+        "results/e4_marl.json（full=true：4 方法 × 3 场景 × 5 训练种子 × 20 评估种子；Crossing/Dense 16384 步、Merging 32768 步）",
         "docs/experiment_log.md §5 完整结果表（mean ± std，安全与效率指标）",
         "figures/fig_safety_efficiency.png、fig_learning_curve.png"
       ],
-      "notes": "快速模式已跑通并产出 results/e4_marl.json（1 场景×1 种子×512 步）；正式基准需 `experiments/e4_marl.py --full`（3 场景×5 训练种子×20 评估种子×4096 步）。"
+      "notes": "完整模式已运行；支持 --scenarios/--methods/--merge-results 增量重跑，结果可复现。"
     },
     {
       "id": "exp-005",
@@ -1142,9 +1144,10 @@
       ],
       "evidence": [
         "results/e5_ablation.json（K、决策间隔、奖励 λ、交通密度四个维度）",
-        "figures/fig_ablation.png（脚本由结果文件生成）"
+        "figures/fig_ablation.png（脚本由结果文件生成）",
+        "docs/experiment_log.md §6 更新为调优后奖励尺度的结果"
       ],
-      "notes": "四个维度均已运行；奖励共享 λ 维度为 256 步快速训练结果，正式投稿前可加长训练预算重跑。"
+      "notes": "四个维度均已运行；奖励共享 λ 维度为 IPPO 2048 步短预算结果（λ=0.5 回报最好），正式消融可加长预算并多种子统计。"
     },
     {
       "id": "docs-001",
@@ -1208,7 +1211,7 @@
       "evidence": [
         "paper/paper.md（摘要/引言/相关工作/设计原则/架构/实现/验证/讨论/结论/参考文献/附录 A 需求追踪矩阵/附录 B 默认配置）",
         "正文引用 figures/fig_throughput.png、fig_safety_efficiency.png、fig_learning_curve.png、fig_ablation.png",
-        "E2/E3/E4/E5 数字与 results/*.json 及 docs/experiment_log.md 一致"
+        "E2/E3/E4/E5 数字与 results/*.json 及 docs/experiment_log.md 一致（E4 为 --full 完整结果）"
       ],
       "notes": "Markdown 初稿已完成并通过数字一致性核对；LaTeX（cas-dc）排版、编译检查与投稿前文献核对待投稿阶段完成。"
     },
@@ -1218,7 +1221,7 @@
       "area": "release",
       "title": "开源发布与归档",
       "user_visible_behavior": "代码、文档与实验材料可被他人获取、引用与复现。",
-      "status": "not_started",
+      "status": "in_progress",
       "depends_on": [
         "paper-001",
         "docs-001"
@@ -1229,8 +1232,12 @@
         "Zenodo DOI 归档完成并写入 CITATION.bib。",
         "附复现清单。"
       ],
-      "evidence": [],
-      "notes": "LICENSE 与 CITATION.bib 已就绪；GitHub Release、Zenodo DOI 归档需在托管平台完成，当前仓库未配置远端。"
+      "evidence": [
+        "LICENSE（GPL-3.0）、CITATION.bib、README、.zenodo.json、docs/release_checklist.md",
+        "mise run release:archive 生成 dist/bluesky-pettingzoo-0.1.0.tar.gz",
+        "本地已打标签 v0.1.0；全量验证通过（mise run verify、uv run pytest tests -q 78 项）"
+      ],
+      "notes": "本地发布物、Zenodo 元数据、归档脚本、复现清单与 v0.1.0 标签已就绪；剩余 GitHub Release 推送与 Zenodo DOI 归档需配置 git remote 并登录 GitHub/Zenodo 账号（外部阻塞，当前仓库无远端）。"
     }
   ]
 }

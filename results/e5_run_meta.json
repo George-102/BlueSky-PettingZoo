@@ -78,15 +78,15 @@
       "safety": {
         "d_sep_h": 9260.0,
         "d_sep_v": 305.0,
-        "alpha": 1.0,
+        "alpha": 0.05,
         "c_collision": 100.0
       },
       "efficiency": {
-        "scale_delay": 60.0,
-        "scale_xtrack": 5000.0
+        "scale_delay": 300.0,
+        "scale_xtrack": 100000.0
       },
       "progress": {
-        "d_max": 100000.0,
+        "d_max": 20000.0,
         "gamma": 0.99
       },
       "maneuver": {
@@ -115,5 +115,5 @@
   },
   "engine_version": "bluesky-simulator==1.1.1",
   "platform_version": "bluesky-pettingzoo==0.1.0 python==3.12.16",
-  "git_commit": "unknown"
+  "git_commit": "8560e78f0e0ba632209f16dbd358d4923579baaf"
 }

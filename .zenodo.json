@@ -1,0 +1,20 @@
+{
+  "title": "BlueSky-PettingZoo: An Aircraft-Centric Multi-Agent ATM Simulation Platform on BlueSky",
+  "upload_type": "software",
+  "description": "PettingZoo Parallel API compliant multi-agent air traffic management environment built on bluesky-simulator 1.1.1. Provides dynamic aircraft agents, multi-rate synchronous decisions, configurable observation/action/reward/termination components, Crossing/Merging/Dense scenarios, Random/Rule-based baselines, IPPO/MAPPO trainers, recording/replay and reproducible evaluation experiments (E1-E5).",
+  "license": "GPL-3.0-or-later",
+  "version": "0.1.0",
+  "keywords": ["air traffic management", "multi-agent reinforcement learning", "PettingZoo", "BlueSky", "IPPO", "MAPPO", "simulation"],
+  "creators": [
+    {
+      "name": "BlueSky-PettingZoo Contributors"
+    }
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/OpenATMorg/BlueSky",
+      "relation": "isDerivedFrom",
+      "resource_type": "software"
+    }
+  ]
+}

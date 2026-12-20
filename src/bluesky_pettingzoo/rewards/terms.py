@@ -37,7 +37,7 @@ class SafetyTerm(RewardTerm):
         self,
         d_sep_h: float = 9260.0,
         d_sep_v: float = 305.0,
-        alpha: float = 1.0,
+        alpha: float = 0.05,
         c_collision: float = 100.0,
         horizon: float = 300.0,
     ) -> None:
@@ -91,7 +91,7 @@ class SafetyTerm(RewardTerm):
 class ProgressTerm(RewardTerm):
     name = "progress"
 
-    def __init__(self, d_max: float = 100000.0, gamma: float = 0.99) -> None:
+    def __init__(self, d_max: float = 20000.0, gamma: float = 0.99) -> None:
         self.d_max = float(d_max)
         self.gamma = float(gamma)
 
@@ -117,7 +117,7 @@ class ProgressTerm(RewardTerm):
 class EfficiencyTerm(RewardTerm):
     name = "efficiency"
 
-    def __init__(self, scale_delay: float = 60.0, scale_xtrack: float = 5000.0) -> None:
+    def __init__(self, scale_delay: float = 300.0, scale_xtrack: float = 100000.0) -> None:
         self.scale_delay = float(scale_delay)
         self.scale_xtrack = float(scale_xtrack)
 

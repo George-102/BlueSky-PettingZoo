@@ -64,3 +64,8 @@
 ## 3. 修订记录
 
 - 2026-12-20：M0 探针完成，D1/D2 确认；许可证采用 GPL-3.0-or-later；工具链采用 mise 任务封装 uv。
+- 2026-12-20（MARL 调优）：
+  - 修复 `RolloutBuffer.compute_gae`：termination 必须截断优势反向传播，否则下一 episode 的 GAE 会污染前一 episode 的终止步。
+  - 奖励默认尺度重平衡：`safety.alpha 1.0→0.05`、`efficiency.scale_delay 60→300`、`scale_xtrack 5000→100000`、`progress.d_max 100000→20000`。原默认下效率项（横向偏离）约占总回报 90%，任务完成（+r_goal）相对每步惩罚可忽略，最优策略退化为原地盘旋。
+  - `PPOTrainer` 增加 `reward_scale`（默认 0.02）：训练时缩放奖励以稳定价值回归；评估仍用未缩放的环境奖励。
+  - `run_training` 每次 rollout 递增场景种子；E4 训练种子偏移 1000（与评估种子 0..19 不重叠），超参 `epochs=10, minibatch=64, lr=2e-3, rollout=1024, steps=16384`。

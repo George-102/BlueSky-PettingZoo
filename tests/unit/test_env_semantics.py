@@ -141,3 +141,22 @@ def test_state_shape_is_stable_with_partial_activation() -> None:
             break
         env.step({a: HOLD.copy() for a in env.agents})
         assert env.state().shape == expected
+
+
+def test_straight_flight_completion_has_positive_return() -> None:
+    """默认奖励尺度下：沿航路直飞完成任务应得到明显正回报（任务完成优于原地盘旋）。"""
+    env = _env("crossing", 1)
+    obs, infos = env.reset(seed=0)
+    total = 0.0
+    completed = False
+    for _ in range(80):
+        if not env.agents:
+            break
+        obs, rew, term, trunc, infos = env.step({a: HOLD.copy() for a in env.agents})
+        total += sum(rew.values())
+        for aid in infos:
+            if term.get(aid) and str(infos[aid].get("termination_reason")).lower() == "completed":
+                completed = True
+    assert completed
+    assert total > 20.0
+    env.close()

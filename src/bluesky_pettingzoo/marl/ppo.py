@@ -33,6 +33,7 @@ class PPOTrainer:
         minibatch_size: int = 256,
         seed: int = 0,
         device: str = "cpu",
+        reward_scale: float = 0.02,
     ) -> None:
         torch.manual_seed(seed)
         self.env = env
@@ -45,6 +46,7 @@ class PPOTrainer:
         self.c_e = float(c_e)
         self.max_grad_norm = float(max_grad_norm)
         self.minibatch_size = int(minibatch_size)
+        self.reward_scale = float(reward_scale)
         self.device = torch.device(device)
         from typing import cast
 
@@ -209,7 +211,7 @@ class PPOTrainer:
                 act_arr[slot] = actions[i]
                 logp_arr[slot] = logp[i]
                 val_arr[slot] = values[i]
-                rew_arr[slot] = float(rewards.get(a, 0.0))
+                rew_arr[slot] = float(rewards.get(a, 0.0)) * self.reward_scale
                 term_arr[slot] = bool(terminations.get(a, False))
                 trunc_arr[slot] = bool(truncations.get(a, False))
                 valid_arr[slot] = True
@@ -322,6 +324,7 @@ class PPOTrainer:
                 "c_e": self.c_e,
                 "max_grad_norm": self.max_grad_norm,
                 "minibatch_size": self.minibatch_size,
+                "reward_scale": self.reward_scale,
             },
         }
         torch.save(payload, path)
@@ -345,9 +348,12 @@ def run_training(
     history: list[dict[str, float]] = []
     done = 0
     start = time.perf_counter()
+    rollout_idx = 0
     while done < total_steps:
         n = min(rollout_steps, total_steps - done)
-        buf = trainer.collect(n, seed=seed)
+        # 每次 rollout 切换场景种子，避免过拟合到单一几何构型
+        buf = trainer.collect(n, seed=seed + rollout_idx)
+        rollout_idx += 1
         stats = trainer.update(buf)
         done += n
         stats["steps"] = float(done)

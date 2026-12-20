@@ -60,3 +60,4 @@ uv run python experiments/e6_figures.py
 - BlueSky 为进程级全局单例：同进程只允许一个 `BlueSkyAdapter`，并行需使用多进程（每进程一个实例）。
 - 性能数据依赖硬件；论文中报告时需同时给出运行环境。
 - 快速模式 E4/E5 仅用于冒烟与开发验证，论文正式结果需使用 `--full`（3 场景 × 5 训练种子 × 固定 20 评估种子）重新运行。
+- E4 `--full`：IPPO/MAPPO 超参 `hidden=[64,64], epochs=10, minibatch=64, lr=2e-3, reward_scale=0.02`，每次 rollout 1024 步；训练预算 Crossing/Dense 16384 步、Merging 32768 步；训练场景种子 `1000 + 训练种子 + rollout 序号`（与评估种子 0..19 不重叠）。单机 CPU 全量约 1 小时；可用 `--scenarios/--methods/--merge-results` 增量重跑（例如 `--full --scenarios merging --methods ippo --out results/x.json` 后合并）。

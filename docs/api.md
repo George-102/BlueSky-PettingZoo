@@ -139,11 +139,15 @@ from bluesky_pettingzoo.marl.ippo import IPPOTrainer
 from bluesky_pettingzoo.marl.mappo import MAPPOTrainer
 from bluesky_pettingzoo.marl.ppo import run_training
 
-trainer = MAPPOTrainer(env=env, hidden=[64, 64], epochs=4, minibatch_size=128)
-hist = run_training(trainer, total_steps=512, rollout_steps=256, seed=0)
+trainer = MAPPOTrainer(
+    env=env, hidden=[64, 64], epochs=10, minibatch_size=64, lr=2e-3, reward_scale=0.02,
+)
+hist = run_training(trainer, total_steps=16384, rollout_steps=1024, seed=1000)
 trainer.save("results/ckpt.pt")
 res = trainer.evaluate(seeds=[0, 1, 2])
 ```
 
 - `IPPOTrainer.critic_input = "local_obs"`（局部价值头）；`MAPPOTrainer.critic_input = "global_state"`（集中式 Critic 使用 `env.state()`）。
-- `RolloutBuffer.compute_gae`：`termination` 不 bootstrap；`truncation` 用 `V(s_next)` bootstrap 后截断传播；`valid=False` 槽位不参与。
+- `RolloutBuffer.compute_gae`：`termination` 不 bootstrap 且优势不跨 termination 传播；`truncation` 用 `V(s_next)` bootstrap 后截断传播；`valid=False` 槽位不参与。
+- `PPOTrainer.reward_scale`（默认 0.02）：训练时奖励缩放，使价值目标量级为 O(1)；`evaluate` 报告的仍是未缩放的环境奖励。
+- `run_training`：每次 rollout 场景种子递增（`seed + rollout_idx`），避免过拟合单一几何构型。

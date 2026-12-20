@@ -102,9 +102,10 @@ class RolloutBuffer:
                 + gamma * next_v.astype(np.float64) * not_term
                 - self.values[t].astype(np.float64)
             )
-            # 先按常规递推，再对 truncation 截断跨步传播
+            # 先按常规递推；termination 与 truncation 都不得把优势传播到下一 episode / 跨步
             propagated = delta + gamma * lam * last
-            last = np.where(self.truncations[t], delta, propagated)
+            cut = self.terminations[t] | self.truncations[t]
+            last = np.where(cut, delta, propagated)
             last = np.where(self.valid[t], last, 0.0)
             adv[t] = last
         self.advantages[:t_len] = adv.astype(np.float32)

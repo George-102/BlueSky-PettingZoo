@@ -6,22 +6,22 @@
 
 - 仓库根目录：`C:/Users/Chris/Code/Bluesky-PettingZoo`
 - 标准启动路径：`mise run init`
-- 标准验证路径：`mise run verify`（ruff + mypy + 61 项 unit/api 测试通过）
-- 完整测试：`uv run pytest tests -q`（含真实 BlueSky 集成测试，共 69 项通过）
-- 当前最高优先级未完成功能：`marl-004`（IPPO/MAPPO 收敛验证，in_progress）
-- 当前 blocker：无硬阻塞；完整 E4/E5 正式实验需要较长训练时间（`--full` 模式）
+- 标准验证路径：`mise run verify`（ruff + mypy + 66 项 unit/api 测试通过）
+- 完整测试：`uv run pytest tests -q`（78 项通过，含真实 BlueSky 集成测试）
+- 当前最高优先级未完成功能：`release-001`（开源发布与归档，in_progress；本地发布物/标签/清单已就绪，GitHub Release 与 Zenodo DOI 需远端与账号）
+- 当前 blocker：无代码阻塞；`release-001` 的外部平台步骤需用户配置 git remote 并登录 GitHub/Zenodo
 
 ## 已完成模块
 
-- 基础设施：GPL-3.0 LICENSE、pyproject/uv.lock、mise.toml、CI、边界守卫测试
+- 基础设施：GPL-3.0 LICENSE、pyproject/uv.lock、mise.toml、CI、边界守卫测试、release:archive 任务
 - 引擎适配层：BlueSkyAdapter / FakeEngine / RouteTracker / UnitConverter / StateMachine
 - 环境核心：BlueSkyParallelEnv / SimClock / EventBus / AgentManager / SlotModeWrapper / StatsWrapper
 - 语义组件：KnnObservationBuilder / CpaCalculator / DeltaActionTranslator / ActionMaskBuilder / 5 个 RewardTerm / RuleTerminationManager
 - 场景：ScenarioSpec / YAML / 校验 / 指纹 / Crossing / Merging / Dense
 - 记录与评估：Recorder / Replayer / SafetyMonitor / Evaluator / MetricsAggregator / Exporter / run_meta
 - 基线：RandomPolicy / RuleBasedPolicy；MARL：ActorNetwork / CentralizedCritic / RolloutBuffer / IPPO / MAPPO / ParallelRolloutSampler
-- 实验脚本：e1_api / e2_fidelity / e3_perf / e4_marl / e5_ablation / e6_figures（结果与图表已落盘）
-- 文档与论文：README、docs/api.md、docs/scenarios.md、docs/architecture.md、docs/reproducibility.md、docs/experiment_log.md、docs/perf_baseline.md、docs/bluesky_api_notes.md、docs/decisions.md、paper/paper.md、CITATION.bib
+- 实验脚本：e1_api / e2_fidelity / e3_perf / e4_marl（支持 --scenarios/--methods/--merge-results）/ e5_ablation / e6_figures
+- 文档与论文：README、docs/api.md、docs/scenarios.md、docs/architecture.md、docs/reproducibility.md、docs/experiment_log.md、docs/perf_baseline.md、docs/bluesky_api_notes.md、docs/decisions.md、docs/release_checklist.md、paper/paper.md、CITATION.bib、.zenodo.json
 
 ## 会话记录
 
@@ -32,16 +32,28 @@
 - 已完成：32 张 PlantUML 语法与语义修复，全部通过 checkonly 与 SVG 渲染
 - 运行过的验证：plantuml checkonly / tsvg（32/32）
 - 已记录证据：docs/modeling 下各文件
-- 提交记录：待提交
+- 提交记录：见 git log
 - 已知风险：无
 
 ### Session 002
 
 - 日期：2026-12-20
 - 本轮目标：按 feature_list 与 modeling 设计实现平台全部模块、实验、文档与论文初稿
-- 已完成：56 项任务中 53 项 passing（见 feature_list.json）；E4 已按 --full 完成（3 场景×5 训练种子×20 评估种子×4096 步）
-- 运行过的验证：`mise run verify` 通过；`uv run pytest tests -q` 69 项通过；E1~E6 已运行
-- 已记录证据：results/*.json、figures/*.png、feature_list.json evidence 字段
-- 提交记录：见 git log
-- 已知风险：IPPO/MAPPO 4096 步内回报优于 Random 但尚未学会完成任务（完成率≈0）；E5 奖励共享维度为短预算快速结果；论文为 Markdown 初稿，待 LaTeX 排版
-- 下一步最佳动作：为 marl-004 增加训练预算/课程学习/奖励调优并重跑 `experiments/e4_marl.py --full`；完成 paper 的 cas-dc LaTeX 排版与 release 归档
+- 已完成：平台核心、适配层、组件、场景、记录评估、基线、MARL、多进程采样、E1~E6、文档与论文
+- 运行过的验证：`mise run verify`、`uv run pytest tests -q`
+- 已知风险：E4/E5 快速模式结果未证明收敛
+
+### Session 003
+
+- 日期：2026-12-20
+- 本轮目标：完成 `marl-004` 收敛验证与 `release-001` 本地发布准备
+- 已完成：
+  - 修复 `RolloutBuffer.compute_gae`：termination 截断优势反向传播（防止跨 episode 污染）
+  - 奖励默认尺度重平衡（alpha 0.05、scale_delay 300、scale_xtrack 100000、d_max 20000）
+  - `PPOTrainer.reward_scale`（默认 0.02）；`run_training` 每次 rollout 递增场景种子
+  - E4 `--full` 重跑：IPPO 平均回报 181.61 / 150.62 / 372.65，完成率 0.99 / 0.89 / 0.93，均零碰撞且显著优于 Random；MAPPO 121.24 / 40.80 / 184.86，完成率 0.84 / 0.58 / 0.76
+  - E5 重跑、E1/E2 复核、图表重生成；78 项测试通过
+  - 发布准备：`.zenodo.json`、`docs/release_checklist.md`、`mise run release:archive`、本地标签 v0.1.0
+- 运行过的验证：`uv run pytest tests -q`（78 项通过）、`ruff`、`mypy`、E1/E2/E4/E5/E6
+- 已记录证据：results/e4_marl.json、results/e5_ablation.json、figures/*.png、feature_list.json
+- 已知风险：MAPPO Merging/Dense 弱于 IPPO（集中式 Critic 输入未归一化）；release-001 外部步骤需远端与账号

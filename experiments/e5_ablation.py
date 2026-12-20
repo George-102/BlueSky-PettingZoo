@@ -44,8 +44,11 @@ def _eval_ippo(lambda_value: float, seed: int = 0) -> dict:
     }
     env = BlueSkyParallelEnv(engine="fake", config=cfg)
     try:
-        trainer = IPPOTrainer(env=env, hidden=[32, 32], epochs=2, minibatch_size=128, seed=seed)
-        run_training(trainer, total_steps=256, rollout_steps=256, seed=seed)
+        trainer = IPPOTrainer(
+            env=env, hidden=[64, 64], epochs=10, minibatch_size=64,
+            lr=2e-3, seed=seed, reward_scale=0.02,
+        )
+        run_training(trainer, total_steps=2048, rollout_steps=1024, seed=1000 + seed)
         res = trainer.evaluate(env=env, seeds=[0, 1])
         agg = res["aggregate"]
         return {

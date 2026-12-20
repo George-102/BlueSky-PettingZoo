@@ -576,6 +576,7 @@ validate(spec):
 1  buffer.compute_gae(gamma, lam)                       # valid 为 False 的槽位不参与
      δ_t = r_t + γ * V(s_{t+1}) * (1 - termination_t) - V(s_t)
      truncation 不阻断 bootstrap（用 V(s_next) 估值），但优势不跨 truncation 传播
+     termination 不 bootstrap，且优势不跨 termination 传播（不污染下一 episode）
 2  for epoch in 1..epochs:
      for batch in buffer.minibatches(minibatch_size):
         ratio = exp(logp_new - logp_old)
@@ -586,7 +587,11 @@ validate(spec):
 3  IPPO：critic_input = local_obs，V 用局部观测，由 ActorNetwork 价值头输出
    MAPPO：critic_input = global_state，V 用 env.state()，由 CentralizedCritic 输出
 4  参数共享：所有 Agent 共用一套 Actor 权重
-5  checkpoint 保存模型、优化器状态与配置
+5  奖励缩放：r_t 进入 buffer 前乘以 reward_scale（默认 0.02），使价值目标量级为 O(1)，
+   避免大额惩罚/到达奖励（±50~100）使价值回归主导共享主干
+6  训练循环（run_training）：每次 rollout 递增场景种子（seed + rollout_idx），
+   避免过拟合到单一几何构型；评估使用独立的固定种子集
+7  checkpoint 保存模型、优化器状态与配置
 ```
 
 ---
@@ -610,6 +615,13 @@ validate(spec):
 | `speed_delta` | `[-10, 0, 10]` m/s | 增量语义 |
 | `vs_delta` | `[-7.5, 0, 7.5]` m/s（约 ±1500 ft/min） | 增量语义 |
 | `reward_lambda` | 0.0 | 0 = 纯 individual，1 = 纯 shared |
+| `reward.weights` | 5 项均为 1.0 | safety / efficiency / progress / maneuver / terminal |
+| `safety.alpha` / `c_collision` | 0.05 / 100 | 冲突窗口指数惩罚系数 / 碰撞一次性惩罚 |
+| `efficiency.scale_delay` / `scale_xtrack` | 300 s / 100000 m | 延误增量与横向偏离归一化尺度 |
+| `progress.d_max` / `gamma` | 20000 m / 0.99 | 势函数归一化尺度与折扣 |
+| `maneuver.beta` | 0.05 | 每次动作变化惩罚 |
+| `terminal.r_goal` | 50 | 到达目标航点一次性奖励 |
+| `PPOTrainer.reward_scale` | 0.02 | 训练时奖励缩放（价值目标量级为 O(1)） |
 | `max_episode_time` | 1200 s | Episode 截断上限 |
 | `task_timeout` | 900 s | 单 Agent 截断上限 |
 | `los_tolerance` | 3 s | 失去间隔持续容忍时间 |

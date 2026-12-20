@@ -99,6 +99,12 @@ paper/               # 论文稿件
 - API / 场景 / 复现：[docs/api.md](docs/api.md)、[docs/scenarios.md](docs/scenarios.md)、[docs/reproducibility.md](docs/reproducibility.md)
 - 实验日志：[docs/experiment_log.md](docs/experiment_log.md)
 
+## 发布与归档
+
+- 发布清单与复现步骤：[docs/release_checklist.md](docs/release_checklist.md)
+- Zenodo 元数据：`.zenodo.json`；引用信息：`CITATION.bib`
+- 生成归档包：`mise run release:archive`（输出 `dist/bluesky-pettingzoo-0.1.0.tar.gz`）
+
 ## 许可证
 
 GPL-3.0-or-later，见 [LICENSE](LICENSE)。BlueSky 本身为 GPL-3.0，本平台直接 `import bluesky`，分发时需保持许可证兼容。
