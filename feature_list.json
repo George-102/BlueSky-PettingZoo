@@ -1539,7 +1539,7 @@
       "area": "train",
       "title": "长跑稳健性与资源守护",
       "user_visible_behavior": "长时运行中 worker 异常、内存增长或单 run 超时可被检测并处置，不影响其他 run 与最终汇总。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "train-004",
         "train-005"
@@ -1550,8 +1550,16 @@
         "内存占用随步数增长的趋势在若干 run 上采样并记录。",
         "run.log 分文件或轮转，避免单文件过大。"
       ],
-      "evidence": [],
-      "notes": "对应计划 R12。真实引擎长跑是阶段二最主要的新增运行风险。"
+      "evidence": [
+        "src/bluesky_pettingzoo/experiment/guard.py：RunLimits / RunGuard（步数+墙钟熔断、RSS 采样、run.log 轮转）；process_rss_bytes 用 ctypes/psapi（Windows）与 /proc（Linux），无 psutil 依赖",
+        "runner.execute_run 新增 limits 参数：rollout 边界 check+sample_memory，熔断时 status=failed、写 guard.json（error.reason）+ resource.json，保留 checkpoint/history/run.log 且不产 eval.json；run_protocol/_child_entry/CLI 全链路透传",
+        "trajectory_sampler._pool_result_with_retry：worker 崩溃重建进程池并按 max_retries 上限重试；last_stats.worker_retries 记录重试次数",
+        "tests/unit/test_resource_guard.py 15 项：阈值校验、边界/关闭、日志轮转与备份上限、内存采样步长、步数/超时熔断集成（failed+保留现场）、重试耗尽上限、进程池崩溃重建、CLI 参数接线",
+        "experiments/run_protocol.py 新增 --max-steps/--max-wall-seconds/--memory-sample-every/--log-max-bytes/--log-backups（默认 0=关闭，不改既有行为）",
+        "mise run verify 正文 ruff/mypy 通过、172 项 unit+api 无失败（1 skipped）；mise run exp:smoke 6/6 + SMOKE_OK",
+        "真实引擎链路实测（linkcheck，非结果目录）：64 步训练+2种子评估 50.9s，守护开启产物齐全；发现并修复 Windows 64 位句柄截断导致 RSS 恒为 0 的 bug（显式声明 GetCurrentProcess.restype=HANDLE 与 GetProcessMemoryInfo.argtypes），修复后实测 rss_bytes=515694592；test_process_rss_bytes_positive_on_supported_platforms 回归"
+      ],
+      "notes": "对应计划 R12。守护默认全关，正式 Tier B 按需在协议 CLI 开启；safe-delete 仅影响 pytest 临时目录清理（工具层），不影响测试正文结论。"
     },
     {
       "id": "exp-009",

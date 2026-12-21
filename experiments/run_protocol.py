@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from bluesky_pettingzoo.config.protocol import ALLOWED_DEVICES, load_protocol
+from bluesky_pettingzoo.experiment.guard import RunLimits
 from bluesky_pettingzoo.experiment.runner import run_protocol
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -78,6 +79,27 @@ def build_parser() -> argparse.ArgumentParser:
         "--in-process", action="store_true",
         help="不做子进程隔离（调试用；默认每个 run 在独立子进程执行）",
     )
+    # 长跑资源守护（train-008）：均为可选，0 表示关闭对应项
+    parser.add_argument(
+        "--max-steps", type=int, default=0,
+        help="单 run 步数上限，超过即熔断（0 表示关闭）",
+    )
+    parser.add_argument(
+        "--max-wall-seconds", type=float, default=0.0,
+        help="单 run 墙钟超时秒数，超过即熔断（0 表示关闭）",
+    )
+    parser.add_argument(
+        "--memory-sample-every", type=int, default=0,
+        help="每 N 个 rollout 采样一次 RSS 写入 resource.json（0 表示关闭）",
+    )
+    parser.add_argument(
+        "--log-max-bytes", type=int, default=0,
+        help="run.log 超过该字节数即轮转（0 表示关闭）",
+    )
+    parser.add_argument(
+        "--log-backups", type=int, default=2,
+        help="run.log 轮转保留的备份数（默认 2）",
+    )
     return parser
 
 
@@ -109,6 +131,13 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
         shard_index=shard_index,
         shard_count=shard_count,
         max_workers=args.workers or None,
+        limits=RunLimits(
+            max_steps=args.max_steps,
+            max_wall_seconds=args.max_wall_seconds,
+            memory_sample_every=args.memory_sample_every,
+            log_max_bytes=args.log_max_bytes,
+            log_backups=args.log_backups,
+        ),
     )
 
 

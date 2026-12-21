@@ -261,3 +261,18 @@
 - 已记录证据：feature_list.json `train-004` 的 `evidence`
 - 已知风险：fake 引擎短预算下加速比为负；真实引擎长预算加速比待 exp-010 复测
 - 下一步：`train-008`（长跑稳健性与资源守护）
+
+### Session 018
+
+- 日期：2026-12-21
+- 本轮目标：按总目标（完整训练/验证/算法对比实验流程）继续逐个完成 feature_list 剩余任务；本轮完成 `train-008`（长跑稳健性与资源守护）
+- 已完成 `train-008`（status=passing）：
+  - 新增 `src/bluesky_pettingzoo/experiment/guard.py`：`RunLimits`（max_steps/max_wall_seconds/memory_sample_every/log_max_bytes/log_backups，0=关闭）、`RunGuard`（rollout 边界 check + RSS 采样 + run.log 轮转）、`ResourceLimitError`、`process_rss_bytes`（Windows ctypes/psapi + Linux /proc，无 psutil）
+  - `runner.execute_run` 新增 `limits` 参数：rollout 边界先落 checkpoint 再 check+sample，熔断写 guard.json（error.reason）+ resource.json，status=failed，保留 checkpoint/history/run.log，不产 eval.json；`run_protocol`/`_child_entry`/CLI 全链路透传
+  - `trajectory_sampler._pool_result_with_retry`：worker 崩溃时重建进程池、按 `max_retries` 上限重试，`last_stats.worker_retries` 计数
+  - `experiments/run_protocol.py` 新增 5 个守护 CLI 参数（默认全关，不改既有行为）
+  - 新增 `tests/unit/test_resource_guard.py` 15 项
+- 运行过的验证：`uv run pytest tests/unit/test_resource_guard.py tests/unit/test_trajectory_sampler.py -q`（23 passed）；`mise run verify`（ruff/mypy 通过、172 项 unit+api 无失败 1 skipped，safe-delete 影响退出码）；`mise run exp:smoke`（6/6 + SMOKE_OK）
+- 已记录证据：feature_list.json `train-008` 的 `evidence`
+- 已知风险：Windows ctypes RSS 采样本机实测返回非负值；跨设备/平台 RSS 趋势待真实引擎长跑时观察。safe-delete 为工具层问题
+- 下一步：`exp-009`（Tier A 真实引擎链路验证）

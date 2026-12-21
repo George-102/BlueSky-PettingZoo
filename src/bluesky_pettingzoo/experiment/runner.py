@@ -35,6 +35,11 @@ from bluesky_pettingzoo.evaluation.run_meta import (
     require_run_meta,
     write_run_meta,
 )
+from bluesky_pettingzoo.experiment.guard import (
+    ResourceLimitError,
+    RunGuard,
+    RunLimits,
+)
 from bluesky_pettingzoo.experiment.run_store import (
     STATUS_ABANDONED,
     STATUS_CHECKPOINTED,
@@ -194,8 +199,13 @@ def execute_run(
     resume: bool = False,
     checkpoint_every: int = 1,
     log: Callable[..., None] | None = None,
+    limits: RunLimits | None = None,
 ) -> dict[str, Any]:
-    """执行单个 run 并落盘到 run 目录；resume=True 时跳过 done 或从 checkpoint 续训。"""
+    """执行单个 run 并落盘到 run 目录；resume=True 时跳过 done 或从 checkpoint 续训。
+
+    ``limits`` 为可选资源守护（train-008）：步数/超时熔断、内存采样与日志轮转；
+    默认 ``RunLimits()``，全部关闭，不改变既有 run 行为。
+    """
     device = device or spec.device
     ensure_device_available(device)
     if spec.method not in ALL_METHODS:
@@ -206,12 +216,10 @@ def execute_run(
     sha = protocol.sha256()
     progress_path = target / "progress.json"
     ckpt_path = target / "checkpoint.pt"
-    log_path = target / "run.log"
+    guard = RunGuard(limits or RunLimits(), target)
 
     def _log(msg: str) -> None:
-        stamp = time.strftime("%Y-%m-%d %H:%M:%S")
-        with log_path.open("a", encoding="utf-8") as fh:
-            fh.write(f"{stamp} {msg}\n")
+        guard.log(msg)
         if log is not None:
             log(f"{spec.key()} {msg}")
 
@@ -311,6 +319,11 @@ def execute_run(
                         },
                     )
                 _log(f"rollout {rollout_idx} done_steps={done_steps}")
+                # 资源守护（train-008）：内存采样与步数/超时熔断都在 rollout 边界，
+                # checkpoint 已先落盘，熔断后现场可直接续训。
+                elapsed = time.perf_counter() - started
+                guard.sample_memory(done_steps=done_steps, elapsed=elapsed)
+                guard.check(done_steps=done_steps, elapsed=elapsed)
                 # 冒烟/调试钩子：在指定 rollout 的 checkpoint 落盘后模拟中断（Ctrl+C）
                 limit_raw = os.environ.get("BPZ_INTERRUPT_AFTER_ROLLOUTS", "").strip()
                 if limit_raw and rollout_idx >= int(limit_raw):
@@ -364,6 +377,21 @@ def execute_run(
                 },
             )
             _log(f"guard 熔断: metric={exc.metric} value={exc.value}")
+        elif isinstance(exc, ResourceLimitError):
+            atomic_write_json(
+                target / "guard.json",
+                {
+                    "run_key": spec.key(),
+                    "protocol_sha256": sha,
+                    "attempt": progress.attempts,
+                    "done_rollouts": progress.done_rollouts,
+                    "done_steps": progress.done_steps,
+                    "history_tail": progress.history[-5:],
+                    "error": exc.to_dict(),
+                },
+            )
+            guard.flush_resource(run_key=spec.key())
+            _log(f"资源守护熔断: reason={exc.reason}")
         _log(f"失败: {progress.error}")
         raise
     finally:
@@ -374,6 +402,8 @@ def execute_run(
         target / "eval.json", {"metrics": summary, "eval_seeds": list(protocol.eval_seeds)}
     )
     atomic_write_json(target / "train_history.json", train_hist)
+    if guard.limits.memory_sample_every:
+        guard.flush_resource(run_key=spec.key())
     progress.status = STATUS_DONE
     progress.error = ""
     progress.wall_time += time.perf_counter() - started
@@ -475,7 +505,8 @@ def run_one(
 
 
 def _child_entry(
-    protocol_path: str, run_key: str, device: str, run_dir: str, resume: bool, checkpoint_every: int
+    protocol_path: str, run_key: str, device: str, run_dir: str, resume: bool,
+    checkpoint_every: int, limits: RunLimits | None = None,
 ) -> None:
     """子进程入口：加载协议、定位 run 并执行（每个 run 独立进程与独立引擎实例）。"""
     protocol = load_protocol(protocol_path)
@@ -484,7 +515,7 @@ def _child_entry(
         raise RuntimeError(f"run_key 不存在: {run_key}")
     execute_run(
         protocol, spec, device=device, run_dir=Path(run_dir), resume=resume,
-        checkpoint_every=checkpoint_every, log=None,
+        checkpoint_every=checkpoint_every, log=None, limits=limits,
     )
 
 
@@ -526,6 +557,7 @@ def run_protocol(
     max_workers: int | None = None,
     executor: Executor | None = None,
     log: Callable[..., None] | None = print,
+    limits: RunLimits | None = None,
 ) -> dict[str, Any]:
     """按协议执行选中的 run：隔离执行、失败重试、续训跳过，全部 done 后才写汇总与 run_meta。"""
     device = device or protocol.device
@@ -572,7 +604,8 @@ def run_protocol(
                 proc = ctx.Process(
                     target=_child_entry,
                     args=(
-                        str(protocol_path), spec.key(), device, str(run_dir), resume, checkpoint_every,
+                        str(protocol_path), spec.key(), device, str(run_dir), resume,
+                        checkpoint_every, limits,
                     ),
                 )
                 proc.start()
@@ -582,7 +615,7 @@ def run_protocol(
                 return {}
             return execute_run(
                 proto, spec, device=device, run_dir=run_dir, resume=resume,
-                checkpoint_every=checkpoint_every, log=log,
+                checkpoint_every=checkpoint_every, log=log, limits=limits,
             )
 
         run_executor: Executor = _default_executor

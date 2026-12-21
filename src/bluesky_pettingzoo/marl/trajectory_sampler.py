@@ -244,16 +244,30 @@ class TrajectorySampler:
         self,
         result: Any,
         task: dict[str, Any],
-        pool: Any,
+        ctx: Any,
+        pool_holder: dict[str, Any],
+        last_stats: dict[str, Any],
     ) -> dict[str, Any]:
+        """取回一个 chunk；worker 异常退出（含进程池损坏）时重建 pool 并在上限内重试。"""
         last_error: Exception | None = None
-        for _attempt in range(self.max_retries + 1):
+        for attempt in range(self.max_retries + 1):
             try:
                 return result.get()
             except Exception as exc:
                 last_error = exc
-                result = pool.apply_async(_collect_chunk, (task,))
+                last_stats["worker_retries"] = int(last_stats.get("worker_retries", 0)) + 1
+                if attempt >= self.max_retries:
+                    break
+                # worker 崩溃可能损坏整个进程池；重建后重新提交该分片
+                try:
+                    pool_holder["pool"].terminate()
+                    pool_holder["pool"].join()
+                except Exception:
+                    pass
+                pool_holder["pool"] = ctx.Pool(processes=self.n_workers)
+                result = pool_holder["pool"].apply_async(_collect_chunk, (task,))
         assert last_error is not None
+        last_stats["worker_exhausted"] = True
         raise last_error
 
     def collect(self, trainer: Any, steps: int, seed: int) -> RolloutBuffer:
@@ -267,16 +281,24 @@ class TrajectorySampler:
         tasks = [build_task(trainer, size, seed + i) for i, size in enumerate(sizes)]
 
         t0 = time.perf_counter()
+        retry_stats: dict[str, Any] = {}
         if self.n_workers == 1:
             chunks = [self._run_with_retry(tasks[0])]
         else:
             ctx = mp.get_context("spawn")
-            with ctx.Pool(processes=self.n_workers) as pool:
-                async_results = [pool.apply_async(_collect_chunk, (task,)) for task in tasks]
-                chunks = [
-                    self._pool_result_with_retry(result, task, pool)
-                    for task, result in zip(tasks, async_results, strict=True)
-                ]
+            pool_holder: dict[str, Any] = {"pool": ctx.Pool(processes=self.n_workers)}
+            try:
+                chunks = []
+                for task in tasks:
+                    async_result = pool_holder["pool"].apply_async(_collect_chunk, (task,))
+                    chunks.append(
+                        self._pool_result_with_retry(
+                            async_result, task, ctx, pool_holder, retry_stats
+                        )
+                    )
+            finally:
+                pool_holder["pool"].terminate()
+                pool_holder["pool"].join()
         wall = max(time.perf_counter() - t0, 1e-9)
 
         buffer = merge_chunks(chunks, self.n_agents, self.k, self.state_dim)
@@ -287,5 +309,6 @@ class TrajectorySampler:
             "wall_time": wall,
             "steps_per_sec": float(sum(c["steps"] for c in chunks)) / wall,
             "chunks": len(chunks),
+            "worker_retries": int(retry_stats.get("worker_retries", 0)),
         }
         return buffer
