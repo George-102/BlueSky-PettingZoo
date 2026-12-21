@@ -1,15 +1,35 @@
-"""运行元数据：配置快照、依赖版本、代码版本。"""
+"""运行元数据：配置快照、依赖版本、代码版本与硬件指纹。"""
 from __future__ import annotations
 
 import json
+import os
 import platform
 import subprocess
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
+from typing import Any
 
 from bluesky_pettingzoo import __version__
 from bluesky_pettingzoo.config.config import EnvConfig
 from bluesky_pettingzoo.core.types import RunMeta
+
+
+def hardware_info(device: str = "cpu") -> dict[str, Any]:
+    """硬件指纹：设备、CPU 核数、torch/CUDA 版本与 GPU 型号（无 GPU 时 gpu 为 None）。"""
+    info: dict[str, Any] = {"device": device, "cpu_count": os.cpu_count() or 0}
+    try:
+        import torch
+
+        info["torch"] = torch.__version__
+        info["cuda"] = torch.version.cuda
+        info["cuda_available"] = bool(torch.cuda.is_available())
+        info["gpu"] = torch.cuda.get_device_name(0) if torch.cuda.is_available() else None
+    except Exception:  # pragma: no cover - 无 torch 环境
+        info["torch"] = "unknown"
+        info["cuda"] = None
+        info["cuda_available"] = False
+        info["gpu"] = None
+    return info
 
 
 def _pkg_version(name: str) -> str:

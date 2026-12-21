@@ -41,14 +41,16 @@ def _metrics_summary(agg: dict) -> dict:
     return out
 
 
-def main() -> dict:
+def main(argv: list[str] | None = None) -> dict:
     parser = argparse.ArgumentParser()
     parser.add_argument("--full", action="store_true")
     parser.add_argument("--scenarios", default="")
     parser.add_argument("--methods", default="")
     parser.add_argument("--merge-results", action="store_true")
     parser.add_argument("--out", default="")
-    args = parser.parse_args()
+    parser.add_argument("--engine", default="fake", choices=("fake", "bluesky"))
+    parser.add_argument("--device", default="cpu", choices=("cpu", "cuda"))
+    args = parser.parse_args(argv)
     out_path = Path(args.out) if args.out else OUT
 
     if args.scenarios:
@@ -104,17 +106,17 @@ def main() -> dict:
                     "scenario": {"name": scenario, "n_aircraft": n_aircraft, "seed": seed},
                     "termination": {"los_tolerance": 100.0},
                 }
-                env = BlueSkyParallelEnv(engine="fake", config=cfg)
+                env = BlueSkyParallelEnv(engine=args.engine, config=cfg)
                 try:
                     if method == "random":
                         policy = RandomPolicy(seed)
-                        ev = Evaluator(config=cfg, engine="fake", seeds=eval_seeds)
+                        ev = Evaluator(config=cfg, engine=args.engine, seeds=eval_seeds)
                         records = ev.run(env=env, policy=policy)
                         agg = ev.aggregate(records)
                         train_hist: list[dict] = []
                     elif method == "rule":
                         policy = RuleBasedPolicy()
-                        ev = Evaluator(config=cfg, engine="fake", seeds=eval_seeds)
+                        ev = Evaluator(config=cfg, engine=args.engine, seeds=eval_seeds)
                         records = ev.run(env=env, policy=policy)
                         agg = ev.aggregate(records)
                         train_hist = []
@@ -122,7 +124,7 @@ def main() -> dict:
                         cls = IPPOTrainer if method == "ippo" else MAPPOTrainer
                         trainer = cls(
                             env=env, hidden=[64, 64], epochs=10, minibatch_size=64,
-                            lr=2e-3, seed=seed, reward_scale=0.02,
+                            lr=2e-3, seed=seed, reward_scale=0.02, device=args.device,
                         )
                         hist = run_training(
                             trainer, total_steps=train_steps, rollout_steps=rollout_steps,

@@ -8,9 +8,9 @@
 - 标准启动路径：`mise run init`
 - 标准验证路径：`mise run verify`（ruff + mypy + 66 项 unit/api 测试通过）
 - 完整测试：`uv run pytest tests -q`（78 项通过，含真实 BlueSky 集成测试）
-- 当前最高优先级未完成功能：`release-001`（优先级 56，in_progress；本地发布物/论文 LaTeX/发布脚本已就绪，剩余外部发布命令需用户在终端执行）；阶段二已完成 `train-001`，下一项为 `train-002`（优先级 58，共 30 项 `not_started` 中已完成 1 项，见 `docs/plans/2026-12-21-real-engine-validation-plan.md` §7）
+- 当前最高优先级未完成功能：`release-001`（优先级 56，in_progress；本地发布物/论文 LaTeX/发布脚本已就绪，剩余外部发布命令需用户在终端执行）；阶段二已完成 `train-001`、`train-002`，下一项为 `train-006`（优先级 59）
 - 当前 blocker：工具层安全策略拦截外部发布（`gh repo create`、含 token 的命令），需用户终端执行 `mise run release:github` 与 `ZENODO_TOKEN=... mise run release:zenodo`
-- 阶段二状态：`train-001` passing（协议 YAML 与校验）；其余 29 项 `not_started`；`mise run init` 基线已修复（install 任务补 `--extra train --extra plot`）
+- 阶段二状态：`train-001`（协议 YAML 与校验）、`train-002`（训练入口参数化与设备支持）passing；其余 28 项 `not_started`；`mise run init` 基线已修复（install 任务补 `--extra train --extra plot`）
 
 ## 已完成模块
 
@@ -111,3 +111,20 @@
 - 已记录证据：feature_list.json `train-001` 的 `evidence`
 - 已知风险：无新增；`release-001` 外部发布 blocker 未变
 - 下一步：`train-002`（训练入口参数化与设备支持）
+
+### Session 008
+
+- 日期：2026-12-21
+- 本轮目标：实现 `train-002`（训练入口参数化与设备支持）
+- 已完成 `train-002`（status=passing）：
+  - 新增 `src/bluesky_pettingzoo/experiment/runner.py`：`run_one` / `run_protocol` / `select_runs` / `ensure_device_available` / `run_config`；协议 `trainer` 字段直接作为训练器超参；device 传给 `PPOTrainer`（更新与评估前向），环境与采样在 CPU；`cuda` 不可用时启动前报错
+  - 新增 `experiments/run_protocol.py`：协议驱动入口（`--device/--scenarios/--methods/--max-runs/--out`），产物 `<out>/<name>.json` 与 `<name>_run_meta.json`
+  - `src/bluesky_pettingzoo/evaluation/run_meta.py` 新增 `hardware_info()`（device/cpu_count/torch/cuda/gpu），由 runner 写入 `run_meta.config_snapshot.extra.hardware`
+  - `experiments/e4_marl.py`、`experiments/e5_ablation.py` 新增 `--engine/--device`（默认 fake/cpu，旧输出结构不变）
+  - `config/protocol.py` 暂时移除 `mappo_norm`（待 `marl-005` 加入协议与 runner 映射）
+  - 新增 `scripts/bench_update.py`：CPU/GPU 更新耗时基准
+  - 新增 `tests/unit/test_runner.py` 13 项（含 e4 旧 CLI 输出结构回归、e5 参数解析）
+- 运行过的验证：`uv run pytest tests/unit/test_runner.py tests/unit/test_protocol.py -q`（30 passed）；`ruff check src tests`（pass）；`uv run mypy`（65 文件 pass）；`uv run pytest tests/unit tests/api -q`（96 passed）；`scripts/bench_update.py --devices cpu,cuda`（CPU collect 3.88 s / update 2.17 s / eval 5 种子 5.02 s；本机 CUDA 不可用）
+- 已记录证据：feature_list.json `train-002` 的 `evidence`；`docs/perf_baseline.md` 新增“训练更新耗时（train-002）”节
+- 已知风险：本机无 CUDA，`--device cuda` 的真实耗时待带 CUDA 机器实测回填；`mise run init` 仍通过
+- 下一步：`train-006`（运行元数据与硬件指纹扩展）

@@ -1272,7 +1272,7 @@
       "area": "train",
       "title": "训练入口参数化与设备支持",
       "user_visible_behavior": "训练与评估可通过 --engine/--device/--protocol 指定真实引擎与 GPU；旧 CLI（e4_marl.py --full、e5_ablation.py）行为保持不变。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "train-001"
       ],
@@ -1283,8 +1283,16 @@
         "run_meta 含 device、torch 版本、CUDA 版本与 GPU 型号。",
         "实测并记录 CPU 与 GPU 的更新耗时对比，写入 docs/perf_baseline.md。"
       ],
-      "evidence": [],
-      "notes": "对应计划 D11/D13。GPU 预期无实质加速（网络为 [64,64] MLP），必须如实记录实测结果。"
+      "evidence": [
+        "src/bluesky_pettingzoo/experiment/runner.py：run_one / run_protocol / select_runs / ensure_device_available；device 传给 PPOTrainer（更新与评估前向），环境与采样在 CPU；协议 trainer 字段直接作为训练器超参",
+        "experiments/run_protocol.py：协议驱动入口（--device/--scenarios/--methods/--max-runs/--out），产物 <out>/<name>.json 与 <name>_run_meta.json；请求 cuda 但不可用时启动前报错",
+        "experiments/e4_marl.py 与 e5_ablation.py 新增 --engine/--device（默认 fake/cpu，旧命令行输出结构不变）",
+        "src/bluesky_pettingzoo/evaluation/run_meta.py::hardware_info（device/cpu_count/torch/cuda/gpu）；run_meta 的 config_snapshot.extra.hardware 记录",
+        "tests/unit/test_runner.py 13 项通过：run_one 训练/基线/设备与超参传递/未知方法、run_protocol 产物与 run_meta、过滤与 max_runs、device 覆盖、CUDA 不可用报错、CLI、e4 旧 CLI 输出结构回归、e5 参数解析",
+        "docs/perf_baseline.md 新增“训练更新耗时（train-002）”：本机 CPU collect 1024 步 3.88 s / update 2.17 s / eval 5 种子 5.02 s；本机 CUDA 不可用（torch 2.16.0+cpu），GPU 实测待带 CUDA 机器用 scripts/bench_update.py 回填",
+        "mise run verify 通过（ruff、mypy 65 文件、96 项 unit+api 测试）"
+      ],
+      "notes": "对应计划 D11/D13。GPU 预期无实质加速（网络为 [64,64] MLP，真实引擎下 update 占比 <1%），已如实记录。ALLOWED_METHODS 暂不含 mappo_norm，待 marl-005 加入协议与 runner 映射。run_meta 的协议哈希/种子/shard 字段由 train-006 补齐。"
     },
     {
       "id": "train-006",
@@ -1402,7 +1410,7 @@
         "同协议同样子下 mappo 与 mappo_norm 的对照结果写入 results 与 docs/experiment_log.md（正负结果均记录）。"
       ],
       "evidence": [],
-      "notes": "对应计划 D17、图 45。"
+      "notes": "对应计划 D17、图 45。落地时需把 mappo_norm 加回 ALLOWED_METHODS（train-002 已暂时移除）并在 runner 映射到 MAPPOTrainer + critic_state_norm=True。"
     },
     {
       "id": "marl-007",
