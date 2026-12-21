@@ -1512,7 +1512,7 @@
       "area": "train",
       "title": "轨迹级多进程采样",
       "user_visible_behavior": "单个 run 内部可多进程并行采样；worker 回传完整轨迹，主进程统一计算 GAE 后更新，吞吐加速比可测。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "train-003"
       ],
@@ -1523,8 +1523,15 @@
         "n_workers=1 与单进程采集结果一致；n_workers=2/4/8 的吞吐与加速比实测并记录。",
         "worker 异常退出时主进程可重试该分片。"
       ],
-      "evidence": [],
-      "notes": "对应计划 D12、图 38、图 42。现有 ParallelRolloutSampler 只回传 episode 摘要且动作为 argmax，保留为仅评估用接口。"
+      "evidence": [
+        "src/bluesky_pettingzoo/marl/trajectory_sampler.py：TrajectorySampler、build_task、_collect_chunk、merge_chunks；worker 回传完整 PPO 轨迹与末尾 V(s_next)",
+        "src/bluesky_pettingzoo/marl/ppo.py：collect(update_state_rms) 与 collect_parallel；run_training 支持 sampler_workers",
+        "src/bluesky_pettingzoo/config/protocol.py：sampler_workers 协议字段",
+        "tests/unit/test_trajectory_sampler.py 8 项：字段/dtype、随机采样、单 worker 等价、GAE 边界等价、多 worker 完整 buffer、失败重试、协议字段",
+        "scripts/bench_rollout_sampler.py + results/rollout_sampler_bench.json：1/2/4/8 workers 吞吐实测（fake 引擎）",
+        "docs/decisions.md D24、docs/reproducibility.md、docs/experiment_log.md §11"
+      ],
+      "notes": "对应计划 D12、图 38、图 42。旧 ParallelRolloutSampler 仅保留评估用；短预算 spawn 开销导致加速比为负，真实引擎长预算由 exp-010 复测。"
     },
     {
       "id": "train-008",

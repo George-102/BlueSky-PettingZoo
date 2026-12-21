@@ -327,6 +327,7 @@ def execute_run(
                 start_done_steps=progress.done_steps,
                 history=list(progress.history),
                 on_rollout=_on_rollout,
+                sampler_workers=protocol.sampler_workers,
             )
             train_hist = [{k: float(v) for k, v in h.items()} for h in hist["history"]]
             progress.status = STATUS_EVALUATING

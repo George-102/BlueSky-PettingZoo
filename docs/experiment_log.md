@@ -126,3 +126,18 @@ Dense 场景，真实 BlueSky，`dt_sim=0.1 s`，`decision_interval=5 s`（每 e
 | `max_abs_diff` / `tolerance` | 0.0 / 1e-4（仅单设备；跨设备待 CUDA 机器实测） |
 
 证据：`results/eval_consistency.json`、`tests/unit/test_eval_consistency.py`。带 CUDA 的机器重跑同一命令即可覆盖 `skipped_devices=[cuda]` 并给出 CPU/CUDA 差异。
+
+## 11. 轨迹级采样吞吐（train-004）
+
+命令：`uv run python scripts/bench_rollout_sampler.py --steps 256 --workers 1,2,4,8`。fake 引擎、Crossing 2 架、IPPO，属于实现级基准，不替代真实引擎结果。
+
+| workers | wall time (s) | steps/s | speedup vs 1 |
+| --- | --- | --- | --- |
+| 1 | 0.9152 | 279.74 | 1.000 |
+| 2 | 12.3498 | 20.73 | 0.074 |
+| 4 | 13.3131 | 19.23 | 0.069 |
+| 8 | 14.4238 | 17.75 | 0.063 |
+
+结论：短预算下 spawn 与参数同步开销远大于采样收益，加速比为负；这与“run 级分片优先、轨迹级采样用于长 rollout”的设计一致。真实 BlueSky 引擎长预算加速比留待 exp-010 复测。
+
+证据：`results/rollout_sampler_bench.json`、`tests/unit/test_trajectory_sampler.py`（完整字段、随机采样、GAE 等价、失败重试）。

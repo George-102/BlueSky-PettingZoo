@@ -36,6 +36,7 @@ OPTIONAL_DEFAULTS: dict[str, Any] = {
     "formal": False,
     "train_seed_offset": 1000,
     "id_pool_capacity": 100,
+    "sampler_workers": 1,
 }
 TRAINER_KEYS: tuple[str, ...] = ("hidden", "epochs", "minibatch_size", "lr", "reward_scale")
 
@@ -219,6 +220,7 @@ class ExperimentProtocol:
     formal: bool = False
     train_seed_offset: int = 1000
     id_pool_capacity: int = 100
+    sampler_workers: int = 1
     source_path: str | None = None
 
     # ------------------------------------------------------------------ 构造
@@ -271,6 +273,10 @@ class ExperimentProtocol:
         if not _is_int(capacity) or capacity <= 0:
             errors.append(f"id_pool_capacity 必须是正整数，得到 {capacity!r}")
 
+        sampler_workers = data.get("sampler_workers", OPTIONAL_DEFAULTS["sampler_workers"])
+        if not _is_int(sampler_workers) or sampler_workers < 1:
+            errors.append(f"sampler_workers 必须是正整数，得到 {sampler_workers!r}")
+
         scenarios = _parse_scenarios(data["scenarios"], errors)
         methods = _parse_methods(data["methods"], errors)
         train_seeds = _int_list(data["train_seeds"], "train_seeds", errors)
@@ -299,6 +305,7 @@ class ExperimentProtocol:
             formal=bool(formal),
             train_seed_offset=int(offset),
             id_pool_capacity=int(capacity),
+            sampler_workers=int(sampler_workers),
         )
         protocol.validate()
         return protocol
@@ -385,6 +392,7 @@ class ExperimentProtocol:
             "eval_seeds": list(self.eval_seeds),
             "train_seed_offset": self.train_seed_offset,
             "id_pool_capacity": self.id_pool_capacity,
+            "sampler_workers": self.sampler_workers,
             "train_steps_by_scenario": dict(self.train_steps_by_scenario),
             "rollout_steps": self.rollout_steps,
             "trainer": dict(self.trainer),

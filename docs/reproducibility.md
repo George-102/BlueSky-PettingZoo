@@ -123,6 +123,14 @@ uv run python experiments/run_protocol.py experiments/protocols/e4_real.yaml \
 
 `--workers 0` 表示使用协议中的 `workers`；并发数超过 CPU 核数会直接拒绝。分片产物默认写入 `results/<protocol>.shard<i>of<n>.json`，待统计任务合并。
 
+单 run 内轨迹级采样由协议字段 `sampler_workers` 控制（默认 1）：worker 回传完整 PPO 轨迹，主进程合并并统一 GAE。实现级吞吐基准：
+
+```bash
+uv run python scripts/bench_rollout_sampler.py --steps 256 --workers 1,2,4,8
+```
+
+结果写入 `results/rollout_sampler_bench.json`；短预算 fake 引擎主要测量 spawn 开销，正式加速比需用真实引擎长预算复测。
+
 ## 7. 已知复现限制
 
 - BlueSky 为进程级全局单例：同进程只允许一个 `BlueSkyAdapter`，并行需使用多进程（每进程一个实例）。

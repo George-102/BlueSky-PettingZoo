@@ -8,9 +8,9 @@
 - 标准启动路径：`mise run init`
 - 标准验证路径：`mise run verify`（ruff + mypy + 66 项 unit/api 测试通过）
 - 完整测试：`uv run pytest tests -q`（78 项通过，含真实 BlueSky 集成测试）
-- 当前最高优先级未完成功能：`release-001`（优先级 56，in_progress；本地发布物/论文 LaTeX/发布脚本已就绪，剩余外部发布命令需用户在终端执行）；阶段二已完成 `train-001`、`train-002`、`train-006`、`train-003`、`train-007`、`train-009`、`marl-006`、`marl-005`、`marl-007`、`train-005`，下一项为 `train-004`（优先级 67）
+- 当前最高优先级未完成功能：`release-001`（优先级 56，in_progress；本地发布物/论文 LaTeX/发布脚本已就绪，剩余外部发布命令需用户在终端执行）；阶段二已完成 `train-001`、`train-002`、`train-006`、`train-003`、`train-007`、`train-009`、`marl-006`、`marl-005`、`marl-007`、`train-005`、`train-004`，下一项为 `train-008`（优先级 68）
 - 当前 blocker：工具层安全策略拦截外部发布（`gh repo create`、含 token 的命令），需用户终端执行 `mise run release:github` 与 `ZENODO_TOKEN=... mise run release:zenodo`；pytest 临时目录与 `results/smoke` 清理偶发触发 safe-delete，未重试
-- 阶段二状态：`train-001`（协议）、`train-002`（训练入口与设备）、`train-006`（run_meta 与硬件指纹）、`train-003`（checkpoint/续训/run 隔离）、`train-007`（端到端冒烟）、`train-009`（真实引擎确定性）、`marl-006`（数值护栏）、`marl-005`（MAPPO 状态归一化）、`marl-007`（评估一致性）、`train-005`（分片与并发）passing；其余 20 项 `not_started`
+- 阶段二状态：`train-001`（协议）、`train-002`（训练入口与设备）、`train-006`（run_meta 与硬件指纹）、`train-003`（checkpoint/续训/run 隔离）、`train-007`（端到端冒烟）、`train-009`（真实引擎确定性）、`marl-006`（数值护栏）、`marl-005`（MAPPO 状态归一化）、`marl-007`（评估一致性）、`train-005`（分片与并发）、`train-004`（轨迹级采样）passing；其余 19 项 `not_started`
 
 ## 已完成模块
 
@@ -247,3 +247,17 @@
 - 已记录证据：feature_list.json `train-005` 的 `evidence`
 - 已知风险：分片汇总尚未由 stats-002 合并；并发 run 仍需每 run 独立子进程
 - 下一步：`train-004`（轨迹级多进程采样）
+
+### Session 017
+
+- 日期：2026-12-21
+- 本轮目标：实现 `train-004`（轨迹级多进程采样）
+- 已完成 `train-004`（status=passing）：
+  - 新增 `src/bluesky_pettingzoo/marl/trajectory_sampler.py`：worker 回传完整 PPO 轨迹数组与末尾 V(s_next)，主进程合并后统一 GAE；chunk 末尾强制 truncation 保证跨 worker 边界等价
+  - `PPOTrainer.collect()` 新增 `update_state_rms` 开关；`collect_parallel()` 与 `run_training(sampler_workers=...)` 接入；协议新增 `sampler_workers`
+  - 新增 `tests/unit/test_trajectory_sampler.py` 8 项；新增 `scripts/bench_rollout_sampler.py` 与 `results/rollout_sampler_bench.json`
+  - `docs/decisions.md` D24、`docs/reproducibility.md`、`docs/experiment_log.md` §11 记录实现级基准：1/2/4/8 workers 吞吐 279.74/20.73/19.23/17.75 steps/s，短预算 spawn 开销导致加速比为负
+- 运行过的验证：`uv run pytest tests/unit/test_trajectory_sampler.py -q`（8 passed，退出码 0）；`mise run verify` 正文 ruff/mypy 通过、157 项 unit/api 无失败（1 skipped），工具层 safe-delete 影响包装器退出码；`uv run python scripts/bench_rollout_sampler.py` 退出码 0
+- 已记录证据：feature_list.json `train-004` 的 `evidence`
+- 已知风险：fake 引擎短预算下加速比为负；真实引擎长预算加速比待 exp-010 复测
+- 下一步：`train-008`（长跑稳健性与资源守护）

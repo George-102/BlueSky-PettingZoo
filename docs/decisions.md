@@ -1,6 +1,6 @@
-# BlueSky-PettingZoo 决策记录（D1~D10、D19~D23 与探针修订）
+# BlueSky-PettingZoo 决策记录（D1~D10、D19~D24 与探针修订）
 
-> 本文件记录实施计划 §3 的决策、M0 探针结论与后续修订。任何对 D1~D10、D19~D23 的改动都必须在此留痕。
+> 本文件记录实施计划 §3 的决策、M0 探针结论与后续修订。任何对 D1~D10、D19~D24 的改动都必须在此留痕。
 
 ## 0. 前置决策
 
@@ -80,6 +80,7 @@
 | D21 | MAPPO 集中式 Critic 使用归一化全局状态 | 新增 `mappo_norm`，保留旧 `mappo` 路径 | `RunningMeanStd` 仅在训练期 `collect()` 更新，评估/推理冻结；mean/var/count 随 checkpoint 保存与加载；输出裁剪到 `[-10,10]`；`critic_state_norm=False` 与 v0.1.0 行为一致 |
 | D22 | 评估路径与训练路径共用同一掩码语义和 checkpoint 参数 | 评估前从最终 checkpoint 重载；评估使用确定性 argmax | `PPOTrainer.evaluate(engine=...)` 使用协议引擎；训练 `select_actions(deterministic=False)` 与评估 `act()` 都经 Actor 的同一掩码处理；`checkpoint_every=0` 也强制保存最终 checkpoint |
 | D23 | run 级分片与并发是长跑主要加速手段 | 按 run 序号取模分片；并发默认取协议 workers | `--shard i/n` 1-based 切片，并集等于全集、交集为空；`--workers N` 上限受 CPU 核数约束；并发必须保持 run 子进程隔离；多分片默认写独立汇总文件 |
+| D24 | 单 run 内轨迹级并行只回传完整轨迹 | 主进程合并轨迹并统一 GAE；旧摘要采样器仅保留评估用途 | `TrajectorySampler` worker 使用随机采样，回传 PPO 所需全部数组与末尾 V(s_next)；chunk 末尾强制 truncation 以截断 GAE；协议用 `sampler_workers` 控制 |
 
 - D19 覆盖范围：真实引擎状态推进、规则策略动作序列、同动作重放。它不证明 PPO/MAPPO 训练本身跨设备逐位一致；训练仍依赖固定 Python/numpy/torch/CUDA 随机源、协议哈希和 checkpoint 续训。
 - D19 的重跑命令为 `mise run exp:determinism`；若更换 `bluesky-simulator` 版本、场景、步数或策略，必须重新核验并覆盖 `results/determinism.json`。
@@ -89,3 +90,4 @@
 - D21 的实现级 A/B 结果为：`mappo` 平均回报 -47.23、`mappo_norm` -28.72（fake 引擎、Crossing、2 训练种子、512 步）；仅证明归一化路径可用且方向正面，正式结论待真实引擎 Tier B 重跑。
 - D22 的跨设备一致性在 CPU-only 环境中无法实测 CUDA；`scripts/check_eval_consistency.py` 会记录 `skipped_devices=[cuda]`，在带 CUDA 的机器上去掉跳过即可产出 `results/eval_consistency.json`。
 - D23 的分片汇总文件默认带 `.shard{i}of{n}` 后缀，需由后续统计任务合并；每个 run 目录仍按 `RunSpec.key()` 唯一，重跑单个 shard 可复用 `--resume`。
+- D24 的 fake 引擎 256 步基准显示 1/2/4/8 workers 吞吐为 279.74/20.73/19.23/17.75 steps/s，spawn 开销使短预算下加速比为负；真实引擎长预算加速比由 exp-010 复测。

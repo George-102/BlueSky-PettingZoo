@@ -198,7 +198,9 @@ class PPOTrainer:
             return np.array([int(torch.argmax(lg, dim=-1)[0]) for lg in logits], dtype=np.int64)
 
     # ------------------------------------------------------------------ 采集
-    def collect(self, steps: int, seed: int | None = None) -> RolloutBuffer:
+    def collect(
+        self, steps: int, seed: int | None = None, *, update_state_rms: bool = True
+    ) -> RolloutBuffer:
         env = self.env
         n_agents = len(env.possible_agents)
         buf = RolloutBuffer(
@@ -215,7 +217,7 @@ class PPOTrainer:
             masks = {a: infos[a]["action_mask"] for a in acting}
             state = env.state()
             # 训练期在线更新；评估/推理路径（act/select_actions）只读取冻结统计量
-            if self.state_rms is not None:
+            if self.state_rms is not None and update_state_rms:
                 self.state_rms.update(np.asarray(state, dtype=np.float64)[None, :])
             actions, logp, values = self.select_actions(obs, masks, acting, state)
             act_dict = {a: actions[i] for i, a in enumerate(acting)}
@@ -267,6 +269,17 @@ class PPOTrainer:
             )
             obs, infos = obs_next, infos_next
         return buf
+
+    def collect_parallel(
+        self, steps: int, seed: int | None = None, *, n_workers: int = 1
+    ) -> RolloutBuffer:
+        """轨迹级多进程采集；worker 回传完整轨迹，主进程合并后统一 GAE。"""
+        from bluesky_pettingzoo.marl.trajectory_sampler import TrajectorySampler
+
+        sampler = TrajectorySampler.from_trainer(self, n_workers=n_workers)
+        buffer = sampler.collect(self, steps, int(seed or 0))
+        self.last_sampler_stats = dict(sampler.last_stats)
+        return buffer
 
     # ------------------------------------------------------------------ 更新
     def update(self, buffer: RolloutBuffer, epochs: int | None = None) -> dict[str, float]:
@@ -435,6 +448,7 @@ def run_training(
     start_done_steps: int = 0,
     history: list[dict[str, float]] | None = None,
     on_rollout: Callable[[int, int, list[dict[str, float]]], None] | None = None,
+    sampler_workers: int = 1,
 ) -> dict[str, Any]:
     """轻量训练循环：采集 -> 更新，返回历史指标。
 
@@ -456,9 +470,18 @@ def run_training(
     while done < total_steps:
         n = min(rollout_steps, total_steps - done)
         # 每次 rollout 切换场景种子，避免过拟合到单一几何构型
-        buf = trainer.collect(n, seed=seed + rollout_idx)
+        if sampler_workers > 1:
+            buf = trainer.collect_parallel(
+                n, seed=seed + rollout_idx, n_workers=sampler_workers
+            )
+        else:
+            buf = trainer.collect(n, seed=seed + rollout_idx)
         rollout_idx += 1
         stats = trainer.update(buf)
+        if sampler_workers > 1:
+            sample_stats = getattr(trainer, "last_sampler_stats", {})
+            stats["sampler_steps_per_sec"] = float(sample_stats.get("steps_per_sec", 0.0))
+            stats["sampler_wall_time"] = float(sample_stats.get("wall_time", 0.0))
         done += n
         stats["steps"] = float(done)
         hist.append(stats)
