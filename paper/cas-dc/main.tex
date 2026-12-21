@@ -1,0 +1,287 @@
+% BlueSky-PettingZoo — Elsevier CAS double-column (cas-dc) 稿件
+% 编译：xelatex main.tex（连续两次）
+\documentclass[a4paper,fleqn]{cas-dc}
+\usepackage[UTF8,fontset=windows]{ctex}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{url}
+\usepackage{microtype}
+\usepackage{hyperref}
+\setlength{\emergencystretch}{2em}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\begin{document}
+\let\WriteBookmarks\relax
+\def\floatpagepagefraction{1}
+\def\textpagefraction{.001}
+
+\shorttitle{BlueSky-PettingZoo：飞机中心化多智能体 ATM 仿真平台}
+\shortauthors{BlueSky-PettingZoo Contributors}
+
+\title[mode=title]{BlueSky-PettingZoo：面向飞机中心化多智能体空中交通管理的标准化仿真平台}
+
+\author[1]{BlueSky-PettingZoo Contributors}
+\affiliation[1]{organization={BlueSky-PettingZoo Project},
+  country={China}}
+
+\begin{abstract}
+多智能体强化学习（MARL）为分布式空中交通管理提供了新的技术路线，但现有基于 BlueSky 的研究环境多为各自实现的单智能体或定制化环境，观测、动作、奖励与场景定义互不一致，难以横向比较与复现。本文提出 BlueSky-PettingZoo：一个以 BlueSky 为底层引擎、符合 PettingZoo Parallel API 的飞机中心化多智能体仿真平台。平台采用三层解耦架构：唯一接触 BlueSky 的引擎适配层、由 AgentManager/同步时钟/观测/动作/奖励/终止组件组成的环境核心，以及场景、基线、MARL 训练与评估记录构成的研究层。平台形式化了动态 Agent 生命周期语义与多速率同步决策语义，提供固定维度局部观测、增量式离散动作与按维度动作掩码、可解释分项奖励、独立于奖励的安全评价，以及确定性重放、配置哈希与运行元数据等可复现机制。在验证方面，平台在严格模式与槽位模式下均通过 PettingZoo 官方 Parallel API 测试；与原生 BlueSky 在相同初始条件与指令下的对照误差为 0；真实引擎下 100 架飞机时仍保持约 3.10 env steps/s（154.9 sim steps/s）；并提供 Random、Rule-based、IPPO、MAPPO 基线在 Crossing、Merging、Dense 三类场景上的完整基准结果（5 训练种子 × 20 评估种子），IPPO 在三类场景的任务完成率达到 0.99 / 0.89 / 0.93 且零碰撞。
+\end{abstract}
+
+\begin{keywords}
+空中交通管理 \sep 多智能体强化学习 \sep 仿真平台 \sep BlueSky \sep PettingZoo \sep 可复现性
+\end{keywords}
+
+\maketitle
+
+\section{引言}
+空中交通管理（ATM）是高度动态、强安全约束的分布式决策问题。随着交通量增长与无人机、城市空中交通的发展，传统集中式管理面临越来越复杂的决策需求。多智能体强化学习（MARL）为分布式、协同式 ATM 提供了新的研究路线，但研究人员在使用现有仿真工具时仍需自行解决一系列共性问题：
+\begin{enumerate}
+  \item 如何将仿真中的飞机映射为独立决策智能体；
+  \item 如何处理飞机动态进入与离开空域的生命周期；
+  \item 如何实现多智能体同步决策与仿真推进；
+  \item 如何为不同智能体提供标准化的观测、动作与奖励接口；
+  \item 如何构建不同密度与复杂度的场景；
+  \item 如何保证不同算法在相同条件下公平比较；
+  \item 如何验证平台的正确性、性能、可扩展性与可复现性。
+\end{enumerate}
+
+BlueSky 是开源 ATM 仿真器，具有成熟的飞行动力学与自动驾驶模型；PettingZoo 提供了标准的多智能体环境接口；Gymnasium 提供了标准的单智能体空间与接口规范。然而，BlueSky 尚无通用的、符合 PettingZoo 标准的多智能体环境：已有基于 BlueSky 的强化学习环境（如 BlueSky-Gym）主要面向单智能体设定，而分离保障方向的 MARL 工作往往各自手搓环境，观测/动作/奖励/场景互不一致，代码与结果难以复用和比较。
+
+本文的贡献如下：
+\begin{itemize}
+  \item \textbf{C1}：提出首个基于 BlueSky 的、符合 PettingZoo Parallel API 的飞机中心化多智能体仿真环境，支持严格动态 Agent 模式与固定智能体集合的槽位模式。
+  \item \textbf{C2}：形式化并实现面向动态交通的 Agent 生命周期语义与多速率同步决策语义，包括进入时刻、决策边界激活、终止/截断区分、动作掩码时机与返回字典契约。
+  \item \textbf{C3}：提供保真度验证与可复现机制：与原生 BlueSky 的对照实验、确定性动作重放、覆盖规格与生成航班的场景指纹、配置快照与运行元数据。
+  \item \textbf{C4}：提供三类基准场景（Crossing / Merging / Dense）、四种基线方法（Random / Rule-based / IPPO / MAPPO）与 E1$\sim$E5 实验脚本，所有图表由结果文件脚本化生成；E4 给出 5 训练种子 × 20 评估种子的完整基准表。
+\end{itemize}
+
+本文\textbf{不}提出新的避碰算法；平台的价值在于标准化、可扩展、可复现的仿真基础设施。
+
+\section{相关工作}
+\textbf{空中交通仿真器。} BlueSky 是广泛使用的开源 ATM 仿真器，内部采用模块级全局单例管理交通与仿真状态，提供 Python 指令接口与自动驾驶模型。本文的适配层直接驱动 BlueSky 的交通创建、指令下发、步进与状态读取，并保持单位换算与状态投影集中在适配层。
+
+\textbf{RL 环境标准。} Gymnasium 定义了空间、包装器与环境接口；PettingZoo 在其上定义了多智能体 AEC 与 Parallel API，并提供 \texttt{parallel\_\allowbreak{}api\_\allowbreak{}test} 合规测试。BlueSky-Gym 等工作将 BlueSky 接入 Gymnasium 风格接口，但主要面向单智能体；据其论文自述，场景复杂度与多智能体支持有限。本文填补的是“BlueSky 有单智能体环境、但缺少标准化多智能体环境”的空白。
+
+\textbf{MARL 与分离保障。} PPO 是常用的策略梯度算法；IPPO 将 PPO 独立应用于每个智能体，MAPPO 使用集中式 Critic 实现 CTDE。已有研究将 MARL 用于冲突探测与解脱，但环境实现差异导致结果难以比较。本平台不绑定特定算法，通过标准接口支持 IPPO/MAPPO 并允许未来接入其他算法。
+
+\section{需求与设计原则}
+从需求分析中提炼出六条设计原则：
+\begin{itemize}
+  \item \textbf{R1 飞机中心化}：一架物理飞机对应一个独立 Agent，Agent 不直接修改底层物理状态，而是通过动作接口提交控制决策。
+  \item \textbf{R2 分布式执行}：Agent 仅基于局部观测决策；全局状态 \texttt{env.state()} 只用于集中式训练（CTDE），不进入观测。
+  \item \textbf{R3 同步决策}：所有活动 Agent 在同一决策时刻提交动作，环境统一执行指令并推进仿真；决策间隔之间不重复索要动作。
+  \item \textbf{R4 动态生命周期}：\texttt{possible\_agents} 固定，\texttt{agents} 可在 episode 内动态增减；进入、完成、离场、碰撞、失去间隔与超时均有明确语义。
+  \item \textbf{R5 仿真保真}：适配层不得改变 BlueSky 的飞行动力学行为；单位换算与指令转换集中在适配层。
+  \item \textbf{R6 可复现}：相同配置与种子产生相同场景与相同结果；记录配置、版本、种子与动作序列，支持确定性重放。
+\end{itemize}
+
+\section{平台架构}
+平台分为三层：
+\begin{enumerate}
+  \item \textbf{引擎适配层（\texttt{bluesky\_adapter}）}：全项目唯一 \texttt{import bluesky} 的包。\texttt{BlueSkyAdapter} 实现 \texttt{EngineAdapter} 协议（\texttt{reset} / \texttt{create\_aircraft} / \texttt{apply\_commands} / \texttt{advance} / \texttt{snapshot} / \texttt{close}），内部由 \texttt{EngineLifecycle}（单进程单实例）、\texttt{CommandFactory}（目标值到引擎指令）、\texttt{StateReader}（状态读取与局部投影）、\texttt{RouteTracker}（航点、进度、计划用时、横向偏离）与 \texttt{UnitConverter}（唯一单位换算点）组成。\texttt{FakeEngine} 为纯 numpy 运动学实现，用于离线单元测试与 API 合规测试。
+  \item \textbf{环境核心（\texttt{core} / \texttt{agents} / 组件包）}：\texttt{Blue\allowbreak{}Sky\allowbreak{}Parallel\allowbreak{}Env} 作为 PettingZoo Parallel API 门面，只做编排；\texttt{AgentManager} 管理 ID 池、映射与生命周期；\texttt{SimClock} 强制 \texttt{decision\_\allowbreak{}interval /\allowbreak{} dt\_\allowbreak{}sim} 为整数；\texttt{EventBus} 在决策边界统一分发事件；观测、动作、奖励、终止四个组件通过 \texttt{Component\allowbreak{}Registry} 按配置装配，只依赖 \texttt{core.types} 中的 \texttt{StateSnapshot}、\texttt{Event}、\texttt{CommandBatch}、\texttt{ActionMask} 等数据结构与协议。
+  \item \textbf{研究层}：场景套件、基线策略、IPPO/MAPPO 训练器、记录与评估、实验脚本。
+\end{enumerate}
+
+\textbf{一次 \texttt{step()} 的时序：}
+\begin{enumerate}
+  \item 校验动作字典（键集合等于 \texttt{env.agents}，动作属于动作空间）；
+  \item 按决策时刻快照 $S_t$ 计算掩码并翻译为增量目标值，裁剪并记录 \texttt{clipped}；
+  \item 同一仿真时刻统一下发指令；
+  \item 循环 $n_{\text{substeps}}$ 次：按进入时刻创建到期航班并登记 \texttt{AircraftEntered}，推进引擎并累积事件；
+  \item 经 \texttt{EventBus} 分发事件：\texttt{AgentManager} 更新生命周期，\texttt{Recorder} 记录事件；
+  \item 取唯一一次新快照 $S_{\text{next}}$；
+  \item 构建观测（本步行动 Agent 与本步新激活 Agent）；奖励与终止判定仅针对本步行动 Agent；
+  \item 按 $S_{\text{next}}$ 计算下一步动作掩码并写入 \texttt{infos}；
+  \item 更新 \texttt{env.agents}（移除终止者、加入新激活者），时钟前进并缓存 $S_{\text{next}}$，校验 $\text{sim\_time}$ = $\text{step\_count}$ × $\text{decision\_interval}$；
+  \item 返回五元组，键集合等于本步行动 Agent 与本步新激活 Agent 之并。
+\end{enumerate}
+
+\section{实现要点}
+\subsection{生命周期语义}
+\begin{itemize}
+  \item \texttt{possible\_agents} 在环境构造时固定；\texttt{entry\_time} $\le 0$ 的航班在 \texttt{reset} 时立即激活，其余航班在进入后的第一个决策边界末尾激活。
+  \item 新激活 Agent 在本步返回值中携带初始观测、零奖励、未终止；下一步开始提交动作。终止 Agent 在本步返回字典中以 \texttt{termination/\allowbreak{}truncation = True} 出现，随后从 \texttt{env.agents} 移除。
+  \item 终止与截断互斥且终止优先；\texttt{Rule\allowbreak{}Termination\allowbreak{}Manager} 依据事件（\texttt{TaskCompleted} / \texttt{AircraftLeft} / \texttt{Collision\allowbreak{}Detected}）、基于快照累计的失去间隔持续时长与 \texttt{activated\_at} 判定任务超时。
+  \item 场景校验要求首个航班 \texttt{entry\_time = 0}、全部进入早于最大仿真时间、且结束前不存在无活动 Agent 的空窗，从而避免 \texttt{env.agents} 在 episode 结束前为空。
+\end{itemize}
+
+\subsection{观测与动作}
+\begin{itemize}
+  \item 观测为固定维度 Dict：\texttt{own} 13 维（位置、高度、速度、航向正余弦、垂直速度、到下一航点距离、航向误差、目标航向误差、速度误差、高度误差、任务进度）、\texttt{neighbors} $(K, 11)$（相对位置、相对速度、相对航向、CPA、TCPA、冲突窗口指示）与 \texttt{neighbor\_mask}。候选邻机排除自身、非活动飞机与感知范围外飞机；无效候选不参与风险排序。
+  \item 动作为 \texttt{Multi\allowbreak{}Discrete([5, 3, 3])} 增量式控制，保持索引 $(2, 1, 1)$；目标值 = 当前目标值 + 增量，并裁剪到性能边界。
+  \item 动作掩码为按维度 \texttt{int8} 三元组（\texttt{mask\_hdg}[5]、\allowbreak \texttt{mask\_spd}[3]、\allowbreak \texttt{mask\_vs}[3]），1 表示允许，可直接传入 \texttt{MultiDiscrete.\allowbreak{}sample(mask=.\allowbreak{}.\allowbreak{}.\allowbreak{})}；航向维度恒可用，保持动作恒可用；速度掩码依据当前目标速度，垂直掩码依据当前高度。\texttt{step} 返回的掩码基于 $S_{\text{next}}$，本步裁剪使用 $\text{mask}(S_t)$。
+\end{itemize}
+
+\subsection{奖励与安全}
+奖励由五项组成：\texttt{SafetyTerm}（水平与垂直间隔 hinge 惩罚、冲突窗口指数惩罚、碰撞事件大额惩罚）、\texttt{ProgressTerm}（势函数差分）、\texttt{EfficiencyTerm}（延误增量与横向偏离）、\texttt{ManeuverTerm}（动作变化惩罚）、\texttt{TerminalTerm}（到达目标奖励）。碰撞惩罚只在 \texttt{SafetyTerm} 计入一次。$r_{\text{final}} = (1-\lambda) r_{\text{ind}} + \lambda\,\text{mean}(r_{\text{ind}})$，分项之和恒等于 $r_{\text{ind}}$（$10^{-6}$ 容差）。\texttt{SafetyMonitor} 独立于奖励，按配置阈值统计 LoS/碰撞与最小间隔。训练时 \texttt{PPOTrainer} 对奖励乘以 \texttt{reward\_scale}（默认 0.02）以稳定价值回归，评估仍报告未缩放的环境奖励。
+
+\subsection{可复现机制}
+\begin{itemize}
+  \item 场景：\texttt{ScenarioSpec} 包含 \texttt{seed}；生成器使用 \texttt{default\_\allowbreak{}rng(spec.\allowbreak{}seed)}；指纹为规范化 JSON（规格字段 + 生成航班）的 SHA-256 前 16 位。
+  \item 重放：环境保存每步动作日志（仿真时间、提交/执行时刻、原始动作、\texttt{clipped}）；\texttt{Replayer} 按场景与动作序列重建 episode，并在重建指纹不一致时拒绝重放。
+  \item 元数据：每次实验写入 \texttt{run\_meta.json}（配置快照、BlueSky 版本、平台版本、git commit）。
+\end{itemize}
+
+\section{验证}
+\subsection{E1：API 合规}
+严格模式与槽位模式均通过 \texttt{pettingzoo.\allowbreak{}test.\allowbreak{}parallel\_\allowbreak{}api\_\allowbreak{}test(num\_\allowbreak{}cycles=120)}，无 live agent 或 no agents 警告；与 AEC 包装器互转冒烟通过。证据：\texttt{results/\allowbreak{}e1\_\allowbreak{}compliance.\allowbreak{}json}。
+
+\subsection{E2：保真度}
+在 2 架交叉飞机、相同初始条件与保持动作下，比较原生 BlueSky 脚本与平台（真实引擎），决策间隔 1 / 5 / 10 s、各 60 s。位置、高度、速度、航向的最大绝对误差均为 0.0（\texttt{results/\allowbreak{}e2\_\allowbreak{}fidelity.\allowbreak{}json}）。平台通过适配层直接驱动同一引擎，未改变飞行动力学行为。
+
+\subsection{E3：性能与可扩展性}
+Dense 场景、真实 BlueSky、$dt_{\text{sim}} = 0.1$ s、$\text{decision\_interval} = 5$ s（每步 50 个子步）、RandomPolicy、15 个环境步：
+
+\begin{table}[width=\linewidth,pos=h]
+\centering
+\caption{真实 BlueSky 引擎下的性能基线（E3）。}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{rrrrr}
+\toprule
+$N$ & env steps/s & sim steps/s & 延迟 p50 (ms) & 延迟 p95 (ms) \\
+\midrule
+1 & 3.49 & 174.5 & 291.0 & 348.9 \\
+5 & 3.10 & 154.9 & 313.8 & 387.0 \\
+10 & 3.01 & 150.5 & 329.6 & 380.8 \\
+20 & 2.94 & 147.2 & 334.1 & 425.8 \\
+50 & 2.93 & 146.4 & 351.7 & 380.2 \\
+100 & 3.10 & 154.9 & 323.0 & 386.7 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+主要开销来自 BlueSky 内部 50 个子步推进，平台侧开销随 $N$ 增长平缓；1$\sim$100 架范围内 env steps/s 保持在约 2.9$\sim$3.5。
+
+\begin{figure}[width=\linewidth,pos=h]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_throughput.png}
+\caption{真实 BlueSky 引擎下吞吐量随飞机数 $N$ 的变化（E3）。}
+\end{figure}
+
+\subsection{E4：MARL 基准}
+完整模式：3 场景 × 4 方法 × 5 训练种子；评估使用固定 20 个种子。IPPO/MAPPO 超参：\texttt{hidden=[64,64]}、\texttt{epochs=10}、\texttt{minibatch=64}、\texttt{lr=2e-3}、\texttt{reward\_\allowbreak{}scale=0.\allowbreak{}02}、每次 rollout 1024 步；训练预算 Crossing/Dense 16384 步、Merging 32768 步（同高度汇入导致持续 LoS，信用分配更难）。训练场景种子与评估种子不重叠，且每次 rollout 递增场景种子。表中为 5 个训练种子的 mean $\pm$ std。
+
+\begin{table*}[width=\textwidth,pos=h]
+\centering
+\caption{E4 完整基准结果（5 训练种子 × 20 评估种子，mean $\pm$ std）。}
+\begin{tabular}{llrrrr}
+\toprule
+场景 & 方法 & 平均回报 & 碰撞数 & LoS 数 & 任务完成率 \\
+\midrule
+crossing & random & -220.03 $\pm$ 12.28 & 0.00 $\pm$ 0.00 & 1.11 $\pm$ 0.19 & 0.17 $\pm$ 0.03 \\
+crossing & rule & 1.87 $\pm$ 0.00 & 0.00 $\pm$ 0.00 & 0.35 $\pm$ 0.00 & 0.88 $\pm$ 0.00 \\
+crossing & ippo & 181.61 $\pm$ 12.93 & 0.00 $\pm$ 0.00 & 1.58 $\pm$ 0.71 & 0.99 $\pm$ 0.02 \\
+crossing & mappo & 121.24 $\pm$ 67.88 & 0.00 $\pm$ 0.00 & 1.38 $\pm$ 0.69 & 0.84 $\pm$ 0.17 \\
+merging & random & -250.10 $\pm$ 23.80 & 0.00 $\pm$ 0.00 & 2.59 $\pm$ 0.35 & 0.10 $\pm$ 0.06 \\
+merging & rule & 155.67 $\pm$ 0.00 & 0.00 $\pm$ 0.00 & 1.50 $\pm$ 0.00 & 0.90 $\pm$ 0.00 \\
+merging & ippo & 150.62 $\pm$ 56.19 & 0.00 $\pm$ 0.00 & 2.80 $\pm$ 1.46 & 0.89 $\pm$ 0.18 \\
+merging & mappo & 40.80 $\pm$ 73.13 & 0.00 $\pm$ 0.00 & 2.98 $\pm$ 0.75 & 0.58 $\pm$ 0.22 \\
+dense & random & -572.96 $\pm$ 43.03 & 0.00 $\pm$ 0.00 & 8.23 $\pm$ 0.76 & 0.15 $\pm$ 0.03 \\
+dense & rule & 42.56 $\pm$ 0.00 & 0.00 $\pm$ 0.00 & 3.05 $\pm$ 0.00 & 0.74 $\pm$ 0.00 \\
+dense & ippo & 372.65 $\pm$ 26.66 & 0.00 $\pm$ 0.00 & 7.64 $\pm$ 1.04 & 0.93 $\pm$ 0.03 \\
+dense & mappo & 184.86 $\pm$ 158.13 & 0.00 $\pm$ 0.00 & 8.47 $\pm$ 1.43 & 0.76 $\pm$ 0.15 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+所有方法碰撞数均为 0。IPPO 与 MAPPO 的平均回报在三个场景上均显著优于 Random（Crossing：IPPO 181.61、MAPPO 121.24 vs Random $-220.03$；Merging：150.62、40.80 vs $-250.10$；Dense：372.65、184.86 vs $-572.96$），任务完成率由 Random 的 0.17 / 0.10 / 0.15 提升到 IPPO 的 0.99 / 0.89 / 0.93 与 MAPPO 的 0.84 / 0.58 / 0.76，表明 IPPO/MAPPO 在平台上可稳定收敛并学会沿航路完成任务。IPPO 的完成率在 Crossing 与 Dense 上高于规则基线（0.99 vs 0.88；0.93 vs 0.74），Merging 上接近（0.89 vs 0.90），平均回报在三场景均高于规则基线；规则基线的 LoS 数最低（0.35 / 1.50 / 3.05），避让更保守。MAPPO 虽在三场景均优于 Random，但 Merging/Dense 上弱于 IPPO，主要原因是集中式 Critic 直接使用未归一化的 \texttt{env.state()}、优化难度更高。
+
+\begin{figure}[width=\linewidth,pos=h]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_safety_efficiency.png}
+\caption{三类场景下四种方法的安全与效率指标对比（E4，5 训练种子均值）：横轴 LoS 数，纵轴任务完成率。}
+\end{figure}
+
+\begin{figure}[width=\linewidth,pos=h]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_learning_curve.png}
+\caption{IPPO/MAPPO 训练曲线（E4，5 训练种子平均 total loss）。}
+\end{figure}
+
+\subsection{E5：消融}
+评估种子 $[0,1,2]$；K / 决策间隔 / 密度使用 Rule-based；奖励共享 $\lambda$ 使用 IPPO 2048 步训练。
+
+\begin{table}[width=\linewidth,pos=h]
+\centering
+\caption{E5 消融结果（规则基线 / 短预算 IPPO）。}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+维度 & 取值 & 任务完成率 & 平均回报 \\
+\midrule
+邻机数 $K$ & 1/3/5/10 & 0.75 & -47.5 \\
+决策间隔 & 1/5/10 s & 0.67/0.75/0.75 & -530.6/-47.5/43.1 \\
+交通密度 & 2/4/6 架 & 0.33/0.75/1.00 & -28.4/-47.5/218.5 \\
+奖励共享 $\lambda$ & 0/0.5/1 & 0.00/0.33/0.17 & -152.6/-31.2/-167.9 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[width=\linewidth,pos=h]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_ablation.png}
+\caption{四个配置维度的消融趋势（E5）。}
+\end{figure}
+
+K/决策间隔/密度为规则基线消融；奖励共享维度为短预算训练结果，完整消融需更长训练预算与多种子统计。
+
+\section{讨论}
+\textbf{严格模式与槽位模式。} 严格模式忠实表达动态 Agent 生命周期，适合验证与动态交通研究；槽位模式保持 \texttt{agents} 恒定，兼容假设固定智能体集合的训练框架，将 episode 结束信号折叠到 \texttt{infos["episode\_\allowbreak{}done"]}。两者均通过官方 API 测试，用户可按训练框架选择。
+
+\textbf{增量动作与掩码。} 增量式目标值调整与自动驾驶天然兼容，动作空间小；按维度掩码直接兼容 Gymnasium \texttt{MultiDiscrete.\allowbreak{}sample(mask=.\allowbreak{}.\allowbreak{}.\allowbreak{})}，避免策略选择不可执行动作。掩码返回时机基于 $S_{\text{next}}$，保证策略拿到的掩码与下一步观测一致。
+
+\textbf{奖励与安全解耦。} 奖励项可解释且权重可配，但安全评价完全由独立的 \texttt{SafetyMonitor} 基于规则阈值统计，避免“用奖励判断安全”的循环论证。
+
+\textbf{局限性。}（1）BlueSky 为进程级全局单例，同进程只能存在一个实例，并行依赖多进程；（2）当前性能受 BlueSky 子步推进限制，约 3 env steps/s（每步 50 个子步），大规模训练需权衡决策间隔与子步数；（3）动作空间为离散增量式，连续动作留待后续；（4）MAPPO 集中式 Critic 直接使用未归一化的 \texttt{env.state()}，在 Merging/Dense 上弱于 IPPO，E5 的奖励共享维度仍为 2048 步短预算结果；（5）仅验证 \texttt{bluesky-simulator==1.\allowbreak{}1.\allowbreak{}1} 单一版本。
+
+\section{结论与未来工作}
+本文提出了 BlueSky-PettingZoo：一个标准化、可扩展、可复现的飞机中心化多智能体 ATM 仿真平台。平台通过适配层隔离 BlueSky 全局状态与单位差异，通过环境核心统一生命周期、同步时钟与可插拔组件，通过研究层提供场景、基线、MARL 训练与评估记录。E1$\sim$E3 验证了接口合规、仿真保真与可扩展性；E4 给出了完整基准结果，表明 IPPO/MAPPO 回报稳定优于随机基线并学会沿航路完成任务（IPPO 完成率 0.99 / 0.89 / 0.93）；E5 给出消融趋势。未来工作包括：集中式 Critic 状态归一化与更长预算的消融、引入连续动作空间、支持气象/禁飞区等复杂空域约束、多扇区与层级 MARL，以及基于本平台的更多分离保障算法研究。
+
+\begin{thebibliography}{99}
+\bibitem{bluesky} Hoekstra J. M., Ellerbroek J. BlueSky: Open-source air traffic management simulator. OpenATMorg/BlueSky.
+\bibitem{pettingzoo} Terry J. K., et al. PettingZoo: Gym for Multi-Agent Reinforcement Learning. NeurIPS, 2021.
+\bibitem{gymnasium} Towers M., et al. Gymnasium: A Standard Interface for Reinforcement Learning Environments. 2024.
+\bibitem{ppo} Schulman J., et al. Proximal Policy Optimization Algorithms. arXiv:1707.06347, 2017.
+\bibitem{mappo} Yu C., et al. The Surprising Effectiveness of PPO in Cooperative Multi-Agent Games. NeurIPS, 2022.
+\bibitem{ippo} de Witt C. S., et al. Is Independent Learning All You Need in the StarCraft Multi-Agent Challenge? arXiv:2011.09533, 2020.
+\bibitem{blueskygym} BlueSky-Gym: Reinforcement Learning Environments for Safe Collision Avoidance in Air Traffic Management.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{需求追踪矩阵}
+平台需求组、对应模块、验证方式与覆盖状态见表~\ref{tab:trace}。
+\begin{table*}[width=\textwidth,pos=h]
+\label{tab:trace}
+\centering
+\caption{需求追踪矩阵。}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+需求组 & 主要模块 & 验证方式 & 状态 \\
+\midrule
+FR-001$\sim$009 引擎集成 & \texttt{bluesky\_adapter/} & 集成测试 + 契约测试 + E2 & 已覆盖 \\
+FR-010$\sim$018 Agent 管理 & \texttt{agents/manager.py} & 单元测试 + 生命周期测试 & 已覆盖 \\
+FR-019$\sim$029 同步仿真 & \texttt{core/clock.py}、\texttt{core/\allowbreak{}parallel\_\allowbreak{}env.\allowbreak{}py} & 时序测试 + \texttt{parallel\_\allowbreak{}api\_\allowbreak{}test}（E1） & 已覆盖 \\
+FR-030$\sim$038 观察 & \texttt{observations/} & 属性测试（形状/值域/nan/范围过滤） & 已覆盖 \\
+FR-040$\sim$046 动作 & \texttt{actions/} & 单元测试 + 掩码格式/时机测试 & 已覆盖 \\
+FR-047$\sim$055 奖励 & \texttt{rewards/} & 分项一致性测试 + 可解释性测试 & 已覆盖 \\
+FR-056$\sim$063 终止 & \texttt{termination/} & 每原因一用例 + 互斥/优先级测试 & 已覆盖 \\
+FR-064$\sim$073 场景 & \texttt{scenarios/} & 种子复现 + YAML + 校验 + 三类场景 & 已覆盖（FR-073 预留扩展点） \\
+FR-074$\sim$083 MARL & \texttt{marl/}、\texttt{baselines/} & 训练/保存/加载 + E4 完整基准 & 已覆盖 \\
+FR-084$\sim$094 评估 & \texttt{evaluation/}、\texttt{recording/} & 指标正确性 + 导出 + 记录/重放 & 已覆盖 \\
+NFR-001$\sim$006 正确性 & 全局 & API 合规测试 + 断言 & 已覆盖 \\
+NFR 仿真一致性 & 适配层 + 对照脚本 & E2（误差 0.0） & 已覆盖 \\
+NFR-007$\sim$012 可复现 & \texttt{recording/}、\texttt{run\_meta} & 重放测试 + 指纹 + 元数据 & 已覆盖 \\
+NFR 可扩展性 & 全局架构 & E3（$N=1\ldots100$） & 已覆盖 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\section{默认配置表}
+{\raggedright 见 \texttt{docs/\allowbreak{}modeling/\allowbreak{}03\_\allowbreak{}detailed\_\allowbreak{}design/\allowbreak{}00\_\allowbreak{}detailed\_\allowbreak{}design.\allowbreak{}md} §5 与 \texttt{src/\allowbreak{}bluesky\_\allowbreak{}pettingzoo/\allowbreak{}config/\allowbreak{}config.\allowbreak{}py::DEFAULT\_\allowbreak{}CONFIG}。\par}
+
+\end{document}

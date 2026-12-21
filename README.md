@@ -104,6 +104,7 @@ paper/               # 论文稿件
 - 发布清单与复现步骤：[docs/release_checklist.md](docs/release_checklist.md)
 - Zenodo 元数据：`.zenodo.json`；引用信息：`CITATION.bib`
 - 生成归档包：`mise run release:archive`（输出 `dist/bluesky-pettingzoo-0.1.0.tar.gz`）
+- 论文 PDF：`mise run paper:build`（输出 `paper/cas-dc/main.pdf`，需 XeLaTeX + cas-dc/ctex）
 
 ## 许可证
 

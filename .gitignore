@@ -26,3 +26,10 @@ Thumbs.db
 
 # Release archives
 dist/
+
+# LaTeX build intermediates (paper/cas-dc/main.pdf is tracked)
+paper/cas-dc/*.aux
+paper/cas-dc/*.log
+paper/cas-dc/*.abs
+paper/cas-dc/*.out
+paper/cas-dc/build*.log

@@ -13,7 +13,7 @@
 | 说明与 Quick Start | `README.md` | 就绪 |
 | 需求 / 计划 / 建模 / 详细设计 | `Communication.md`、`docs/plans/`、`docs/modeling/` | 就绪 |
 | 实验与图表证据 | `results/*.json`、`figures/*.png`、`docs/experiment_log.md` | 就绪 |
-| 论文稿件 | `paper/paper.md`、`paper/README.md` | 就绪（Markdown 初稿） |
+| 论文稿件 | `paper/paper.md`、`paper/cas-dc/main.tex`、`paper/cas-dc/main.pdf`、`paper/README.md` | 就绪（Markdown 初稿 + cas-dc LaTeX 7 页 PDF） |
 | CI 工作流 | `.github/workflows/ci.yml` | 就绪 |
 
 ## 2. 复现清单（release 前逐项确认）
@@ -28,6 +28,7 @@ uv run python experiments/e3_perf.py --engine bluesky --steps 15 --n-list 1,5,10
 uv run python experiments/e4_marl.py --full
 uv run python experiments/e5_ablation.py
 uv run python experiments/e6_figures.py    # 由 results 重新生成全部图表
+mise run paper:build                       # 同步图表并用 XeLaTeX 构建 cas-dc 论文 PDF
 ```
 
 - 依赖锁定：`uv.lock` 固定 `bluesky-simulator==1.1.1`。

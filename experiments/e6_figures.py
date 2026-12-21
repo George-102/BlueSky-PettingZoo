@@ -35,65 +35,103 @@ def fig_throughput() -> None:
     ns = [c["n_aircraft"] for c in cases]
     thr = [c["env_steps_per_sec"] for c in cases]
     lat = [c["latency_ms_p95"] for c in cases]
-    fig, ax1 = plt.subplots(figsize=(6, 4))
-    ax1.plot(ns, thr, "o-", label="env steps/s")
+    fig, ax1 = plt.subplots(figsize=(6, 3.6))
+    l1 = ax1.plot(ns, thr, "o-", label="env steps/s")
     ax1.set_xlabel("N aircraft")
     ax1.set_ylabel("env steps/s")
     ax2 = ax1.twinx()
-    ax2.plot(ns, lat, "s--", color="tab:red", label="p95 latency (ms)")
+    l2 = ax2.plot(ns, lat, "s--", color="tab:red", label="p95 latency (ms)")
     ax2.set_ylabel("p95 latency (ms)")
+    lines = l1 + l2
+    ax1.legend(lines, [ln.get_label() for ln in lines], loc="center right", fontsize=8)
     ax1.set_title("Throughput and latency vs number of aircraft")
     fig.tight_layout()
-    fig.savefig(FIG / "fig_throughput.png", dpi=150)
+    fig.savefig(FIG / "fig_throughput.png", dpi=160)
     plt.close(fig)
 
 
+def _group_runs(runs: list[dict]) -> dict[tuple[str, str], list[dict]]:
+    grouped: dict[tuple[str, str], list[dict]] = {}
+    for run in runs:
+        grouped.setdefault((run["scenario"], run["method"]), []).append(run)
+    return grouped
+
+
 def fig_safety_efficiency() -> None:
+    """安全（LoS 数）与效率（完成率）：按（场景，方法）聚合 5 个训练种子。"""
     data = _load("e4_marl.json")
     if not data:
         return
-    fig, ax = plt.subplots(figsize=(6, 4))
-    for run in data["runs"]:
-        m = run["metrics"]
-        if "collision_count" not in m or "task_completion_rate" not in m:
+    grouped = _group_runs(data["runs"])
+    fig, ax = plt.subplots(figsize=(6.4, 3.8))
+    markers = {"crossing": "o", "merging": "s", "dense": "^"}
+    colors = {"random": "tab:gray", "rule": "tab:green", "ippo": "tab:blue", "mappo": "tab:orange"}
+    for (scenario, method), runs in sorted(grouped.items()):
+        ms = [r["metrics"] for r in runs]
+        if not all("los_count" in m and "task_completion_rate" in m for m in ms):
             continue
+        xs = [m["los_count"]["mean"] for m in ms]
+        ys = [m["task_completion_rate"]["mean"] for m in ms]
         ax.scatter(
-            m["collision_count"]["mean"],
-            m["task_completion_rate"]["mean"],
-            label=f"{run['scenario']}-{run['method']}",
+            sum(xs) / len(xs), sum(ys) / len(ys),
+            marker=markers.get(scenario, "o"), color=colors.get(method, "tab:purple"),
+            s=46, edgecolor="black", linewidth=0.4, zorder=3,
         )
-    ax.set_xlabel("Collision count (mean)")
+    from matplotlib.lines import Line2D
+
+    handles = [
+        Line2D([], [], marker=markers[sc], color="none", markerfacecolor="white",
+               markeredgecolor="black", markersize=8, label=f"scenario: {sc}")
+        for sc in ("crossing", "merging", "dense")
+    ] + [
+        Line2D([], [], marker="o", color="none", markerfacecolor=colors[me],
+               markeredgecolor="black", markersize=8, label=f"method: {me}")
+        for me in ("random", "rule", "ippo", "mappo")
+    ]
+    ax.set_xlabel("LoS count (mean over eval seeds)")
     ax.set_ylabel("Task completion rate (mean)")
-    ax.set_title("Safety vs efficiency")
-    ax.legend(fontsize=7)
+    ax.set_title("Safety vs efficiency (mean of training seeds)")
+    ax.grid(alpha=0.3, linestyle=":")
+    ax.legend(handles=handles, loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=8, frameon=False)
     fig.tight_layout()
-    fig.savefig(FIG / "fig_safety_efficiency.png", dpi=150)
+    fig.savefig(FIG / "fig_safety_efficiency.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
 
 
 def fig_learning_curve() -> None:
+    """训练曲线：按（场景，方法）对 5 个训练种子取均值。"""
     data = _load("e4_marl.json")
     if not data:
         return
-    fig, ax = plt.subplots(figsize=(6, 4))
+    grouped = _group_runs(data["runs"])
+    fig, ax = plt.subplots(figsize=(6.4, 3.8))
+    colors = {"ippo": "tab:blue", "mappo": "tab:orange"}
+    linestyles = {"crossing": "-", "merging": "--", "dense": ":"}
     any_curve = False
-    for run in data["runs"]:
-        hist = run.get("training_history") or []
-        if not hist:
+    for (scenario, method), runs in sorted(grouped.items()):
+        hists = [r.get("training_history") or [] for r in runs]
+        hists = [h for h in hists if h]
+        if not hists:
             continue
         any_curve = True
-        steps = [h.get("steps", i) for i, h in enumerate(hist)]
-        loss = [h.get("total_loss", 0.0) for h in hist]
-        ax.plot(steps, loss, label=f"{run['scenario']}-{run['method']}-s{run['seed']}")
+        n = min(len(h) for h in hists)
+        steps = [hists[0][i].get("steps", i) for i in range(n)]
+        mean_loss = [sum(h[i].get("total_loss", 0.0) for h in hists) / len(hists) for i in range(n)]
+        ax.plot(
+            steps, mean_loss,
+            color=colors.get(method, "tab:purple"), linestyle=linestyles.get(scenario, "-"),
+            label=f"{scenario}-{method}", linewidth=1.4,
+        )
     if not any_curve:
         plt.close(fig)
         return
     ax.set_xlabel("env steps")
-    ax.set_ylabel("PPO total loss")
+    ax.set_ylabel("PPO total loss (mean of 5 seeds)")
     ax.set_title("Training curves")
-    ax.legend(fontsize=7)
+    ax.grid(alpha=0.3, linestyle=":")
+    ax.legend(loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=8, frameon=False)
     fig.tight_layout()
-    fig.savefig(FIG / "fig_learning_curve.png", dpi=150)
+    fig.savefig(FIG / "fig_learning_curve.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -102,7 +140,7 @@ def fig_ablation() -> None:
     if not data:
         return
     dims = data.get("dimensions", {})
-    fig, axes = plt.subplots(2, 2, figsize=(9, 7))
+    fig, axes = plt.subplots(2, 2, figsize=(7.2, 5.4))
     panels = [
         ("neighbor_k", "k", axes[0, 0], "Neighbor K"),
         ("decision_interval", "decision_interval", axes[0, 1], "Decision interval (s)"),
@@ -119,17 +157,19 @@ def fig_ablation() -> None:
         ax.plot(xs, los, "s--", label="LoS count")
         ax.set_xlabel(xlabel)
         ax.set_title(key)
-        ax.legend(fontsize=7)
+        ax.legend(fontsize=8)
+        ax.grid(alpha=0.3, linestyle=":")
     lam_rows = dims.get("reward_lambda", [])
     if lam_rows:
         ax = axes[1, 1]
         xs = [r["lambda"] for r in lam_rows]
         ret = [r["metrics"].get("episode_return", {}).get("mean", 0.0) for r in lam_rows]
         ax.plot(xs, ret, "o-")
+        ax.grid(alpha=0.3, linestyle=":")
         ax.set_xlabel("reward lambda")
         ax.set_title("reward_lambda")
     fig.tight_layout()
-    fig.savefig(FIG / "fig_ablation.png", dpi=150)
+    fig.savefig(FIG / "fig_ablation.png", dpi=160)
     plt.close(fig)
 
 

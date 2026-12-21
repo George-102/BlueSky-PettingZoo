@@ -61,3 +61,13 @@ uv run python experiments/e6_figures.py
 - 性能数据依赖硬件；论文中报告时需同时给出运行环境。
 - 快速模式 E4/E5 仅用于冒烟与开发验证，论文正式结果需使用 `--full`（3 场景 × 5 训练种子 × 固定 20 评估种子）重新运行。
 - E4 `--full`：IPPO/MAPPO 超参 `hidden=[64,64], epochs=10, minibatch=64, lr=2e-3, reward_scale=0.02`，每次 rollout 1024 步；训练预算 Crossing/Dense 16384 步、Merging 32768 步；训练场景种子 `1000 + 训练种子 + rollout 序号`（与评估种子 0..19 不重叠）。单机 CPU 全量约 1 小时；可用 `--scenarios/--methods/--merge-results` 增量重跑（例如 `--full --scenarios merging --methods ippo --out results/x.json` 后合并）。
+
+## 论文构建
+
+```bash
+mise run paper:build    # 同步 figures/ 并用 XeLaTeX 编译 paper/cas-dc/main.tex（两遍）
+```
+
+- 依赖：TeX 发行版需包含 `els-cas-templates`（`cas-dc.cls`）、`ctex` 与 `xeCJK`；Windows 下 `fontset=windows` 使用系统宋体/黑体。
+- 产物：`paper/cas-dc/main.pdf`（7 页）；构建脚本会检查并报告 `Missing character` 数量（应为 0）。
+- 修改 `results/*.json` 后先运行 `uv run python experiments/e6_figures.py`，再执行 `mise run paper:build`，确保图表与论文数字一致。
