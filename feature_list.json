@@ -1567,7 +1567,7 @@
       "area": "experiments",
       "title": "Tier A 真实引擎链路验证",
       "user_visible_behavior": "在真实 BlueSky 引擎上以小预算跑通 训练 → 评估 → 汇总 全链路，产出完整 run 目录与结果文件。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "train-007",
         "marl-005",
@@ -1579,8 +1579,15 @@
         "汇总结果与 run_meta 齐备，协议哈希可追溯。",
         "链路问题（吞吐、崩溃、续训、评估口径）在此阶段暴露并记录，不带入 Tier B。"
       ],
-      "evidence": [],
-      "notes": "对应计划 §5.2 Tier A 与里程碑 M11。先验证链路再放大预算。"
+      "evidence": [
+        "results/tier_a.json：4 runs 全部 done（crossing 4 架 × {ippo,mappo} × 2 训练种子 × 5 评估种子，8192 步/8 rollout）；IPPO ret -136.53/22.98、MAPPO -116.02/-86.54；均零碰撞",
+        "results/tier_a_run_meta.json：protocol.sha256=52f5908687f6…、engine=bluesky、formal=true、hardware.device=cpu",
+        "results/runs/tier_a/** 每 run 目录含 config/progress/checkpoint/train_history/eval/run.log/resource.json（7+1 文件），进度 done_steps=8192/8192、attempts=1",
+        "实测 12m32s（2 workers），远快于 43h 单进程估算；run 级 2 进程并行有效",
+        "docs/experiment_log.md §12：记录链路结论与不带入 Tier B 的问题（小预算完成率 0.20~0.60、种子间波动大、统计功效不足）",
+        "resource.json 内存趋势：首样本 ~514MB（初始化峰值）后回落稳定 ~230~250MB，无随步数单调增长"
+      ],
+      "notes": "对应计划 §5.2 Tier A 与里程碑 M11。链路验证通过；8192 步小预算不作收敛证据，Tier B 按冻结预算并扩种子评估。"
     },
     {
       "id": "exp-010",
@@ -1588,7 +1595,7 @@
       "area": "experiments",
       "title": "E3 吞吐与并行加速比复测",
       "user_visible_behavior": "并行改造后的吞吐、延迟与加速比有实测数据，文档与论文中的性能数字随之更新。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "train-004",
         "train-005"
@@ -1599,8 +1606,15 @@
         "结果写入 results 与 docs/perf_baseline.md，图表由脚本生成。",
         "与 v0.1.0 的 E3 数字差异有解释（并行改造、进程数、硬件）。"
       ],
-      "evidence": [],
-      "notes": "对应计划 §2.2（E3 复测）与 R11。加速比是预算估算的校正依据。"
+      "evidence": [
+        "results/e3_perf_real.json：N=1/5/10/20/50 的吞吐 6.03/4.32/4.48/4.68/4.25 env steps/s、p50 176~230ms、p95 209~310ms；results/e3_perf_real_run_meta.json 含硬件指纹",
+        "results/rollout_sampler_bench_real.json：真实引擎 workers=1/2/4/8 吞吐 253.56/3.38/1.94/0.95 steps/s（1 为同进程 fast path，2+ 为 spawn 独立引擎，加速比负，口径差异已在文档说明），worker_retries=0",
+        "experiments/e3_perf.py 新增 --out/--meta-out（默认路径不变，不覆盖 v0.1.0 e3_perf.json）；scripts/bench_rollout_sampler.py 新增 --engine（默认 fake 不变）与 build_parser()",
+        "experiments/e6_figures.py::fig_throughput_real 从 e3_perf_real.json 生成 figures/fig_throughput_real.png",
+        "docs/perf_baseline.md 新增 E3 复测节：与 v0.1.0 差异归因（机器负载与测量窗口）与 tracemalloc 内存口径局限说明",
+        "tests/unit/test_perf_recheck.py 5 项：run_case 字段契约、build_parser engine 参数、_run engine 默认、fig_throughput_real 存在"
+      ],
+      "notes": "对应计划 §2.2（E3 复测）与 R11。加速比为负与 D12 一致（run 级并行优先）；tracemalloc 只测 Python 层分配，进程 RSS 由 resource.json 记录。"
     },
     {
       "id": "exp-006",

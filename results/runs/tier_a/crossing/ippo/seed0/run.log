@@ -1,0 +1,11 @@
+2026-12-21 21:35:31 start attempt=1 resume=False done_steps=0/8192 device=cpu
+2026-12-21 21:36:26 rollout 1 done_steps=1024
+2026-12-21 21:37:06 rollout 2 done_steps=2048
+2026-12-21 21:37:47 rollout 3 done_steps=3072
+2026-12-21 21:38:28 rollout 4 done_steps=4096
+2026-12-21 21:39:08 rollout 5 done_steps=5120
+2026-12-21 21:39:47 rollout 6 done_steps=6144
+2026-12-21 21:40:25 rollout 7 done_steps=7168
+2026-12-21 21:41:03 rollout 8 done_steps=8192
+2026-12-21 21:41:03 训练完成，从最终 checkpoint 重载策略后开始评估
+2026-12-21 21:41:42 done wall=370.8s episode_return=-136.53

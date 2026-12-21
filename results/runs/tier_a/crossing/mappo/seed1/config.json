@@ -1,0 +1,39 @@
+{
+  "run_key": "tier_a/crossing/mappo/seed1",
+  "exp": "tier_a",
+  "scenario": "crossing",
+  "method": "mappo",
+  "seed": 1,
+  "train_steps": 8192,
+  "device": "cpu",
+  "protocol_sha256": "52f5908687f6af231263874ca784df70bc28a0325ca81bd989f67577f3540a64",
+  "rollout_steps": 1024,
+  "train_seed_offset": 1000,
+  "trainer": {
+    "hidden": [
+      64,
+      64
+    ],
+    "epochs": 10,
+    "minibatch_size": 64,
+    "lr": 0.002,
+    "reward_scale": 0.02
+  },
+  "eval_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "env_config": {
+    "scenario": {
+      "name": "crossing",
+      "n_aircraft": 4,
+      "seed": 1
+    },
+    "termination": {
+      "los_tolerance": 100.0
+    }
+  }
+}

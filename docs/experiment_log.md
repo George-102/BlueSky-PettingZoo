@@ -141,3 +141,22 @@ Dense 场景，真实 BlueSky，`dt_sim=0.1 s`，`decision_interval=5 s`（每 e
 结论：短预算下 spawn 与参数同步开销远大于采样收益，加速比为负；这与“run 级分片优先、轨迹级采样用于长 rollout”的设计一致。真实 BlueSky 引擎长预算加速比留待 exp-010 复测。
 
 证据：`results/rollout_sampler_bench.json`、`tests/unit/test_trajectory_sampler.py`（完整字段、随机采样、GAE 等价、失败重试）。
+
+## 12. Tier A 真实引擎链路验证（exp-009）
+
+命令：`uv run python experiments/run_protocol.py experiments/protocols/tier_a.yaml --workers 2 --memory-sample-every 1 --log-max-bytes 65536 --max-steps 9000 --max-wall-seconds 14400`（真实 BlueSky 引擎，12m32s 完成）。
+
+范围：crossing 4 架 × {IPPO, MAPPO} × 2 训练种子 × 5 评估种子，预算 8192 步（8 rollout × 1024）。4 个 run 全部 `done`，每 run 产物含 config/progress/checkpoint/train_history/eval/run.log/resource.json，协议哈希 `52f5908687f6…` 可追溯到 `tier_a.yaml`。
+
+| 方法 | 训练种子 | 平均回报 | 完成率 | 碰撞 | wall (s) |
+| --- | --- | --- | --- | --- | --- |
+| IPPO | 0 | -136.53 | 0.20 | 0.00 | 370.8 |
+| IPPO | 1 | 22.98 | 0.60 | 0.00 | 366.2 |
+| MAPPO | 0 | -116.02 | 0.30 | 0.00 | 363.6 |
+| MAPPO | 1 | -86.54 | 0.35 | 0.00 | 362.5 |
+
+链路结论：训练 → checkpoint → 评估 → 汇总 → run_meta 全链路在真实引擎上跑通；续训、分片、数值护栏、资源守护（步数/超时/内存/日志轮转）均在位；零碰撞说明安全判定正常。**不带入 Tier B 的问题**：8192 步小预算下 4 个 run 完成率仅 0.20~0.60，且种子间波动大（IPPO -136.53 vs 22.98），统计功效不足；这是链路验证预算，不是收敛证据，Tier B 需按冻结预算（16384/32768 步）并扩种子后评估收敛性。
+
+内存趋势（train-008 守护采样）：每 run 8 个样本；首个样本约 514 MB（引擎初始化峰值），随后回落并稳定在约 230~250 MB，未见随步数单调增长（无泄漏迹象）。数据见各 run 目录 `resource.json`。
+
+证据：`results/tier_a.json`、`results/tier_a_run_meta.json`、`results/runs/tier_a/**`、`results/tier_a_run.log`。

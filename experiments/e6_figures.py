@@ -173,9 +173,36 @@ def fig_ablation() -> None:
     plt.close(fig)
 
 
+def fig_throughput_real() -> None:
+    """真实引擎 E3 复测图：吞吐与 p95 延迟（exp-010，数据来自 e3_perf_real.json）。"""
+    data = _load("e3_perf_real.json")
+    if not data:
+        return
+    cases = [c for c in data["cases"] if "env_steps_per_sec" in c]
+    if not cases:
+        return
+    ns = [c["n_aircraft"] for c in cases]
+    thr = [c["env_steps_per_sec"] for c in cases]
+    lat = [c["latency_ms_p95"] for c in cases]
+    fig, ax1 = plt.subplots(figsize=(6, 3.6))
+    l1 = ax1.plot(ns, thr, "o-", label="env steps/s (real)")
+    ax1.set_xlabel("N aircraft")
+    ax1.set_ylabel("env steps/s")
+    ax2 = ax1.twinx()
+    l2 = ax2.plot(ns, lat, "s--", color="tab:red", label="p95 latency (ms)")
+    ax2.set_ylabel("p95 latency (ms)")
+    lines = l1 + l2
+    ax1.legend(lines, [ln.get_label() for ln in lines], loc="center right", fontsize=8)
+    ax1.set_title("Throughput and latency vs N (real BlueSky engine)")
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_throughput_real.png", dpi=160)
+    plt.close(fig)
+
+
 def main() -> None:
     FIG.mkdir(parents=True, exist_ok=True)
     fig_throughput()
+    fig_throughput_real()
     fig_safety_efficiency()
     fig_learning_curve()
     fig_ablation()

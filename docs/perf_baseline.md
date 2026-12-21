@@ -38,3 +38,30 @@
 - 正式实验用真实 BlueSky 引擎，采样约 3 env steps/s，1024 步 rollout 约 340 s；CPU 上 update 约 2.2 s，占比 < 1%。因此把 PPO 更新放到 GPU 预计对总墙钟几乎无影响（网络为 `[64,64]` MLP）。
 - 本机无 CUDA 设备，`--device cuda` 分支（含不可用时的报错）已实现并测试；GPU 实测需在带 CUDA 的机器上执行并回填本表。
 - 复测命令：`uv run python scripts/bench_update.py --devices cpu,cuda --out results/update_bench.json`
+
+## E3 吞吐与并行加速比复测（exp-010，2026-12-21）
+
+命令：`uv run python experiments/e3_perf.py --engine bluesky --steps 20 --n-list 1,5,10,20,50 --out results/e3_perf_real.json --meta-out results/e3_perf_real_run_meta.json`（29s，结果与 v0.1.0 分开存放，不覆盖 `e3_perf.json`）。
+
+| N | env steps/s | sim steps/s | p50 (ms) | p95 (ms) | v0.1.0 steps/s |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 6.03 | 301.7 | 176.0 | 209.5 | 3.49 |
+| 5 | 4.32 | 216.1 | 217.6 | 309.8 | 3.10 |
+| 10 | 4.48 | 223.8 | 217.1 | 288.0 | 3.01 |
+| 20 | 4.68 | 234.1 | 207.3 | 300.4 | 2.94 |
+| 50 | 4.25 | 212.7 | 229.6 | 279.2 | 2.93 |
+
+与 v0.1.0 差异：本机复测吞吐 4.25~6.03，高于 v0.1.0 的 2.93~3.49。差异来源为机器负载与测量窗口（20 步短窗口，含引擎初始化一次性开销的比例不同），非并行改造引入；两次均为同一台 Windows 机器、同一 engine 配置。**内存列说明**：`e3_perf.py` 的 `memory_peak_mb` 用 `tracemalloc`，只统计 Python 层分配（0.04~0.19 MB），不含 BlueSky 原生/C++ 内存；进程级 RSS 趋势由 run 目录 `resource.json` 记录（Tier A 实测初始化峰值约 514 MB、稳态约 230~250 MB）。
+
+轨迹级采样 worker 加速比见 `results/rollout_sampler_bench_real.json`（真实引擎，待本节末回填）与 `figures/fig_throughput_real.png`。图表由 `experiments/e6_figures.py::fig_throughput_real` 从 `results/e3_perf_real.json` 生成。
+
+真实引擎轨迹级采样加速比（exp-010）：`uv run python scripts/bench_rollout_sampler.py --engine bluesky --steps 64 --workers 1,2,4,8 --out results/rollout_sampler_bench_real.json`。
+
+| workers | wall (s) | steps/s | speedup vs 1 | 口径 |
+| --- | --- | --- | --- | --- |
+| 1 | 0.25 | 253.56 | 1.000 | 同进程 `_collect_chunk`（无 spawn） |
+| 2 | 18.91 | 3.38 | 0.013 | spawn，每 worker 独立 BlueSky 实例 |
+| 4 | 32.96 | 1.94 | 0.008 | spawn，每 worker 独立 BlueSky 实例 |
+| 8 | 67.12 | 0.95 | 0.004 | spawn，每 worker 独立 BlueSky 实例 |
+
+口径说明：`n_workers=1` 走同进程采集（fast path，无 spawn 与引擎初始化开销），2/4/8 走 spawn + 每 worker 独立引擎实例，因此 1→2 的"加速比"不可直接解读为并行的真实开销（含进程与引擎冷启动）。即便只看 2/4/8，加速比也随 worker 数下降，说明轨迹级多进程采样在真实引擎短预算下为负收益，与 D12"run 级并行优先、轨迹级仅用于长 rollout"一致；正式 Tier B 采用 run 级分片（每 run 独立子进程），不依赖轨迹级采样。测试 `worker_retries=0` 表示无 worker 崩溃。

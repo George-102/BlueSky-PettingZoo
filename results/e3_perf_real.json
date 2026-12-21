@@ -1,0 +1,61 @@
+{
+  "engine": "bluesky",
+  "steps": 20,
+  "cases": [
+    {
+      "n_aircraft": 1,
+      "engine": "bluesky",
+      "steps": 20,
+      "wall_time": 3.3147575999610126,
+      "env_steps_per_sec": 6.033623695511019,
+      "sim_steps_per_sec": 301.68118477555095,
+      "latency_ms_p50": 176.01185000967234,
+      "latency_ms_p95": 209.51923999236897,
+      "memory_peak_mb": 0.042654991149902344
+    },
+    {
+      "n_aircraft": 5,
+      "engine": "bluesky",
+      "steps": 20,
+      "wall_time": 4.627602800028399,
+      "env_steps_per_sec": 4.32189210359136,
+      "sim_steps_per_sec": 216.09460517956796,
+      "latency_ms_p50": 217.62695000506938,
+      "latency_ms_p95": 309.8378600378055,
+      "memory_peak_mb": 0.10750484466552734
+    },
+    {
+      "n_aircraft": 10,
+      "engine": "bluesky",
+      "steps": 20,
+      "wall_time": 4.468605900008697,
+      "env_steps_per_sec": 4.47566879862041,
+      "sim_steps_per_sec": 223.7834399310205,
+      "latency_ms_p50": 217.06495000398718,
+      "latency_ms_p95": 288.000499951886,
+      "memory_peak_mb": 0.17736244201660156
+    },
+    {
+      "n_aircraft": 20,
+      "engine": "bluesky",
+      "steps": 20,
+      "wall_time": 4.272412699996494,
+      "env_steps_per_sec": 4.68119570939774,
+      "sim_steps_per_sec": 234.059785469887,
+      "latency_ms_p50": 207.33299999847077,
+      "latency_ms_p95": 300.39278002223,
+      "memory_peak_mb": 0.18779659271240234
+    },
+    {
+      "n_aircraft": 50,
+      "engine": "bluesky",
+      "steps": 20,
+      "wall_time": 4.70219460001681,
+      "env_steps_per_sec": 4.253333113846139,
+      "sim_steps_per_sec": 212.66665569230696,
+      "latency_ms_p50": 229.57274998771027,
+      "latency_ms_p95": 279.17804500320926,
+      "memory_peak_mb": 0.18268108367919922
+    }
+  ]
+}

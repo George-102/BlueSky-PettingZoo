@@ -15,6 +15,7 @@ htmlcov/
 *.jsonl
 results/smoke/
 results/mappo_norm_ablation/runs/
+results/*_run.log
 
 # OS / IDE
 .DS_Store

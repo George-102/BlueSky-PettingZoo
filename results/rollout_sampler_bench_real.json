@@ -1,0 +1,74 @@
+{
+  "engine": "bluesky",
+  "scenario": "crossing",
+  "n_aircraft": 2,
+  "steps": 64,
+  "platform": "Windows-11-10.0.26200-SP0",
+  "hardware": {
+    "device": "cpu",
+    "cpu_count": 18,
+    "torch": "2.16.0+cpu",
+    "cuda": null,
+    "cuda_available": false,
+    "gpu": null
+  },
+  "note": "真实 BlueSky 引擎加速比复测（exp-010）",
+  "rows": [
+    {
+      "n_workers": 1,
+      "steps": 64,
+      "wall_time_s": 0.2524,
+      "steps_per_sec": 253.56,
+      "sampler_stats": {
+        "n_workers": 1,
+        "wall_time": 0.24591870000585914,
+        "steps_per_sec": 260.2486106118614,
+        "chunks": 1,
+        "worker_retries": 0
+      },
+      "speedup_vs_1": 1.0
+    },
+    {
+      "n_workers": 2,
+      "steps": 64,
+      "wall_time_s": 18.9148,
+      "steps_per_sec": 3.38,
+      "sampler_stats": {
+        "n_workers": 2,
+        "wall_time": 18.913742100005038,
+        "steps_per_sec": 3.3837830536973934,
+        "chunks": 2,
+        "worker_retries": 0
+      },
+      "speedup_vs_1": 0.013
+    },
+    {
+      "n_workers": 4,
+      "steps": 64,
+      "wall_time_s": 32.9566,
+      "steps_per_sec": 1.94,
+      "sampler_stats": {
+        "n_workers": 4,
+        "wall_time": 32.95459480001591,
+        "steps_per_sec": 1.9420660575067699,
+        "chunks": 4,
+        "worker_retries": 0
+      },
+      "speedup_vs_1": 0.008
+    },
+    {
+      "n_workers": 8,
+      "steps": 64,
+      "wall_time_s": 67.1151,
+      "steps_per_sec": 0.95,
+      "sampler_stats": {
+        "n_workers": 8,
+        "wall_time": 67.11225109995576,
+        "steps_per_sec": 0.9536261852501352,
+        "chunks": 8,
+        "worker_retries": 0
+      },
+      "speedup_vs_1": 0.004
+    }
+  ]
+}

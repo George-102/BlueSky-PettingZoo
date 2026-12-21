@@ -1,0 +1,724 @@
+{
+  "config": {
+    "name": "tier_a",
+    "engine": "bluesky",
+    "formal": true,
+    "device": "cpu",
+    "workers": 2,
+    "out_root": "results",
+    "scenarios": [
+      {
+        "name": "crossing",
+        "n_aircraft": 4,
+        "overrides": {}
+      }
+    ],
+    "methods": [
+      "ippo",
+      "mappo"
+    ],
+    "train_seeds": [
+      0,
+      1
+    ],
+    "eval_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "train_seed_offset": 1000,
+    "id_pool_capacity": 100,
+    "sampler_workers": 1,
+    "train_steps_by_scenario": {
+      "crossing": 8192
+    },
+    "rollout_steps": 1024,
+    "trainer": {
+      "hidden": [
+        64,
+        64
+      ],
+      "epochs": 10,
+      "minibatch_size": 64,
+      "lr": 0.002,
+      "reward_scale": 0.02
+    }
+  },
+  "protocol_sha256": "52f5908687f6af231263874ca784df70bc28a0325ca81bd989f67577f3540a64",
+  "shard": {
+    "index": 0,
+    "count": 1
+  },
+  "runs": [
+    {
+      "scenario": "crossing",
+      "method": "ippo",
+      "seed": 0,
+      "device": "cpu",
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 1.2,
+          "std": 0.4
+        },
+        "conflict_rate": {
+          "mean": 0.19999999999999998,
+          "std": 0.06666666666666667
+        },
+        "task_completion_rate": {
+          "mean": 0.2,
+          "std": 0.1
+        },
+        "avg_flight_time": {
+          "mean": 397.0,
+          "std": 284.8087077320495
+        },
+        "episode_return": {
+          "mean": -136.52568796656928,
+          "std": 29.024736808647063
+        },
+        "env_steps_per_sec": {
+          "mean": 24.69960344113641,
+          "std": 3.3674761794357537
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.020469987665329918,
+          "value_loss": 0.012863660985693479,
+          "entropy": 3.7561768797727733,
+          "total_loss": -0.05159992504005249,
+          "grad_norm_before": 0.34547275385031334,
+          "grad_norm_after": 0.34425853227193537,
+          "updates": 520.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.9997661113739014,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.01917006080214567,
+          "value_loss": 0.012801096128862141,
+          "entropy": 3.7308803180478654,
+          "total_loss": -0.05007831501721773,
+          "grad_norm_before": 0.38834868714494525,
+          "grad_norm_after": 0.38522837634356516,
+          "updates": 530.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.999001145362854,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.016044466354884206,
+          "value_loss": 0.020659392221830785,
+          "entropy": 3.7195952687263487,
+          "total_loss": -0.04291072201356292,
+          "grad_norm_before": 0.4321306667327881,
+          "grad_norm_after": 0.41652595362067224,
+          "updates": 500.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.9992311596870422,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.021293307936048222,
+          "value_loss": 0.029324735142290594,
+          "entropy": 3.6701933696866034,
+          "total_loss": -0.04333287322660908,
+          "grad_norm_before": 0.4483435980044305,
+          "grad_norm_after": 0.4317840662784874,
+          "updates": 480.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.9994359016418457,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 4096.0
+        },
+        {
+          "policy_loss": -0.025054198005324546,
+          "value_loss": 0.02908983311598312,
+          "entropy": 3.6478929524151784,
+          "total_loss": -0.04698821017342918,
+          "grad_norm_before": 0.4981595864273467,
+          "grad_norm_after": 0.4652805056774391,
+          "updates": 530.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.9990699887275696,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 5120.0
+        },
+        {
+          "policy_loss": -0.01803959846476336,
+          "value_loss": 0.032595818766655967,
+          "entropy": 3.6289055668789407,
+          "total_loss": -0.038030743930974734,
+          "grad_norm_before": 0.5692583891360656,
+          "grad_norm_after": 0.4790316477417946,
+          "updates": 460.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.9985533356666565,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 6144.0
+        },
+        {
+          "policy_loss": -0.02516269298477305,
+          "value_loss": 0.033332934182965096,
+          "entropy": 3.594429765807258,
+          "total_loss": -0.044440522806511985,
+          "grad_norm_before": 0.5687632699807484,
+          "grad_norm_after": 0.4842488429281447,
+          "updates": 450.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.9994187951087952,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 7168.0
+        },
+        {
+          "policy_loss": -0.022266372333607697,
+          "value_loss": 0.042538718583973796,
+          "entropy": 3.5880924047307765,
+          "total_loss": -0.036877936350696895,
+          "grad_norm_before": 0.5760948771491964,
+          "grad_norm_after": 0.4800439561301089,
+          "updates": 470.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 2.001452684402466,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 8192.0
+        }
+      ],
+      "wall_time": 370.80672769999364
+    },
+    {
+      "scenario": "crossing",
+      "method": "ippo",
+      "seed": 1,
+      "device": "cpu",
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 1.2,
+          "std": 0.7483314773547883
+        },
+        "conflict_rate": {
+          "mean": 0.19999999999999998,
+          "std": 0.1247219128924647
+        },
+        "task_completion_rate": {
+          "mean": 0.6,
+          "std": 0.20000000000000004
+        },
+        "avg_flight_time": {
+          "mean": 304.75,
+          "std": 87.74394566008529
+        },
+        "episode_return": {
+          "mean": 22.976837650539572,
+          "std": 85.83724382874821
+        },
+        "env_steps_per_sec": {
+          "mean": 24.935641765718735,
+          "std": 3.7266241883435614
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.018811703053338884,
+          "value_loss": 0.009531889251397493,
+          "entropy": 3.7374433746704687,
+          "total_loss": -0.0514201914318479,
+          "grad_norm_before": 0.3447821567551448,
+          "grad_norm_after": 0.3429823904083325,
+          "updates": 520.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.9990970492362976,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.01406635782824686,
+          "value_loss": 0.01872845022007823,
+          "entropy": 3.722533219594222,
+          "total_loss": -0.04192746409859795,
+          "grad_norm_before": 0.3859493675713356,
+          "grad_norm_after": 0.3837175032267204,
+          "updates": 520.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.9999861717224121,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.02117207011444565,
+          "value_loss": 0.04016523385906349,
+          "entropy": 3.68649429290191,
+          "total_loss": -0.03795439526438713,
+          "grad_norm_before": 0.4052194221188193,
+          "grad_norm_after": 0.3936285809978195,
+          "updates": 460.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 2.0179104804992676,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.019151633369619957,
+          "value_loss": 0.02711214285615521,
+          "entropy": 3.663635982076327,
+          "total_loss": -0.04223192098240058,
+          "grad_norm_before": 0.45744206368302304,
+          "grad_norm_after": 0.4396821979743739,
+          "updates": 480.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.9992616772651672,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 4096.0
+        },
+        {
+          "policy_loss": -0.019659591208756814,
+          "value_loss": 0.02090298239633722,
+          "entropy": 3.619822413966341,
+          "total_loss": -0.04540632324609554,
+          "grad_norm_before": 0.5034247544295383,
+          "grad_norm_after": 0.45752704435924313,
+          "updates": 530.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.9991281032562256,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 5120.0
+        },
+        {
+          "policy_loss": -0.019473479149687313,
+          "value_loss": 0.033852861418711896,
+          "entropy": 3.603212107444296,
+          "total_loss": -0.03857916883592095,
+          "grad_norm_before": 0.5434350901112265,
+          "grad_norm_after": 0.4817522709466973,
+          "updates": 490.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.9992461800575256,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 6144.0
+        },
+        {
+          "policy_loss": -0.022148170834407212,
+          "value_loss": 0.03282814770023905,
+          "entropy": 3.5396119907790538,
+          "total_loss": -0.041130215977775116,
+          "grad_norm_before": 0.633719047553399,
+          "grad_norm_after": 0.49380602053567474,
+          "updates": 510.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.9996740818023682,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 7168.0
+        },
+        {
+          "policy_loss": -0.024148667409864006,
+          "value_loss": 0.028705111708568067,
+          "entropy": 3.5394691404031247,
+          "total_loss": -0.04519080231536408,
+          "grad_norm_before": 0.5980629953802848,
+          "grad_norm_after": 0.49299471098549513,
+          "updates": 490.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.999206006526947,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 8192.0
+        }
+      ],
+      "wall_time": 366.2348714999971
+    },
+    {
+      "scenario": "crossing",
+      "method": "mappo",
+      "seed": 0,
+      "device": "cpu",
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "conflict_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "task_completion_rate": {
+          "mean": 0.3,
+          "std": 0.1
+        },
+        "avg_flight_time": {
+          "mean": 426.0,
+          "std": 206.09221237106462
+        },
+        "episode_return": {
+          "mean": -116.01507331213466,
+          "std": 30.357303706811315
+        },
+        "env_steps_per_sec": {
+          "mean": 24.443202883869112,
+          "std": 0.6193442703380638
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.014500715902195899,
+          "value_loss": 0.018712565108176527,
+          "entropy": 3.756501709090339,
+          "total_loss": -0.042709449647615354,
+          "grad_norm_before": 0.4612145536751659,
+          "grad_norm_after": 0.38006218564179206,
+          "updates": 540.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.998433530330658,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.016259254634080986,
+          "value_loss": 0.01781007018206375,
+          "entropy": 3.731036365883691,
+          "total_loss": -0.044664582457127316,
+          "grad_norm_before": 0.45437049474567176,
+          "grad_norm_after": 0.37164489086717367,
+          "updates": 560.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.9993172287940979,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.017654458163852558,
+          "value_loss": 0.02359995452440059,
+          "entropy": 3.702767801771359,
+          "total_loss": -0.04288215801043778,
+          "grad_norm_before": 0.44667300448125724,
+          "grad_norm_after": 0.40841914883681707,
+          "updates": 490.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.9994189739227295,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.01784851117945258,
+          "value_loss": 0.02132210848469506,
+          "entropy": 3.6900688381756055,
+          "total_loss": -0.0440881445127375,
+          "grad_norm_before": 0.5005409750868293,
+          "grad_norm_after": 0.4244994371545081,
+          "updates": 510.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.9995883703231812,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 4096.0
+        },
+        {
+          "policy_loss": -0.012504909155046883,
+          "value_loss": 0.022488186548833014,
+          "entropy": 3.6998892568192394,
+          "total_loss": -0.038259707609156396,
+          "grad_norm_before": 0.4604795346282563,
+          "grad_norm_after": 0.4243707825833896,
+          "updates": 530.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.9998162984848022,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 5120.0
+        },
+        {
+          "policy_loss": -0.017088856799528002,
+          "value_loss": 0.03179865843988955,
+          "entropy": 3.690863070011139,
+          "total_loss": -0.03809815751761198,
+          "grad_norm_before": 0.4863764000236988,
+          "grad_norm_after": 0.4341270385682583,
+          "updates": 500.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.9992462992668152,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 6144.0
+        },
+        {
+          "policy_loss": -0.015578257065714786,
+          "value_loss": 0.024410685776146475,
+          "entropy": 3.684763362672594,
+          "total_loss": -0.04022054685348714,
+          "grad_norm_before": 0.4930999088342543,
+          "grad_norm_after": 0.4373394575659876,
+          "updates": 540.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.999646782875061,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 7168.0
+        },
+        {
+          "policy_loss": -0.018907079765469664,
+          "value_loss": 0.06082577072911792,
+          "entropy": 3.646430041525099,
+          "total_loss": -0.024958494053118757,
+          "grad_norm_before": 0.5053207470973333,
+          "grad_norm_after": 0.45974000675810706,
+          "updates": 450.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.9990217685699463,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 8192.0
+        }
+      ],
+      "wall_time": 363.6039386000484
+    },
+    {
+      "scenario": "crossing",
+      "method": "mappo",
+      "seed": 1,
+      "device": "cpu",
+      "metrics": {
+        "collision_count": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "los_count": {
+          "mean": 1.2,
+          "std": 0.7483314773547883
+        },
+        "conflict_rate": {
+          "mean": 0.19999999999999998,
+          "std": 0.12472191289246472
+        },
+        "task_completion_rate": {
+          "mean": 0.35,
+          "std": 0.1224744871391589
+        },
+        "avg_flight_time": {
+          "mean": 266.0,
+          "std": 98.36920249752968
+        },
+        "episode_return": {
+          "mean": -86.53690149969061,
+          "std": 55.51046775864897
+        },
+        "env_steps_per_sec": {
+          "mean": 24.29964464049353,
+          "std": 0.8668652960757959
+        }
+      },
+      "training_history": [
+        {
+          "policy_loss": -0.022220608366963764,
+          "value_loss": 0.02023377030661019,
+          "entropy": 3.7333808302879334,
+          "total_loss": -0.04943753076562037,
+          "grad_norm_before": 0.5601490074768662,
+          "grad_norm_after": 0.39528496662775675,
+          "updates": 480.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.998994767665863,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 1024.0
+        },
+        {
+          "policy_loss": -0.014841254392419668,
+          "value_loss": 0.01615727860434894,
+          "entropy": 3.7116671506096335,
+          "total_loss": -0.043879285746929696,
+          "grad_norm_before": 0.40532783068278255,
+          "grad_norm_after": 0.37877597288758147,
+          "updates": 510.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.9987926483154297,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 2048.0
+        },
+        {
+          "policy_loss": -0.016059731989350567,
+          "value_loss": 0.01584237371571362,
+          "entropy": 3.713467786993299,
+          "total_loss": -0.04527322208242757,
+          "grad_norm_before": 0.421260993289096,
+          "grad_norm_after": 0.3754722812878234,
+          "updates": 560.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.9988188743591309,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 3072.0
+        },
+        {
+          "policy_loss": -0.01634171750455936,
+          "value_loss": 0.03263624656172667,
+          "entropy": 3.7067382802354527,
+          "total_loss": -0.03709097617167108,
+          "grad_norm_before": 0.4579743869761203,
+          "grad_norm_after": 0.4078255675891612,
+          "updates": 470.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.9994624257087708,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 4096.0
+        },
+        {
+          "policy_loss": -0.011396783081052655,
+          "value_loss": 0.011566933830882507,
+          "entropy": 3.6842572819102894,
+          "total_loss": -0.04245588819411668,
+          "grad_norm_before": 0.4170777454701337,
+          "grad_norm_after": 0.40082176427949556,
+          "updates": 550.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.9988468885421753,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 5120.0
+        },
+        {
+          "policy_loss": -0.018241847351193427,
+          "value_loss": 0.02795958404196426,
+          "entropy": 3.655073177814484,
+          "total_loss": -0.040812786187976596,
+          "grad_norm_before": 0.4348064915239811,
+          "grad_norm_after": 0.41260816952586177,
+          "updates": 500.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.9996151328086853,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 6144.0
+        },
+        {
+          "policy_loss": -0.014161814484072641,
+          "value_loss": 0.03069222174257178,
+          "entropy": 3.634280361511089,
+          "total_loss": -0.03515850648766866,
+          "grad_norm_before": 0.48140288905964956,
+          "grad_norm_after": 0.43915779328456633,
+          "updates": 540.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 0.9990997910499573,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 7168.0
+        },
+        {
+          "policy_loss": -0.022089646303687583,
+          "value_loss": 0.07376331377097152,
+          "entropy": 3.631536825136705,
+          "total_loss": -0.021523356924510816,
+          "grad_norm_before": 0.5459792349487543,
+          "grad_norm_after": 0.45259776112030853,
+          "updates": 440.0,
+          "reward_scale": 0.02,
+          "reward_scaled_abs_max": 2.001798152923584,
+          "reward_nonfinite_count": 0.0,
+          "obs_abs_max": 1.0,
+          "obs_out_of_range_count": 0.0,
+          "obs_bound": 10.0,
+          "steps": 8192.0
+        }
+      ],
+      "wall_time": 362.5245214999886
+    }
+  ]
+}

@@ -65,6 +65,12 @@ def main() -> dict:
     parser.add_argument("--engine", default="bluesky")
     parser.add_argument("--steps", type=int, default=20)
     parser.add_argument("--n-list", default="1,5,10,20,50")
+    parser.add_argument(
+        "--out", default=str(OUT), help="结果 JSON 路径（默认 results/e3_perf.json）"
+    )
+    parser.add_argument(
+        "--meta-out", default="", help="run_meta 路径（默认 <out 目录>/e3_run_meta.json）"
+    )
     args = parser.parse_args()
     n_list = [int(x) for x in args.n_list.split(",")]
     rows = []
@@ -77,9 +83,11 @@ def main() -> dict:
             print(f"n={n} failed: {exc}")
             rows.append({"n_aircraft": n, "engine": args.engine, "error": str(exc)})
     payload = {"engine": args.engine, "steps": args.steps, "cases": rows}
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    write_run_meta(collect_run_meta(), ROOT / "results" / "e3_run_meta.json")
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    meta_out = Path(args.meta_out) if args.meta_out else out.parent / "e3_run_meta.json"
+    write_run_meta(collect_run_meta(), meta_out)
     return payload
 
 
