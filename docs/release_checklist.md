@@ -61,8 +61,14 @@ mise run paper:build                       # 同步图表并用 XeLaTeX 构建 c
    也可在 Zenodo 网页开启该 GitHub 仓库集成，发布 Release 后自动归档，再手动回填 DOI。
 6. 校验并收尾：`mise run release:verify`（检查 remote、标签、Release 附件与 DOI；全部通过时自动把 `feature_list.json` 的 `release-001` 置为 `passing`）。
 
-## 4. 已知外部阻塞
+## 4. 发布结果（2026-12-21 完成）
 
-- 自动化工具层安全策略拦截了外部发布动作（`gh repo create` 与 Zenodo deposition 创建/发布），需要用户在终端执行步骤 4~5。
-- 本机无 Zenodo 凭据；用户已提供 token，脚本已就绪，待终端执行。
-- 本地已完成：许可证、引用元数据、Zenodo 元数据、发布说明、发布脚本（`release:github` / `release:zenodo`）、归档包（206 文件）、论文 LaTeX/PDF（7 页，0 缺失字符）、复现清单与全量验证。
+| 项 | 结果 |
+| --- | --- |
+| GitHub 仓库 | https://github.com/George-102/BlueSky-PettingZoo （公开，默认分支 `main`） |
+| GitHub Release | https://github.com/George-102/BlueSky-PettingZoo/releases/tag/v0.1.0 |
+| Release 附件 | `bluesky-pettingzoo-0.1.0.tar.gz`（1,747,420 字节，sha256 `0538f1ab293a82733976ae035161b9015f78624d85e29dd661a08ce95508533b`） |
+| Zenodo DOI | [10.5281/zenodo.25473685](https://doi.org/10.5281/zenodo.25473685)（记录 https://zenodo.org/records/25473685 ，Version 0.1.0，GPL-3.0-or-later，1 个归档文件） |
+| 校验 | `mise run release:verify` 四项全部 PASS，`feature_list.json` 的 `release-001` 置为 `passing` |
+
+说明：自动化工具层安全策略拦截了会话内的外部发布调用，最终由用户在终端执行 `mise run release:github` 与 `ZENODO_TOKEN=... mise run release:zenodo` 完成，随后 `mise run release:verify` 复核通过。

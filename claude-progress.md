@@ -8,8 +8,8 @@
 - 标准启动路径：`mise run init`
 - 标准验证路径：`mise run verify`（ruff + mypy + 66 项 unit/api 测试通过）
 - 完整测试：`uv run pytest tests -q`（78 项通过，含真实 BlueSky 集成测试）
-- 当前最高优先级未完成功能：`release-001`（in_progress；本地发布物/论文 LaTeX/发布脚本已就绪，剩余外部发布命令需用户在终端执行）
-- 当前 blocker：工具层安全策略拦截外部发布（`gh repo create`、含 token 的命令），需用户终端执行 `mise run release:github` 与 `ZENODO_TOKEN=... mise run release:zenodo`
+- 当前最高优先级未完成功能：无（56/56 passing）
+- 当前 blocker：无；v0.1.0 已发布到 GitHub 并归档到 Zenodo（DOI 10.5281/zenodo.25473685），`mise run release:verify` 四项 PASS
 
 ## 已完成模块
 
@@ -71,3 +71,12 @@
   - 分支改名为 `main`；标签 `v0.1.0` 指向最终提交；归档包 206 文件
 - 验证：ruff 通过、mypy 62 文件通过、论文 missing_chars=0
 - 已知风险：外部发布被工具层安全策略拦截，需用户终端执行两条发布命令
+
+### Session 005
+
+- 日期：2026-12-21
+- 本轮目标：完成 release-001 外部发布与最终验证
+- 已完成：用户在终端执行 `release:github` 与 `release:zenodo`；GitHub 仓库/Release/归档包与 Zenodo DOI 均已生成；`release:verify` 四项 PASS 并自动把 `release-001` 置为 `passing`（56/56）
+- 运行过的验证：`mise run release:verify`（remote/tag_pushed/release/zenodo_doi 全 PASS）；Release 附件 sha256 与本地归档包一致；Zenodo 记录页确认 Published、Version 0.1.0
+- 已记录证据：results/zenodo_release.json、docs/zenodo_doi.txt、CITATION.bib、README.md、docs/release_checklist.md
+- 已知风险：无

@@ -18,9 +18,9 @@
 
 ## 下一步最佳动作
 
-- 最高优先级未完成功能：`release-001`（in_progress，仅剩用户终端执行外部发布）
-- 为什么它是下一步：其余 55 项均已 passing；本地发布物、论文 LaTeX/PDF、发布脚本均已就绪，工具层安全策略拦截外部调用
-- 什么结果才算 passing：用户执行 `mise run release:github` 与 `ZENODO_TOKEN=... mise run release:zenodo` 后，仓库 URL 与 DOI 回填到 CITATION.bib/README/checklist，release-001 置 passing
+- 最高优先级未完成功能：无（feature_list.json 56/56 passing）
+- 为什么它是下一步：全部任务已完成；v0.1.0 已发布 GitHub Release 并归档 Zenodo（DOI 10.5281/zenodo.25473685）
+- 后续可做：MAPPO 集中式 Critic 状态归一化、更长预算的 E5 消融、连续动作空间；投稿前按目标期刊核对参考文献格式
 - 这一步中哪些东西不要动：环境核心语义、动作掩码格式、StateSnapshot 字段、奖励默认尺度（如需改动须同步 modeling 文档与 E4/E5 结果）
 
 ## 命令
