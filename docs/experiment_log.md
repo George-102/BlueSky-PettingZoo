@@ -160,3 +160,23 @@ Dense 场景，真实 BlueSky，`dt_sim=0.1 s`，`decision_interval=5 s`（每 e
 内存趋势（train-008 守护采样）：每 run 8 个样本；首个样本约 514 MB（引擎初始化峰值），随后回落并稳定在约 230~250 MB，未见随步数单调增长（无泄漏迹象）。数据见各 run 目录 `resource.json`。
 
 证据：`results/tier_a.json`、`results/tier_a_run_meta.json`、`results/runs/tier_a/**`、`results/tier_a_run.log`。
+
+## 13. E8-a/b 保真度：FakeEngine vs 真实 BlueSky（exp-008）
+
+命令：`uv run python experiments/e8_fidelity.py`（14s，结果 `results/e8_fidelity.json`）。同一 `ScenarioInstance`（指纹一致）+ 同一动作序列（`[2,1,1]` 保持），分别用 FakeEngine 与真实 BlueSky 推进；3 种几何（crossing/merging/parallel）× 3 决策间隔（1/5/10 s），每配置 60 s 仿真时间。
+
+E8-a 轨迹误差（位置/高度/速度/航向，RMSE 与最大绝对误差）：
+
+| 场景 | x RMSE (m) | x max (m) | y/alt/gs/hdg | 说明 |
+| --- | --- | --- | --- | --- |
+| crossing | ~2e-9 | ~6e-9 | 0（alt/hdg）、~1e-13（gs）、~1e-8（y） | 直线对穿，两引擎几乎逐位一致 |
+| merging | 7.6~8.3 | 17.46 | y ~1e-7、alt/gs/hdg 0 | 汇合需转向，FakeEngine 直线插值与真实 BlueSky 转弯轨迹偏差 |
+| parallel | 6.6~7.3 | 15.94 | y ~1e-13、alt/gs/hdg 0 | 平行偏置航段，转向/航向对齐产生 x 偏差 |
+
+E8-b 奖励与终止一致性：所有配置 `termination_agreement=1.0`（120/24/12 次判定全一致）；`progress`/`maneuver`/`terminal` 奖励项相关系数 ≥ 0.999；`safety` 与 `efficiency` 项在 merging/parallel 上相关性低甚至为负（如 parallel 10s 的 safety=-0.86），原因是这两项依赖飞机间距离/横向偏差，对 x 方向的轨迹偏差敏感。
+
+归因结论：FakeEngine 的直线插值运动学在直线场景（crossing）与真实引擎高度一致；在需要转向的几何（merging/parallel）上存在最高约 17 m 的位置偏差，主要来自指令生效时机与转弯动态。该差异不改变终止判定，但会影响依赖间隔的奖励项与安全指标。**这界定了 v0.1.0 FakeEngine 口径结论的可迁移范围**：直线穿越类结论可迁移，转向/汇合类需真实引擎复核（E8-c 进一步量化策略迁移落差）。
+
+说明：E8 用 2 架固定几何聚焦运动学差异；dense 的 10 架密度不影响单机运动学保真度（E2 已验证平台与原生 BlueSky 轨迹误差为 0）。
+
+证据：`results/e8_fidelity.json`、`tests/unit/test_e8_fidelity.py`、`experiments/e8_fidelity.py`。

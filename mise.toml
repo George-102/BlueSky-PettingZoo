@@ -38,6 +38,18 @@ run = "uv run python scripts/run_smoke.py"
 description = "真实 BlueSky 引擎确定性核验：reset、两次独立运行与 Replayer 重放"
 run = "uv run python scripts/check_determinism.py --engine bluesky --steps 20"
 
+[tasks."exp:report"]
+description = "从结果 JSON 生成统计表与全部图表并做一致性校验（stats-003）"
+run = "uv run python experiments/report.py results/e4_real.json"
+
+[tasks."exp:validate"]
+description = "结果完整性与协议一致性校验（stats-002；通过后才能出报表）"
+run = "uv run python experiments/check_results.py experiments/protocols/e4_real.yaml results/e4_real.json results/e4_real_run_meta.json"
+
+[tasks."stats:verify"]
+description = "论文数字一致性校验（stats-004）：\bpznumber 宏逐格比对 results/tables"
+run = "uv run python experiments/check_paper_numbers.py paper/cas-dc/main.tex results/tables/e4_real_stats.json"
+
 [tasks.verify]
 description = "运行基础验证：lint + typecheck + 单元测试 + API 合规"
 run = "uv run ruff check src tests && uv run mypy && uv run pytest tests/unit tests/api -q"

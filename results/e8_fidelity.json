@@ -1,0 +1,367 @@
+{
+  "scenarios": {
+    "crossing": {
+      "intervals": {
+        "1.0": {
+          "steps_compared": 60,
+          "error": {
+            "x": {
+              "rmse": 2.4353091962549473e-09,
+              "max_abs": 5.891706678085029e-09,
+              "n": 120
+            },
+            "y": {
+              "rmse": 9.780731906371351e-09,
+              "max_abs": 2.36614141613245e-08,
+              "n": 120
+            },
+            "alt": {
+              "rmse": 0.0,
+              "max_abs": 0.0,
+              "n": 120
+            },
+            "gs": {
+              "rmse": 2.2737367544323206e-13,
+              "max_abs": 2.2737367544323206e-13,
+              "n": 120
+            },
+            "hdg": {
+              "rmse": 0.0,
+              "max_abs": 0.0,
+              "n": 120
+            }
+          },
+          "reward_term_correlation": {
+            "safety": 7.677443697353011e-05,
+            "efficiency": 0.03931753085606188,
+            "progress": 0.9999999999999994,
+            "maneuver": 1.0,
+            "terminal": 1.0
+          },
+          "termination_agreement": 1.0,
+          "termination_total": 120
+        },
+        "5.0": {
+          "steps_compared": 12,
+          "error": {
+            "x": {
+              "rmse": 2.5551348424880183e-09,
+              "max_abs": 5.891706678085029e-09,
+              "n": 24
+            },
+            "y": {
+              "rmse": 1.02617177238909e-08,
+              "max_abs": 2.36614141613245e-08,
+              "n": 24
+            },
+            "alt": {
+              "rmse": 0.0,
+              "max_abs": 0.0,
+              "n": 24
+            },
+            "gs": {
+              "rmse": 2.2737367544323206e-13,
+              "max_abs": 2.2737367544323206e-13,
+              "n": 24
+            },
+            "hdg": {
+              "rmse": 0.0,
+              "max_abs": 0.0,
+              "n": 24
+            }
+          },
+          "reward_term_correlation": {
+            "safety": 0.00011851726557816782,
+            "efficiency": 0.003949959762999733,
+            "progress": 0.9999999999999999,
+            "maneuver": 1.0,
+            "terminal": 1.0
+          },
+          "termination_agreement": 1.0,
+          "termination_total": 24
+        },
+        "10.0": {
+          "steps_compared": 6,
+          "error": {
+            "x": {
+              "rmse": 2.7042018371541547e-09,
+              "max_abs": 5.891706678085029e-09,
+              "n": 12
+            },
+            "y": {
+              "rmse": 1.0860017603775876e-08,
+              "max_abs": 2.36614141613245e-08,
+              "n": 12
+            },
+            "alt": {
+              "rmse": 0.0,
+              "max_abs": 0.0,
+              "n": 12
+            },
+            "gs": {
+              "rmse": 2.2737367544323206e-13,
+              "max_abs": 2.2737367544323206e-13,
+              "n": 12
+            },
+            "hdg": {
+              "rmse": 0.0,
+              "max_abs": 0.0,
+              "n": 12
+            }
+          },
+          "reward_term_correlation": {
+            "safety": 0.00023960226430773732,
+            "efficiency": -0.004782348391514573,
+            "progress": 0.9999999999999996,
+            "maneuver": 1.0,
+            "terminal": 1.0
+          },
+          "termination_agreement": 1.0,
+          "termination_total": 12
+        }
+      }
+    },
+    "merging": {
+      "intervals": {
+        "1.0": {
+          "steps_compared": 60,
+          "error": {
+            "x": {
+              "rmse": 7.5634901738189315,
+              "max_abs": 17.462777329687924,
+              "n": 120
+            },
+            "y": {
+              "rmse": 8.962102739058075e-08,
+              "max_abs": 2.1681717043975368e-07,
+              "n": 120
+            },
+            "alt": {
+              "rmse": 0.0,
+              "max_abs": 0.0,
+              "n": 120
+            },
+            "gs": {
+              "rmse": 2.2737367544323206e-13,
+              "max_abs": 2.2737367544323206e-13,
+              "n": 120
+            },
+            "hdg": {
+              "rmse": 0.0,
+              "max_abs": 0.0,
+              "n": 120
+            }
+          },
+          "reward_term_correlation": {
+            "safety": 0.9999999959737264,
+            "efficiency": 0.982633913956726,
+            "progress": 0.9999965815740423,
+            "maneuver": 1.0,
+            "terminal": 1.0
+          },
+          "termination_agreement": 1.0,
+          "termination_total": 120
+        },
+        "5.0": {
+          "steps_compared": 12,
+          "error": {
+            "x": {
+              "rmse": 7.900981272698579,
+              "max_abs": 17.462777329687924,
+              "n": 24
+            },
+            "y": {
+              "rmse": 9.402943239805591e-08,
+              "max_abs": 2.1681717043975368e-07,
+              "n": 24
+            },
+            "alt": {
+              "rmse": 0.0,
+              "max_abs": 0.0,
+              "n": 24
+            },
+            "gs": {
+              "rmse": 2.2737367544323206e-13,
+              "max_abs": 2.2737367544323206e-13,
+              "n": 24
+            },
+            "hdg": {
+              "rmse": 0.0,
+              "max_abs": 0.0,
+              "n": 24
+            }
+          },
+          "reward_term_correlation": {
+            "safety": 0.9999999958750364,
+            "efficiency": 0.3614440467786286,
+            "progress": 0.9998527372870273,
+            "maneuver": 1.0,
+            "terminal": 1.0
+          },
+          "termination_agreement": 1.0,
+          "termination_total": 24
+        },
+        "10.0": {
+          "steps_compared": 6,
+          "error": {
+            "x": {
+              "rmse": 8.31898471495683,
+              "max_abs": 17.462777329687924,
+              "n": 12
+            },
+            "y": {
+              "rmse": 9.951139982010643e-08,
+              "max_abs": 2.1681717043975368e-07,
+              "n": 12
+            },
+            "alt": {
+              "rmse": 0.0,
+              "max_abs": 0.0,
+              "n": 12
+            },
+            "gs": {
+              "rmse": 2.2737367544323206e-13,
+              "max_abs": 2.2737367544323206e-13,
+              "n": 12
+            },
+            "hdg": {
+              "rmse": 0.0,
+              "max_abs": 0.0,
+              "n": 12
+            }
+          },
+          "reward_term_correlation": {
+            "safety": 0.9999999959838667,
+            "efficiency": -0.485350125530236,
+            "progress": 0.999363782004605,
+            "maneuver": 1.0,
+            "terminal": 1.0
+          },
+          "termination_agreement": 1.0,
+          "termination_total": 12
+        }
+      }
+    },
+    "parallel": {
+      "intervals": {
+        "1.0": {
+          "steps_compared": 60,
+          "error": {
+            "x": {
+              "rmse": 6.5872957485307,
+              "max_abs": 15.936444443070286,
+              "n": 120
+            },
+            "y": {
+              "rmse": 3.3409541571920846e-13,
+              "max_abs": 8.082668874372497e-13,
+              "n": 120
+            },
+            "alt": {
+              "rmse": 0.0,
+              "max_abs": 0.0,
+              "n": 120
+            },
+            "gs": {
+              "rmse": 2.2737367544323206e-13,
+              "max_abs": 2.2737367544323206e-13,
+              "n": 120
+            },
+            "hdg": {
+              "rmse": 0.0,
+              "max_abs": 0.0,
+              "n": 120
+            }
+          },
+          "reward_term_correlation": {
+            "safety": -0.2636489378378489,
+            "efficiency": 0.07030511713732278,
+            "progress": 0.9999968872109204,
+            "maneuver": 1.0,
+            "terminal": 1.0
+          },
+          "termination_agreement": 1.0,
+          "termination_total": 120
+        },
+        "5.0": {
+          "steps_compared": 12,
+          "error": {
+            "x": {
+              "rmse": 6.911323864483395,
+              "max_abs": 15.936444443070286,
+              "n": 24
+            },
+            "y": {
+              "rmse": 3.505295204317603e-13,
+              "max_abs": 8.082668874372497e-13,
+              "n": 24
+            },
+            "alt": {
+              "rmse": 0.0,
+              "max_abs": 0.0,
+              "n": 24
+            },
+            "gs": {
+              "rmse": 2.2737367544323206e-13,
+              "max_abs": 2.2737367544323206e-13,
+              "n": 24
+            },
+            "hdg": {
+              "rmse": 0.0,
+              "max_abs": 0.0,
+              "n": 24
+            }
+          },
+          "reward_term_correlation": {
+            "safety": -0.5982132534661799,
+            "efficiency": 0.018196250801139773,
+            "progress": 0.9998663423594133,
+            "maneuver": 1.0,
+            "terminal": 1.0
+          },
+          "termination_agreement": 1.0,
+          "termination_total": 24
+        },
+        "10.0": {
+          "steps_compared": 6,
+          "error": {
+            "x": {
+              "rmse": 7.314257670259571,
+              "max_abs": 15.936444443070286,
+              "n": 12
+            },
+            "y": {
+              "rmse": 3.7096557529966865e-13,
+              "max_abs": 8.082668874372497e-13,
+              "n": 12
+            },
+            "alt": {
+              "rmse": 0.0,
+              "max_abs": 0.0,
+              "n": 12
+            },
+            "gs": {
+              "rmse": 2.2737367544323206e-13,
+              "max_abs": 2.2737367544323206e-13,
+              "n": 12
+            },
+            "hdg": {
+              "rmse": 0.0,
+              "max_abs": 0.0,
+              "n": 12
+            }
+          },
+          "reward_term_correlation": {
+            "safety": -0.8597930338119453,
+            "efficiency": 0.010753059838115205,
+            "progress": 0.9994193074371405,
+            "maneuver": 1.0,
+            "terminal": 1.0
+          },
+          "termination_agreement": 1.0,
+          "termination_total": 12
+        }
+      }
+    }
+  }
+}

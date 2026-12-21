@@ -1645,7 +1645,7 @@
       "area": "experiments",
       "title": "保真度 E8-a/b 轨迹误差与奖励终止一致性",
       "user_visible_behavior": "量化 FakeEngine 与真实 BlueSky 在同一场景、同一动作序列下的轨迹差异与奖励/终止判定差异。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "exp-009"
       ],
@@ -1655,8 +1655,14 @@
         "差异来源有归因说明（运动学近似、指令生效时机、事件判定）。",
         "结论写入 docs/experiment_log.md。"
       ],
-      "evidence": [],
-      "notes": "对应计划 §5.4 的 E8-a/E8-b；迁移实验 E8-c 拆分为 exp-011。"
+      "evidence": [
+        "results/e8_fidelity.json：3 几何（crossing/merging/parallel）× 3 决策间隔（1/5/10s），位置/高度/速度/航向 RMSE 与 max；crossing x RMSE ~2e-9（逐位一致），merging 7.6~8.3m（max 17.46m），parallel 6.6~7.3m（max 15.94m）",
+        "E8-b：所有配置 termination_agreement=1.0；progress/maneuver/terminal 相关系数 ≥0.999；safety/efficiency 在转向几何上相关性低（parallel 10s safety=-0.86）",
+        "experiments/e8_fidelity.py：FixedProvider 注入同一 ScenarioInstance 指纹，同动作序列 [2,1,1] 分别用 fake/bluesky 推进；compare_trajectories 纯函数可单测",
+        "docs/experiment_log.md §13：归因（FakeEngine 直线插值 vs 真实转弯动态、指令生效时机）与 v0.1.0 口径可迁移范围界定",
+        "tests/unit/test_e8_fidelity.py 4 项通过"
+      ],
+      "notes": "对应计划 §5.4 的 E8-a/E8-b；迁移实验 E8-c 拆分为 exp-011。E8 用 2 架固定几何聚焦运动学差异（dense 密度不影响单机运动学）。"
     },
     {
       "id": "exp-011",
@@ -1799,7 +1805,7 @@
       "area": "docs",
       "title": "Windows + CUDA + RTX 5060 部署手册",
       "user_visible_behavior": "新机器按手册即可完成工具链安装、依赖同步、CUDA 版 torch 验证与首次训练。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "train-002"
       ],
@@ -1809,8 +1815,13 @@
         "给出冒烟协议与首次真实引擎 run 的命令，以及产物清单。",
         "常见故障（torch 无 CUDA、BlueSky 初始化失败、路径与编码问题）有排查条目。"
       ],
-      "evidence": [],
-      "notes": "对应新机器（Win11 + RTX 5060）需求；依赖 train-002 的 CLI 定稿。"
+      "evidence": [
+        "docs/windows_cuda_setup.md：§2 工具链（mise/uv winget 安装 + mise run init = uv sync --extra dev --extra train --extra plot）",
+        "§3 CUDA 版 torch 安装（cu124 index-url）+ 验证命令与 CPU/CUDA 期望输出；§5 --device cpu/cuda 命令与 cuda 不可用时启动前报错文案",
+        "§4 冒烟（mise run exp:smoke）+ 首次真实引擎 tier_a.yaml 命令 + 产物清单（7 文件 + resource.json）；§4.3 五个资源守护参数表",
+        "§6 10 条常见故障排查（torch 无 CUDA、驱动不匹配、BlueSky 初始化、RTree 警告、守护熔断、日志轮转、协议哈希不一致、safe-delete 退出码）；§7 一键核验清单"
+      ],
+      "notes": "对应新机器（Win11 + RTX 5060）需求；手册基于 train-002 定稿 CLI。CUDA 性能预期（无实质加速）引用 perf_baseline.md。"
     },
     {
       "id": "docs-005",

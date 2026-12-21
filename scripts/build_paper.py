@@ -23,6 +23,24 @@ def main() -> int:
         print("xelatex not found: install a TeX distribution with cas-dc (els-cas-templates)", file=sys.stderr)
         return 1
     FIG_DST.mkdir(parents=True, exist_ok=True)
+    # stats-003：若正式结果存在，先从结果 JSON 重新生成表与图（同源），失败即构建失败
+    real_result = ROOT / "results" / "e4_real.json"
+    if real_result.exists():
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location(
+            "_bpz_report", ROOT / "experiments" / "report.py"
+        )
+        if spec is None or spec.loader is None:
+            print("cannot load experiments/report.py", file=sys.stderr)
+            return 1
+        report = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(report)
+        try:
+            report.run(real_result)
+        except (FileNotFoundError, ValueError, RuntimeError) as exc:
+            print(f"report generation failed: {exc}", file=sys.stderr)
+            return 1
     for png in sorted(FIG_SRC.glob("*.png")):
         shutil.copy2(png, FIG_DST / png.name)
     for _ in range(2):

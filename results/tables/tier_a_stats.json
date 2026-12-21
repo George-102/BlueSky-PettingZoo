@@ -1,0 +1,96 @@
+{
+  "source": "results JSON",
+  "protocol_sha256": "52f5908687f6af231263874ca784df70bc28a0325ca81bd989f67577f3540a64",
+  "rows": [
+    {
+      "scenario": "crossing",
+      "method": "ippo",
+      "metric": "episode_return",
+      "mean": -56.77442515801485,
+      "std": 112.78531748023869,
+      "n": 2,
+      "pairing_unit": "run"
+    },
+    {
+      "scenario": "crossing",
+      "method": "ippo",
+      "metric": "task_completion_rate",
+      "mean": 0.4,
+      "std": 0.282842712474619,
+      "n": 2,
+      "pairing_unit": "run"
+    },
+    {
+      "scenario": "crossing",
+      "method": "ippo",
+      "metric": "collision_count",
+      "mean": 0.0,
+      "std": 0.0,
+      "n": 2,
+      "pairing_unit": "run"
+    },
+    {
+      "scenario": "crossing",
+      "method": "ippo",
+      "metric": "los_count",
+      "mean": 1.2,
+      "std": 0.0,
+      "n": 2,
+      "pairing_unit": "run"
+    },
+    {
+      "scenario": "crossing",
+      "method": "ippo",
+      "metric": "conflict_rate",
+      "mean": 0.19999999999999998,
+      "std": 0.0,
+      "n": 2,
+      "pairing_unit": "run"
+    },
+    {
+      "scenario": "crossing",
+      "method": "mappo",
+      "metric": "episode_return",
+      "mean": -101.27598740591264,
+      "std": 20.844215185561325,
+      "n": 2,
+      "pairing_unit": "run"
+    },
+    {
+      "scenario": "crossing",
+      "method": "mappo",
+      "metric": "task_completion_rate",
+      "mean": 0.32499999999999996,
+      "std": 0.03535533905932737,
+      "n": 2,
+      "pairing_unit": "run"
+    },
+    {
+      "scenario": "crossing",
+      "method": "mappo",
+      "metric": "collision_count",
+      "mean": 0.0,
+      "std": 0.0,
+      "n": 2,
+      "pairing_unit": "run"
+    },
+    {
+      "scenario": "crossing",
+      "method": "mappo",
+      "metric": "los_count",
+      "mean": 0.6,
+      "std": 0.848528137423857,
+      "n": 2,
+      "pairing_unit": "run"
+    },
+    {
+      "scenario": "crossing",
+      "method": "mappo",
+      "metric": "conflict_rate",
+      "mean": 0.09999999999999999,
+      "std": 0.1414213562373095,
+      "n": 2,
+      "pairing_unit": "run"
+    }
+  ]
+}
