@@ -112,3 +112,17 @@ Dense 场景，真实 BlueSky，`dt_sim=0.1 s`，`decision_interval=5 s`（每 e
 结论：在该短预算 fake 引擎对照中，`mappo_norm` 平均回报更高且出现任务完成，未观察到碰撞；方向为正面，但样本量与预算都不足以支撑论文结论。完整训练历史、每 run 指标与协议哈希见 `results/mappo_norm_ablation/mappo_norm_ablation.json`；运行元数据见同目录 `mappo_norm_ablation_run_meta.json`。
 
 归一化实现：`RunningMeanStd` 仅在训练期 `collect()` 更新，评估/推理使用冻结统计量；mean/var/count 随 checkpoint 保存与加载；输出裁剪到 `[-10,10]`。`mappo_norm` 关闭开关时等价于旧 MAPPO 路径。
+
+## 10. 评估路径一致性核验（marl-007）
+
+命令：`uv run python scripts/check_eval_consistency.py experiments/protocols/mappo_norm_ablation.yaml --checkpoint results/mappo_norm_ablation/runs/mappo_norm_ablation/crossing/mappo_norm/seed0/checkpoint.pt --method mappo_norm --seed 0 --devices cpu,cuda`
+
+| 项目 | 结果 |
+| --- | --- |
+| checkpoint | `mappo_norm_ablation/crossing/mappo_norm/seed0` |
+| 评估设备 | cpu（本机 `torch.cuda.is_available()=false`，cuda 已跳过） |
+| 平均回报 | -42.70（与训练结束时该 run 的评估结果一致） |
+| 两次相同 checkpoint 评估 | 确定性指标逐位一致（单测覆盖） |
+| `max_abs_diff` / `tolerance` | 0.0 / 1e-4（仅单设备；跨设备待 CUDA 机器实测） |
+
+证据：`results/eval_consistency.json`、`tests/unit/test_eval_consistency.py`。带 CUDA 的机器重跑同一命令即可覆盖 `skipped_devices=[cuda]` 并给出 CPU/CUDA 差异。

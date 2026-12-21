@@ -368,9 +368,14 @@ class PPOTrainer:
         return stats
 
     # ------------------------------------------------------------------ 评估与保存
-    def evaluate(self, env: BlueSkyParallelEnv | None = None, seeds: list[int] | None = None) -> dict[str, Any]:
+    def evaluate(
+        self,
+        env: BlueSkyParallelEnv | None = None,
+        seeds: list[int] | None = None,
+        engine: str = "fake",
+    ) -> dict[str, Any]:
         env = env or self.env
-        ev = Evaluator(config=env.config, engine="fake", seeds=seeds or [0, 1, 2])
+        ev = Evaluator(config=env.config, engine=engine, seeds=seeds or [0, 1, 2])
         records = ev.run(env=env, policy=self)
         agg = ev.aggregate(records)
         return {

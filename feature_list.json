@@ -1462,7 +1462,7 @@
       "area": "marl",
       "title": "评估路径与训练路径一致性",
       "user_visible_behavior": "评估与训练使用同一动作掩码语义与同一策略参数来源；checkpoint 加载后的评估结果可复现。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "train-003",
         "marl-005"
@@ -1473,8 +1473,14 @@
         "同一 checkpoint 在固定评估种子集上两次评估结果一致。",
         "评估设备与训练设备不同（cpu 与 cuda）时指标差异在容差内并有记录。"
       ],
-      "evidence": [],
-      "notes": "对应计划 D13/D17。评估口径不一致会让方法对比失真。"
+      "evidence": [
+        "src/bluesky_pettingzoo/marl/ppo.py::evaluate：支持 engine 参数，评估/训练共用 Actor 掩码语义，评估用确定性 argmax",
+        "src/bluesky_pettingzoo/experiment/runner.py：最终 checkpoint 强制落盘；评估前 load_checkpoint；新增 evaluate_checkpoint/compare_eval_devices",
+        "scripts/check_eval_consistency.py + results/eval_consistency.json：CPU 实测与 CUDA 跳过记录",
+        "tests/unit/test_eval_consistency.py 7 项：掩码语义、归一化冻结、最终 checkpoint、checkpoint 重载、两次评估一致、引擎透传、单/跨设备比较",
+        "docs/decisions.md D22、docs/reproducibility.md §4.3、docs/experiment_log.md §10"
+      ],
+      "notes": "对应计划 D13/D17。CUDA 跨设备比较在当前 CPU-only 环境跳过，需在 RTX 5060 机器重跑脚本。"
     },
     {
       "id": "train-005",

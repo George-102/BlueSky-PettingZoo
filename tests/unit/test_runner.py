@@ -92,11 +92,12 @@ def test_run_one_passes_device_and_trainer_kwargs(monkeypatch: pytest.MonkeyPatc
         def __init__(self, **kwargs: Any) -> None:
             seen.update(kwargs)
 
-        def evaluate(self, env: Any = None, seeds: Any = None) -> dict:
+        def evaluate(self, env: Any = None, seeds: Any = None, engine: str = "fake") -> dict:
             return {"aggregate": {"episode_return": {"mean": 1.0, "std": 0.0}}}
 
     monkeypatch.setattr(runner, "IPPOTrainer", _SpyTrainer)
     monkeypatch.setattr(runner, "run_training", lambda trainer, **kw: {"history": [{"total_loss": 0.5}]})
+    monkeypatch.setattr(runner, "load_checkpoint", lambda trainer, path: {})
     protocol = load_protocol(_write(tmp_path, _protocol_dict()))
     spec = protocol.expand_runs()[0]
     result = runner.run_one(protocol, spec, device="cpu")

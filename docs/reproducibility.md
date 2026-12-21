@@ -71,6 +71,21 @@ mise run exp:determinism
 - 触发熔断时，run 目录下 `progress.json` 状态为 `failed`，`error` 记录异常；`guard.json` 记录 `metric`、`value`、`detail`、`done_steps` 与最近 5 条训练历史。已有 `checkpoint.pt` 与 `config.json` 保留。
 - `failed` run 可用 `--resume` 重试；超过 `--max-retries` 后为 `abandoned`。两者都不进入汇总结果。
 
+### 4.3 评估路径一致性
+
+- 评估使用协议声明的引擎（`engine=protocol.engine`），不再固定为 fake；训练与评估共用同一 `action_mask` 语义，Actor 先按掩码屏蔽 logits，训练随机采样、评估用确定性 argmax。
+- 训练结束后从最终 `checkpoint.pt` 重载策略参数与状态归一化统计量再评估；`checkpoint_every=0` 也会强制保存最终 checkpoint。
+- 同一 checkpoint 在固定评估种子集上两次评估的确定性指标必须一致；`env_steps_per_sec` 等墙钟指标不参与比较。
+- 跨设备核验命令：
+
+```bash
+uv run python scripts/check_eval_consistency.py experiments/protocols/mappo_norm_ablation.yaml \
+  --checkpoint results/mappo_norm_ablation/runs/mappo_norm_ablation/crossing/mappo_norm/seed0/checkpoint.pt \
+  --method mappo_norm --seed 0 --devices cpu,cuda
+```
+
+- 结果写入 `results/eval_consistency.json`。CPU-only 环境自动跳过 cuda 并记录 `skipped_devices`；带 CUDA 的机器实际比较 CPU/CUDA 评估指标，`max_abs_diff` 需不超过 `tolerance`（默认 1e-4）。
+
 ## 5. 运行元数据
 
 每次实验脚本在 `results/` 写入 `*_run_meta.json`：

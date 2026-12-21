@@ -270,9 +270,9 @@ def execute_run(
                 progress.done_steps = done_steps
                 progress.history = [{k: float(v) for k, v in h.items()} for h in history]
                 progress.save(progress_path)
-                if checkpoint_every > 0 and (
-                    rollout_idx % checkpoint_every == 0 or done_steps >= spec.train_steps
-                ):
+                if (
+                    checkpoint_every > 0 and rollout_idx % checkpoint_every == 0
+                ) or done_steps >= spec.train_steps:
                     save_checkpoint(
                         trainer,
                         ckpt_path,
@@ -305,8 +305,11 @@ def execute_run(
             train_hist = [{k: float(v) for k, v in h.items()} for h in hist["history"]]
             progress.status = STATUS_EVALUATING
             progress.save(progress_path)
-            _log("训练完成，开始评估")
-            agg = trainer.evaluate(env=env, seeds=list(protocol.eval_seeds))["aggregate"]
+            _log("训练完成，从最终 checkpoint 重载策略后开始评估")
+            load_checkpoint(trainer, ckpt_path)
+            agg = trainer.evaluate(
+                env=env, seeds=list(protocol.eval_seeds), engine=protocol.engine
+            )["aggregate"]
         else:
             policy: Any = RandomPolicy(spec.seed) if spec.method == "random" else RuleBasedPolicy()
             ev = Evaluator(config=cfg, engine=protocol.engine, seeds=list(protocol.eval_seeds))
@@ -358,6 +361,71 @@ def execute_run(
         "metrics": summary,
         "training_history": train_hist,
         "wall_time": float(progress.wall_time),
+    }
+
+
+def evaluate_checkpoint(
+    protocol: ExperimentProtocol,
+    spec: RunSpec,
+    checkpoint: str | Path,
+    *,
+    device: str,
+    engine: str | None = None,
+    seeds: list[int] | None = None,
+) -> dict[str, Any]:
+    """用固定评估种子从 checkpoint 评估；策略参数与状态归一化统计量均来自同一 checkpoint。"""
+    ensure_device_available(device)
+    engine = engine or protocol.engine
+    cfg = run_config(protocol, spec)
+    env = BlueSkyParallelEnv(engine=engine, config=cfg)
+    try:
+        trainer = build_trainer(spec.method, protocol, env, device, spec.seed)
+        load_checkpoint(trainer, checkpoint)
+        return trainer.evaluate(
+            env=env, seeds=list(seeds or protocol.eval_seeds), engine=engine
+        )
+    finally:
+        env.close()
+
+
+def compare_eval_devices(
+    protocol: ExperimentProtocol,
+    spec: RunSpec,
+    checkpoint: str | Path,
+    *,
+    devices: tuple[str, ...] = ("cpu", "cuda"),
+    tolerance: float = 1e-4,
+    engine: str | None = None,
+    seeds: list[int] | None = None,
+) -> dict[str, Any]:
+    """比较同一 checkpoint 在不同设备上的确定性评估指标。"""
+    metrics: dict[str, dict[str, float]] = {}
+    for device in devices:
+        aggregate = evaluate_checkpoint(
+            protocol, spec, checkpoint, device=device, engine=engine, seeds=seeds
+        )["aggregate"]
+        metrics[device] = {
+            key: float(aggregate[key]["mean"])
+            for key in SUMMARY_KEYS
+            if key in aggregate and key != "env_steps_per_sec"
+        }
+    keys = sorted(set.intersection(*(set(m) for m in metrics.values()))) if metrics else []
+    per_metric: dict[str, float] = (
+        {
+            key: max(abs(metrics[d][key] - metrics[devices[0]][key]) for d in devices[1:])
+            for key in keys
+        }
+        if len(devices) > 1
+        else {}
+    )
+    max_diff = max(per_metric.values(), default=0.0)
+    return {
+        "devices": list(devices),
+        "metrics": metrics,
+        "per_metric_max_abs_diff": per_metric,
+        "max_abs_diff": max_diff,
+        "tolerance": float(tolerance),
+        "within_tolerance": bool(max_diff <= tolerance),
     }
 
 

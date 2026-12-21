@@ -1,0 +1,29 @@
+{
+  "devices": [
+    "cpu"
+  ],
+  "metrics": {
+    "cpu": {
+      "collision_count": 0.0,
+      "los_count": 0.0,
+      "conflict_rate": 0.0,
+      "task_completion_rate": 0.0,
+      "avg_flight_time": 0.0,
+      "episode_return": -42.697249782383814
+    }
+  },
+  "per_metric_max_abs_diff": {},
+  "max_abs_diff": 0.0,
+  "tolerance": 0.0001,
+  "within_tolerance": true,
+  "protocol_sha256": "543be390dbf967fadf9141b0de99963057dd66183299be936d7a156827dc5b55",
+  "run_key": "mappo_norm_ablation/crossing/mappo_norm/seed0",
+  "checkpoint": "results/mappo_norm_ablation/runs/mappo_norm_ablation/crossing/mappo_norm/seed0/checkpoint.pt",
+  "requested_devices": [
+    "cpu",
+    "cuda"
+  ],
+  "skipped_devices": [
+    "cuda"
+  ]
+}
