@@ -126,7 +126,9 @@ def test_run_protocol_writes_results_and_run_meta(tmp_path: Path) -> None:
     protocol = load_protocol(_write(tmp_path, data))
     out = tmp_path / "out" / "unit_runner.json"
     meta = tmp_path / "out" / "unit_runner_run_meta.json"
-    payload = runner.run_protocol(protocol, out_path=out, meta_path=meta, log=lambda *a, **k: None)
+    payload = runner.run_protocol(
+        protocol, out_path=out, meta_path=meta, isolated=False, log=lambda *a, **k: None
+    )
 
     saved = json.loads(out.read_text(encoding="utf-8"))
     assert saved["config"]["name"] == "unit_runner"
@@ -151,7 +153,7 @@ def test_run_protocol_filters_and_max_runs(tmp_path: Path) -> None:
     out = tmp_path / "r.json"
     payload = runner.run_protocol(
         protocol, methods=["rule"], max_runs=1, out_path=out, meta_path=tmp_path / "m.json",
-        log=lambda *a, **k: None,
+        isolated=False, log=lambda *a, **k: None,
     )
     assert [r["method"] for r in payload["runs"]] == ["rule"]
 
@@ -161,7 +163,8 @@ def test_run_protocol_device_override(tmp_path: Path) -> None:
     out = tmp_path / "r.json"
     meta = tmp_path / "m.json"
     payload = runner.run_protocol(
-        protocol, device="cpu", out_path=out, meta_path=meta, log=lambda *a, **k: None
+        protocol, device="cpu", out_path=out, meta_path=meta, isolated=False,
+        log=lambda *a, **k: None,
     )
     assert payload["runs"][0]["device"] == "cpu"
     saved = json.loads(meta.read_text(encoding="utf-8"))

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -343,12 +344,28 @@ def run_training(
     rollout_steps: int = 256,
     seed: int = 0,
     log_every: int = 0,
+    *,
+    start_done_steps: int = 0,
+    history: list[dict[str, float]] | None = None,
+    on_rollout: Callable[[int, int, list[dict[str, float]]], None] | None = None,
 ) -> dict[str, Any]:
-    """轻量训练循环：采集 -> 更新，返回历史指标。"""
-    history: list[dict[str, float]] = []
-    done = 0
+    """轻量训练循环：采集 -> 更新，返回历史指标。
+
+    断点续训：``start_done_steps`` 为已完成的 env steps（必须为 ``rollout_steps`` 的整数倍，
+    除非已到 total_steps），rollout 序号由其推导，保证续训的场景种子序列与不中断运行一致；
+    ``history`` 传入已有历史则在其后追加；``on_rollout(rollout_idx, done_steps, history)``
+    在每个 rollout 结束后回调（用于原子写 progress 与 checkpoint）。
+    """
+    if start_done_steps < 0 or start_done_steps > total_steps:
+        raise ValueError(f"start_done_steps 越界: {start_done_steps} / {total_steps}")
+    if 0 < start_done_steps < total_steps and start_done_steps % rollout_steps != 0:
+        raise ValueError(
+            f"start_done_steps={start_done_steps} 必须为 rollout_steps={rollout_steps} 的整数倍"
+        )
+    hist: list[dict[str, float]] = [] if history is None else history
+    done = int(start_done_steps)
     start = time.perf_counter()
-    rollout_idx = 0
+    rollout_idx = done // rollout_steps
     while done < total_steps:
         n = min(rollout_steps, total_steps - done)
         # 每次 rollout 切换场景种子，避免过拟合到单一几何构型
@@ -357,7 +374,9 @@ def run_training(
         stats = trainer.update(buf)
         done += n
         stats["steps"] = float(done)
-        history.append(stats)
-        if log_every and len(history) % log_every == 0:
+        hist.append(stats)
+        if log_every and len(hist) % log_every == 0:
             print(f"[train] steps={done} total_loss={stats['total_loss']:.4f}")
-    return {"history": history, "steps": done, "wall_time": time.perf_counter() - start}
+        if on_rollout is not None:
+            on_rollout(rollout_idx, done, hist)
+    return {"history": hist, "steps": done, "wall_time": time.perf_counter() - start}

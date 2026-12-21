@@ -201,5 +201,6 @@ def test_runner_refuses_summary_when_run_meta_incomplete(
             protocol,
             out_path=tmp_path / "r.json",
             meta_path=tmp_path / "m.json",
+            isolated=False,
             log=lambda *a, **k: None,
         )

@@ -8,9 +8,9 @@
 - 标准启动路径：`mise run init`
 - 标准验证路径：`mise run verify`（ruff + mypy + 66 项 unit/api 测试通过）
 - 完整测试：`uv run pytest tests -q`（78 项通过，含真实 BlueSky 集成测试）
-- 当前最高优先级未完成功能：`release-001`（优先级 56，in_progress；本地发布物/论文 LaTeX/发布脚本已就绪，剩余外部发布命令需用户在终端执行）；阶段二已完成 `train-001`、`train-002`、`train-006`，下一项为 `train-003`（优先级 60）
+- 当前最高优先级未完成功能：`release-001`（优先级 56，in_progress；本地发布物/论文 LaTeX/发布脚本已就绪，剩余外部发布命令需用户在终端执行）；阶段二已完成 `train-001`、`train-002`、`train-006`、`train-003`，下一项为 `train-007`（优先级 61）
 - 当前 blocker：工具层安全策略拦截外部发布（`gh repo create`、含 token 的命令），需用户终端执行 `mise run release:github` 与 `ZENODO_TOKEN=... mise run release:zenodo`
-- 阶段二状态：`train-001`（协议）、`train-002`（训练入口与设备）、`train-006`（run_meta 与硬件指纹）passing；其余 27 项 `not_started`
+- 阶段二状态：`train-001`（协议）、`train-002`（训练入口与设备）、`train-006`（run_meta 与硬件指纹）、`train-003`（checkpoint/续训/run 隔离）passing；其余 26 项 `not_started`
 
 ## 已完成模块
 
@@ -142,3 +142,19 @@
 - 已记录证据：feature_list.json `train-006` 的 `evidence`
 - 已知风险：shard 字段当前固定 0/1，待 train-005 接入真实分片；无新增 blocker
 - 下一步：`train-003`（checkpoint、断点续训与 run 隔离）
+
+### Session 010
+
+- 日期：2026-12-21
+- 本轮目标：实现 `train-003`（checkpoint、断点续训与 run 隔离）
+- 已完成 `train-003`（status=passing）：
+  - 新增 `src/bluesky_pettingzoo/experiment/run_store.py`：原子写（临时文件 + `os.replace`）、`ProgressRecord`（状态机 + 训练历史 + attempts/wall_time/error）、`save_checkpoint`/`load_checkpoint`（模型 + 优化器 + 配置 + RNG(torch/numpy/python/CUDA) + 进度）、`save_baseline_checkpoint`
+  - `experiment/runner.py`：`execute_run` 每 run 独立目录落盘 6 个文件（config/progress/checkpoint/train_history/eval/run.log），resume 跳过 done、从 checkpoint 续训、协议哈希不一致拒绝；`run_protocol` 每 run 独立 spawn 子进程（`isolated=True`）+ `max_retries` 重试 + 超限 `abandoned` + 非 done 拒绝汇总；run 级固定随机源（torch/numpy/python 按 run seed 初始化）；`run_one` 改用临时目录复用同一路径
+  - `marl/ppo.py::run_training` 新增 `start_done_steps`/`history`/`on_rollout` 钩子（默认行为不变）
+  - `experiments/run_protocol.py` 新增 `--resume`/`--max-retries`/`--checkpoint-every`/`--in-process`
+  - 新增 `tests/unit/test_run_store.py`（5 项）与 `tests/unit/test_resume.py`（10 项）；既有 runner/run_meta 测试改为 `isolated=False` 以保持速度（CLI 测试仍走真实子进程）
+- 运行过的验证：`uv run ruff check src tests`（pass）；`uv run mypy`（66 文件 pass）；`uv run pytest tests/unit tests/api -q`（122 passed）；CLI 实测 `run_protocol.py --in-process` 后再 `--resume` 输出“status=done，跳过”
+- 调试结论：断点续训与不中断运行在确定性指标上逐位一致；`env_steps_per_sec` 是墙钟吞吐量，本质不可逐位复现（测试中排除）；训练随机性来自 torch 采样与 numpy `permutation`，因此 run 启动时必须同时固定 torch/numpy/python 随机源
+- 已记录证据：feature_list.json `train-003` 的 `evidence`
+- 已知风险：无新增；分片调度（train-005）与轨迹级采样（train-004）尚未接入
+- 下一步：`train-007`（冒烟协议与端到端冒烟任务）
