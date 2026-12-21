@@ -8,9 +8,9 @@
 - 标准启动路径：`mise run init`
 - 标准验证路径：`mise run verify`（ruff + mypy + 66 项 unit/api 测试通过）
 - 完整测试：`uv run pytest tests -q`（78 项通过，含真实 BlueSky 集成测试）
-- 当前最高优先级未完成功能：`release-001`（优先级 56，in_progress；本地发布物/论文 LaTeX/发布脚本已就绪，剩余外部发布命令需用户在终端执行）；其后为阶段二 `train-001`（优先级 57，共 30 项 `not_started`，优先级 57~86，见 `docs/plans/2026-12-21-real-engine-validation-plan.md` §7）
+- 当前最高优先级未完成功能：`release-001`（优先级 56，in_progress；本地发布物/论文 LaTeX/发布脚本已就绪，剩余外部发布命令需用户在终端执行）；阶段二已完成 `train-001`，下一项为 `train-002`（优先级 58，共 30 项 `not_started` 中已完成 1 项，见 `docs/plans/2026-12-21-real-engine-validation-plan.md` §7）
 - 当前 blocker：工具层安全策略拦截外部发布（`gh repo create`、含 token 的命令），需用户终端执行 `mise run release:github` 与 `ZENODO_TOKEN=... mise run release:zenodo`
-- 阶段二状态：计划、12 张 UML（图 34~45）与 30 项任务登记已完成，实现未开始
+- 阶段二状态：`train-001` passing（协议 YAML 与校验）；其余 29 项 `not_started`；`mise run init` 基线已修复（install 任务补 `--extra train --extra plot`）
 
 ## 已完成模块
 
@@ -96,3 +96,18 @@
   - `docs/plans/2026-12-21-real-engine-validation-plan.md` §7 改为 30 行任务表（含 DoD、依赖主干、关键路径），§10 任务登记同步
 - 运行过的验证：脚本校验通过——ID 无重复、优先级 1~86 连续且唯一、依赖全部存在且指向更早优先级、状态取值合法、字段齐全；JSON 往返字节一致（重排未引入格式漂移）
 - 备注：`exp-008` 收窄为 E8-a/b，E8-c 迁移实验拆为 `exp-011`；`exp-012`（真实引擎消融）标为可选 P2
+
+### Session 007
+
+- 日期：2026-12-21
+- 本轮目标：修复基线并按 feature_list 逐个实现阶段二任务（本轮完成 `train-001`）
+- 基线修复：`mise run init` 首次失败（`ModuleNotFoundError: No module named 'torch.nn'`，因 install 只装 dev extra）；将 `mise.toml` 的 install 改为 `uv sync --extra dev --extra train --extra plot` 后 `mise run init` 通过
+- 已完成 `train-001`（实验协议 YAML 与校验，status=passing）：
+  - 新增 `src/bluesky_pettingzoo/config/protocol.py`：`ExperimentProtocol` / `ScenarioEntry` / `RunSpec` / `ProtocolError` / `load_protocol`；必填字段、未知字段、trainer 字段、engine/device/method 取值、预算与超参正数、n_aircraft ≤ id_pool_capacity、训练期场景种子与评估种子不相交、formal ⇒ engine=bluesky 全部校验；内容哈希 sha256；`expand_runs()` / `training_scenario_seeds()`
+  - 新增 `experiments/protocols/e4_real.yaml`（Tier B：36 runs）与 `tier_a.yaml`（Tier A：4 runs）
+  - 新增 `tests/unit/test_protocol.py` 17 项（先写测试确认红，再实现转绿）
+  - 口径修正：种子隔离按 `run_training` 实际规则——训练期场景种子 = `train_seed_offset + 训练种子 + rollout 序号`（v0.1.0 的 train 0..2 / eval 0..9 / offset 1000 因此合法）；同步更新计划 D15 与 feature_list 的该条 verification 文案
+- 运行过的验证：`uv run pytest tests/unit/test_protocol.py -q`（17 passed）；`ruff check src tests`（pass）；`uv run mypy`（63 文件 pass）；`uv run pytest tests/unit tests/api -q`（83 passed）；`mise run init` 通过
+- 已记录证据：feature_list.json `train-001` 的 `evidence`
+- 已知风险：无新增；`release-001` 外部发布 blocker 未变
+- 下一步：`train-002`（训练入口参数化与设备支持）

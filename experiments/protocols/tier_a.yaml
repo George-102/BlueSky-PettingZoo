@@ -1,0 +1,25 @@
+# 阶段二 Tier A 协议：真实 BlueSky 引擎上的最小链路验证（exp-009）
+# 计划：docs/plans/2026-12-21-real-engine-validation-plan.md §5.2
+# 范围：crossing × {ippo, mappo} × 2 训练种子 × 5 评估种子，预算 8192 步。
+name: tier_a
+engine: bluesky
+formal: true
+device: cpu
+workers: 2
+out_root: results
+scenarios:
+  - name: crossing
+    n_aircraft: 4
+methods: [ippo, mappo]
+train_seeds: [0, 1]
+eval_seeds: [0, 1, 2, 3, 4]
+train_seed_offset: 1000
+train_steps_by_scenario:
+  crossing: 8192
+rollout_steps: 1024
+trainer:
+  hidden: [64, 64]
+  epochs: 10
+  minibatch_size: 64
+  lr: 0.002
+  reward_scale: 0.02

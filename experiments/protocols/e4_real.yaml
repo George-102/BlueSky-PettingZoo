@@ -1,0 +1,31 @@
+# 阶段二 E4 正式基准协议（Tier B）：真实 BlueSky 引擎
+# 计划：docs/plans/2026-12-21-real-engine-validation-plan.md §5.1
+# 说明：预算与超参与 v0.1.0 对齐；正式跑建议用 --device cuda 覆盖（见 train-002）。
+name: e4_real
+engine: bluesky
+formal: true
+device: cpu
+workers: 4
+out_root: results
+scenarios:
+  - name: crossing
+    n_aircraft: 4
+  - name: merging
+    n_aircraft: 4
+  - name: dense
+    n_aircraft: 10
+methods: [random, rule, ippo, mappo]
+train_seeds: [0, 1, 2]
+eval_seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+train_seed_offset: 1000
+train_steps_by_scenario:
+  crossing: 16384
+  merging: 32768
+  dense: 16384
+rollout_steps: 1024
+trainer:
+  hidden: [64, 64]
+  epochs: 10
+  minibatch_size: 64
+  lr: 0.002
+  reward_scale: 0.02

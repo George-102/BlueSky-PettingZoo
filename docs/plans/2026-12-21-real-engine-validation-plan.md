@@ -108,7 +108,7 @@
 - 协议文件 `experiments/protocols/*.yaml` 声明：实验名、引擎、场景列表（含 `n_aircraft`）、方法列表、训练种子、评估种子、训练预算（按场景）、rollout 长度、训练器超参、设备、worker 数、评估种子隔离断言、产物根目录。
 - 脚本只读协议，不再依赖散落的 CLI 默认值；CLI 仅允许覆盖 `--shard/--resume/--device/--workers/--out` 等运行参数，且覆盖项写入 `run_meta`。
 - 协议文件与其 sha256 一起归档；`run_meta` 记录协议哈希，保证"结果 ↔ 协议"可追溯。
-- 协议校验必须断言：训练种子与评估种子集合不相交；预算与超参为正；`engine` 合法；`n_aircraft ≤ id_pool_capacity`。
+- 协议校验必须断言：**训练期场景种子**（`train_seed_offset + 训练种子 + rollout 序号`）与评估种子集合不相交；预算与超参为正；`engine` 合法；`n_aircraft ≤ id_pool_capacity`；`formal: true` 时 `engine` 必须是 `bluesky`。
 
 ### D16｜统计口径：两级聚合 + 配对检验 + 效应量
 

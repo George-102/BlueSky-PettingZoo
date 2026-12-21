@@ -1249,17 +1249,22 @@
       "area": "train",
       "title": "实验协议 YAML 与校验",
       "user_visible_behavior": "实验以协议文件声明引擎、场景、方法、训练/评估种子、预算、设备与 worker 数；非法协议在启动前被拒绝并给出原因，合法协议产出稳定哈希并写入 run_meta。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [],
       "verification": [
         "experiments/protocols/*.yaml 可被加载，协议哈希稳定（重复加载一致）。",
         "缺字段、非法引擎、预算或超参非正、n_aircraft 超过 id_pool_capacity 的协议被拒绝并给出明确原因。",
-        "训练种子与评估种子集合相交时校验失败。",
+        "训练期场景种子（train_seed_offset + 训练种子 + rollout 序号）与评估种子相交时校验失败。",
         "engine 为 fake 的协议不得写入正式结果目录。",
         "新增单元测试覆盖上述拒绝用例，mise run verify 通过。"
       ],
-      "evidence": [],
-      "notes": "阶段二入口任务（docs/plans/2026-12-21-real-engine-validation-plan.md §7/§9）。不改动现有 e4/e5 行为。"
+      "evidence": [
+        "src/bluesky_pettingzoo/config/protocol.py：ExperimentProtocol / ScenarioEntry / RunSpec / load_protocol；内容哈希 sha256（与 YAML 排版无关）与 expand_runs",
+        "experiments/protocols/e4_real.yaml（Tier B，3 场景 × 4 方法 × 3 训练种子 = 36 runs）与 tier_a.yaml（Tier A，4 runs）",
+        "tests/unit/test_protocol.py 17 项通过：缺必填字段、未知字段、未知 trainer 字段、非法 engine、非正预算/超参、workers=0、n_aircraft 超过 id_pool_capacity、训练期场景种子与评估种子重叠、重复场景/种子、未知方法、非法 device、fake+formal 全部被拒绝；哈希稳定且内容敏感",
+        "mise run verify 通过（ruff、mypy 63 文件、83 项 unit+api 测试）"
+      ],
+      "notes": "阶段二入口任务（docs/plans/2026-12-21-real-engine-validation-plan.md §7/§9）。不改动现有 e4/e5 行为。种子隔离口径按 run_training 实际规则实现：训练期场景种子 = train_seed_offset + 训练种子 + rollout 序号（v0.1.0 约定 train 0..2 / eval 0..9 / offset 1000 不冲突）；fake 引擎协议以 formal=false 表达，formal=true 时强制 engine=bluesky。"
     },
     {
       "id": "train-002",
