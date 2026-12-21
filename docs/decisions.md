@@ -1,6 +1,6 @@
-# BlueSky-PettingZoo 决策记录（D1~D10、D19~D20 与探针修订）
+# BlueSky-PettingZoo 决策记录（D1~D10、D19~D21 与探针修订）
 
-> 本文件记录实施计划 §3 的决策、M0 探针结论与后续修订。任何对 D1~D10、D19~D20 的改动都必须在此留痕。
+> 本文件记录实施计划 §3 的决策、M0 探针结论与后续修订。任何对 D1~D10、D19~D21 的改动都必须在此留痕。
 
 ## 0. 前置决策
 
@@ -77,9 +77,11 @@
 | --- | --- | --- | --- |
 | D19 | 真实 BlueSky 引擎在同一场景指纹与同一种子下可复现 | 成立；当前核验未发现不可消除的随机性来源 | `scripts/check_determinism.py` 对 `crossing` / 2 架 / seed=0 / 20 步 / `RuleBasedPolicy` 核验：同环境两次 reset、关闭后重建 reset、两次独立运行的逐步快照与动作、回报，以及 `Replayer` 重放轨迹与仿真时间，差异均为 0.0；证据见 `results/determinism.json` |
 | D20 | 训练出现数值异常时熔断并保留现场 | 采用默认阈值，不静默产出无效 run | `src/bluesky_pettingzoo/marl/guards.py` 对 loss/value/advantages/returns/entropy/logp 做有限性与量级检查；默认 `MAX_ABS_VALUE=1e6`、`MAX_GRAD_NORM_BEFORE_CLIP=100`、`OBS_BOUND=10`（仅统计，不熔断）；触发后 runner 将 run 标为 `failed` 并写 `guard.json`，保留已有 checkpoint 与 history |
+| D21 | MAPPO 集中式 Critic 使用归一化全局状态 | 新增 `mappo_norm`，保留旧 `mappo` 路径 | `RunningMeanStd` 仅在训练期 `collect()` 更新，评估/推理冻结；mean/var/count 随 checkpoint 保存与加载；输出裁剪到 `[-10,10]`；`critic_state_norm=False` 与 v0.1.0 行为一致 |
 
 - D19 覆盖范围：真实引擎状态推进、规则策略动作序列、同动作重放。它不证明 PPO/MAPPO 训练本身跨设备逐位一致；训练仍依赖固定 Python/numpy/torch/CUDA 随机源、协议哈希和 checkpoint 续训。
 - D19 的重跑命令为 `mise run exp:determinism`；若更换 `bluesky-simulator` 版本、场景、步数或策略，必须重新核验并覆盖 `results/determinism.json`。
 - 当前核验在 CPU 上完成；GPU 只影响神经网络更新与评估前向，不改变 BlueSky 引擎步进。带 CUDA 设备的正式实验需在 `run_meta.hardware` 中记录 GPU 与 torch 版本。
 - D20 的阈值当前是代码常量，未进入协议 YAML；正式实验若需要调整，应作为独立任务加入协议校验并更新本决策。
 - D20 的 `failed` run 可由 `--resume` 从最近 checkpoint 重试；重试耗尽后为 `abandoned`，两者都不进入汇总，避免无效结果污染统计。
+- D21 的实现级 A/B 结果为：`mappo` 平均回报 -47.23、`mappo_norm` -28.72（fake 引擎、Crossing、2 训练种子、512 步）；仅证明归一化路径可用且方向正面，正式结论待真实引擎 Tier B 重跑。

@@ -140,6 +140,11 @@ def save_checkpoint(trainer: Any, path: str | Path, *, extra: dict[str, Any] | N
         "actor": trainer.actor.state_dict(),
         "critic": trainer.critic.state_dict() if trainer.critic is not None else None,
         "optimizer": trainer.optimizer.state_dict(),
+        "state_rms": (
+            trainer.state_rms.state_dict()
+            if getattr(trainer, "state_rms", None) is not None
+            else None
+        ),
         "config": {
             "critic_input": trainer.critic_input,
             "k": trainer.k,
@@ -154,6 +159,9 @@ def save_checkpoint(trainer: Any, path: str | Path, *, extra: dict[str, Any] | N
             "max_grad_norm": trainer.max_grad_norm,
             "minibatch_size": trainer.minibatch_size,
             "reward_scale": trainer.reward_scale,
+            "critic_state_norm": getattr(trainer, "critic_state_norm", False),
+            "state_norm_epsilon": getattr(trainer, "state_norm_epsilon", 1e-4),
+            "state_norm_clip": getattr(trainer, "state_norm_clip", 10.0),
         },
         "rng": _rng_state(),
         "extra": dict(extra or {}),
@@ -168,6 +176,9 @@ def load_checkpoint(trainer: Any, path: str | Path) -> dict[str, Any]:
     if trainer.critic is not None and payload.get("critic") is not None:
         trainer.critic.load_state_dict(payload["critic"])
     trainer.optimizer.load_state_dict(payload["optimizer"])
+    saved_rms = payload.get("state_rms")
+    if getattr(trainer, "state_rms", None) is not None and saved_rms is not None:
+        trainer.state_rms.load_state_dict(saved_rms)
     _restore_rng(payload.get("rng") or {})
     return payload
 

@@ -49,9 +49,9 @@ from bluesky_pettingzoo.experiment.run_store import (
 from bluesky_pettingzoo.marl.guards import TrainingGuardError
 from bluesky_pettingzoo.marl.ippo import IPPOTrainer
 from bluesky_pettingzoo.marl.mappo import MAPPOTrainer
-from bluesky_pettingzoo.marl.ppo import run_training
+from bluesky_pettingzoo.marl.ppo import PPOTrainer, run_training
 
-TRAINED_METHODS: tuple[str, ...] = ("ippo", "mappo")
+TRAINED_METHODS: tuple[str, ...] = ("ippo", "mappo", "mappo_norm")
 BASELINE_METHODS: tuple[str, ...] = ("random", "rule")
 ALL_METHODS: tuple[str, ...] = TRAINED_METHODS + BASELINE_METHODS
 SUMMARY_KEYS: tuple[str, ...] = (
@@ -104,6 +104,24 @@ def ensure_device_available(device: str) -> None:
             f"（torch={torch.__version__}, cuda={torch.version.cuda}）；"
             "请安装 CUDA 版 torch 或改用 --device cpu"
         )
+
+
+def build_trainer(
+    method: str,
+    protocol: ExperimentProtocol,
+    env: BlueSkyParallelEnv,
+    device: str,
+    seed: int,
+) -> PPOTrainer:
+    """按方法构造训练器；mappo_norm 是 MAPPO + 集中式 Critic 状态归一化。"""
+    opts = dict(protocol.trainer)
+    if method == "ippo":
+        return IPPOTrainer(env=env, device=device, seed=seed, **opts)
+    if method == "mappo":
+        return MAPPOTrainer(env=env, device=device, seed=seed, critic_state_norm=False, **opts)
+    if method == "mappo_norm":
+        return MAPPOTrainer(env=env, device=device, seed=seed, critic_state_norm=True, **opts)
+    raise ValueError(f"未知可训练方法: {method!r}")
 
 
 def select_runs(
@@ -230,8 +248,7 @@ def execute_run(
     try:
         train_hist: list[dict[str, float]] = []
         if spec.method in TRAINED_METHODS:
-            trainer_cls = IPPOTrainer if spec.method == "ippo" else MAPPOTrainer
-            trainer = trainer_cls(env=env, device=device, seed=spec.seed, **protocol.trainer)
+            trainer = build_trainer(spec.method, protocol, env, device, spec.seed)
             if resume_training:
                 payload = load_checkpoint(trainer, ckpt_path)
                 extra = payload.get("extra") or {}

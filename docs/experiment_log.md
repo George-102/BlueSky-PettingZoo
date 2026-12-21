@@ -97,5 +97,18 @@ Dense 场景，真实 BlueSky，`dt_sim=0.1 s`，`decision_interval=5 s`（每 e
 ## 8. 尚未完成（后续工作）
 
 - E5 的奖励共享 λ 维度为 2048 步短预算结果，正式消融可加长预算并多种子统计。
-- MAPPO 集中式 Critic 直接使用未归一化的 `env.state()`，在 Merging 场景上收敛慢于 IPPO；后续可加入状态归一化与更大批量。
+- MAPPO 集中式 Critic 直接使用未归一化的 `env.state()`，在 Merging 场景上收敛慢于 IPPO；状态归一化已实现并完成实现级 A/B（见 §9），正式 Tier B 结果待真实引擎长跑。
 - 更多决策间隔与场景组合的 E2 对照。
+
+## 9. MAPPO 集中式 Critic 状态归一化 A/B（marl-005）
+
+协议：`experiments/protocols/mappo_norm_ablation.yaml`。`fake` 引擎、Crossing 2 架、训练种子 `[0,1]`、评估种子 `[10,11]`、每方法 512 步、rollout 128、`hidden=[32,32]`、`epochs=2`、`minibatch=32`、`lr=0.001`、`reward_scale=0.02`。**这是实现级 A/B，不是论文正式结果**；正式结论需由真实 BlueSky 引擎 Tier B 协议重跑。
+
+| 方法 | 平均回报（2 训练种子 × 2 评估种子） | 任务完成率 | 碰撞数 |
+| --- | --- | --- | --- |
+| mappo（未归一化） | -47.23 | 0.00 | 0.00 |
+| mappo_norm（归一化） | -28.72 | 0.12 | 0.00 |
+
+结论：在该短预算 fake 引擎对照中，`mappo_norm` 平均回报更高且出现任务完成，未观察到碰撞；方向为正面，但样本量与预算都不足以支撑论文结论。完整训练历史、每 run 指标与协议哈希见 `results/mappo_norm_ablation/mappo_norm_ablation.json`；运行元数据见同目录 `mappo_norm_ablation_run_meta.json`。
+
+归一化实现：`RunningMeanStd` 仅在训练期 `collect()` 更新，评估/推理使用冻结统计量；mean/var/count 随 checkpoint 保存与加载；输出裁剪到 `[-10,10]`。`mappo_norm` 关闭开关时等价于旧 MAPPO 路径。

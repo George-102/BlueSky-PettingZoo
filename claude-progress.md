@@ -8,9 +8,9 @@
 - 标准启动路径：`mise run init`
 - 标准验证路径：`mise run verify`（ruff + mypy + 66 项 unit/api 测试通过）
 - 完整测试：`uv run pytest tests -q`（78 项通过，含真实 BlueSky 集成测试）
-- 当前最高优先级未完成功能：`release-001`（优先级 56，in_progress；本地发布物/论文 LaTeX/发布脚本已就绪，剩余外部发布命令需用户在终端执行）；阶段二已完成 `train-001`、`train-002`、`train-006`、`train-003`、`train-007`、`train-009`、`marl-006`，下一项为 `marl-005`（优先级 64）
+- 当前最高优先级未完成功能：`release-001`（优先级 56，in_progress；本地发布物/论文 LaTeX/发布脚本已就绪，剩余外部发布命令需用户在终端执行）；阶段二已完成 `train-001`、`train-002`、`train-006`、`train-003`、`train-007`、`train-009`、`marl-006`、`marl-005`，下一项为 `marl-007`（优先级 65）
 - 当前 blocker：工具层安全策略拦截外部发布（`gh repo create`、含 token 的命令），需用户终端执行 `mise run release:github` 与 `ZENODO_TOKEN=... mise run release:zenodo`；pytest 临时目录清理触发 safe-delete（测试正文全绿但包装器退出码 1），未重试
-- 阶段二状态：`train-001`（协议）、`train-002`（训练入口与设备）、`train-006`（run_meta 与硬件指纹）、`train-003`（checkpoint/续训/run 隔离）、`train-007`（端到端冒烟）、`train-009`（真实引擎确定性）、`marl-006`（数值护栏）passing；其余 23 项 `not_started`
+- 阶段二状态：`train-001`（协议）、`train-002`（训练入口与设备）、`train-006`（run_meta 与硬件指纹）、`train-003`（checkpoint/续训/run 隔离）、`train-007`（端到端冒烟）、`train-009`（真实引擎确定性）、`marl-006`（数值护栏）、`marl-005`（MAPPO 状态归一化）passing；其余 22 项 `not_started`
 
 ## 已完成模块
 
@@ -202,3 +202,18 @@
 - 已记录证据：feature_list.json `marl-006` 的 `evidence`
 - 已知风险：阈值目前是代码常量，协议 YAML 不可配置；safe-delete 为工具层问题，不影响测试正文结论
 - 下一步：`marl-005`（MAPPO 集中式 Critic 状态归一化与前后对照）
+
+### Session 014
+
+- 日期：2026-12-21
+- 本轮目标：实现 `marl-005`（MAPPO 集中式 Critic 状态归一化与前后对照）
+- 已完成 `marl-005`（status=passing）：
+  - 新增 `src/bluesky_pettingzoo/marl/norm.py::RunningMeanStd`：训练期 `collect()` 更新，评估/推理使用冻结统计量，输出裁剪到 `[-10,10]`，支持 mean/var/count 的 state_dict 往返
+  - `PPOTrainer` 新增 `critic_state_norm/state_norm_epsilon/state_norm_clip`；MAPPO Critic 训练与推理统一走 `_critic_state_tensor()`；`save/load` 与 `run_store.save_checkpoint/load_checkpoint` 持久化 state_rms
+  - `protocol.ALLOWED_METHODS` 加入 `mappo_norm`；`runner.build_trainer()` 映射 `mappo_norm → MAPPOTrainer(critic_state_norm=True)`，旧 `mappo` 保持未归一化
+  - 新增 `tests/unit/test_state_norm.py` 6 项；新增 `experiments/protocols/mappo_norm_ablation.yaml` 与 `results/mappo_norm_ablation/mappo_norm_ablation.json`
+  - `docs/experiment_log.md` §9 记录同协议同样子 A/B：fake 引擎 Crossing、2 训练种子、512 步，`mappo` 平均回报 -47.23、`mappo_norm` -28.72；标明非论文正式结果
+- 运行过的验证：`uv run pytest tests/unit/test_state_norm.py -q`（6 passed，退出码 0）；`uv run python experiments/run_protocol.py experiments/protocols/mappo_norm_ablation.yaml --in-process`（4 runs done，汇总成功）；`mise run verify` 正文 ruff/mypy 通过、137 项 unit/api 测试全部无失败，工具层 safe-delete 影响包装器退出码；`mise run exp:smoke` 通过
+- 已记录证据：feature_list.json `marl-005` 的 `evidence`
+- 已知风险：A/B 为 fake 引擎短预算，正式结论待 Tier B；归一化统计量未进入协议 YAML 作为超参
+- 下一步：`marl-007`（评估路径与训练路径一致性）

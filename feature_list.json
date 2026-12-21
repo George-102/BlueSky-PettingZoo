@@ -1434,7 +1434,7 @@
       "area": "marl",
       "title": "MAPPO 集中式 Critic 状态归一化与前后对照",
       "user_visible_behavior": "MAPPO 的集中式 Critic 使用归一化后的全局状态；开关可关闭以复现 v0.1.0 行为，并产出修复前后对照结果。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "train-002"
       ],
@@ -1445,8 +1445,16 @@
         "critic_state_norm 关闭时行为与 v0.1.0 一致。",
         "同协议同样子下 mappo 与 mappo_norm 的对照结果写入 results 与 docs/experiment_log.md（正负结果均记录）。"
       ],
-      "evidence": [],
-      "notes": "对应计划 D17、图 45。落地时需把 mappo_norm 加回 ALLOWED_METHODS（train-002 已暂时移除）并在 runner 映射到 MAPPOTrainer + critic_state_norm=True。"
+      "evidence": [
+        "src/bluesky_pettingzoo/marl/norm.py：RunningMeanStd（训练期 update、推理期冻结、[-10,10] 裁剪、state_dict/load_state_dict）",
+        "src/bluesky_pettingzoo/marl/ppo.py：MAPPO Critic 使用归一化全局状态；state_rms 随 save/load 持久化；critic_state_norm=False 保留旧路径",
+        "src/bluesky_pettingzoo/experiment/run_store.py：checkpoint 保存与加载 state_rms",
+        "src/bluesky_pettingzoo/config/protocol.py + experiment/runner.py：mappo_norm 加入 ALLOWED_METHODS 并映射为 MAPPOTrainer + critic_state_norm=True",
+        "tests/unit/test_state_norm.py 6 项：裁剪、checkpoint 往返、训练期更新/推理冻结、开关对照、协议与 runner 映射",
+        "experiments/protocols/mappo_norm_ablation.yaml + results/mappo_norm_ablation/mappo_norm_ablation.json：同协议同样子 A/B（fake 引擎，mappo -47.23、mappo_norm -28.72）",
+        "docs/experiment_log.md §9：记录实现级 A/B 结果与非formal声明；docs/decisions.md D21"
+      ],
+      "notes": "对应计划 D17、图 45。A/B 为 fake 引擎短预算实现级验证，正式结论待 Tier B 真实引擎重跑。"
     },
     {
       "id": "marl-007",

@@ -16,7 +16,7 @@ import yaml
 
 ALLOWED_ENGINES: tuple[str, ...] = ("bluesky", "fake")
 ALLOWED_DEVICES: tuple[str, ...] = ("cpu", "cuda")
-ALLOWED_METHODS: tuple[str, ...] = ("random", "rule", "ippo", "mappo")
+ALLOWED_METHODS: tuple[str, ...] = ("random", "rule", "ippo", "mappo", "mappo_norm")
 
 REQUIRED_KEYS: tuple[str, ...] = (
     "name",

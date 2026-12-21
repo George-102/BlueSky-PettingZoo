@@ -21,6 +21,7 @@ from bluesky_pettingzoo.marl.guards import (
     gradient_guard,
 )
 from bluesky_pettingzoo.marl.networks import ActorNetwork, encode_obs
+from bluesky_pettingzoo.marl.norm import RunningMeanStd
 
 
 class PPOTrainer:
@@ -42,6 +43,9 @@ class PPOTrainer:
         seed: int = 0,
         device: str = "cpu",
         reward_scale: float = 0.02,
+        critic_state_norm: bool = False,
+        state_norm_epsilon: float = 1e-4,
+        state_norm_clip: float = 10.0,
     ) -> None:
         torch.manual_seed(seed)
         self.env = env
@@ -79,11 +83,33 @@ class PPOTrainer:
         )
         params = list(self.actor.parameters()) + (list(self.critic.parameters()) if self.critic else [])
         self.optimizer = torch.optim.Adam(params, lr=self.lr)
+        self.critic_state_norm = bool(critic_state_norm)
+        self.state_norm_epsilon = float(state_norm_epsilon)
+        self.state_norm_clip = float(state_norm_clip)
+        self.state_rms: RunningMeanStd | None = (
+            RunningMeanStd(
+                (self.state_dim,), epsilon=self.state_norm_epsilon, clip=self.state_norm_clip
+            )
+            if self.critic is not None and self.critic_state_norm
+            else None
+        )
 
     def _build_critic(self, hidden: list[int] | None) -> nn.Module:
         from bluesky_pettingzoo.marl.networks import CentralizedCritic
 
         return CentralizedCritic(self.state_dim, hidden=hidden)
+
+    def _critic_state_tensor(self, state: np.ndarray | torch.Tensor) -> torch.Tensor:
+        """把全局状态转为 Critic 输入；启用归一化时使用冻结统计量。"""
+        if isinstance(state, torch.Tensor):
+            arr = state.detach().cpu().numpy().astype(np.float64)
+        else:
+            arr = np.asarray(state, dtype=np.float64)
+        if arr.ndim == 1:
+            arr = arr[None, :]
+        if self.state_rms is not None:
+            arr = self.state_rms.normalize(arr)
+        return torch.as_tensor(arr, dtype=torch.float32, device=self.device)
 
     # ------------------------------------------------------------------ 动作选择
     def _tensors_from_obs(
@@ -129,7 +155,7 @@ class PPOTrainer:
         act_arr = torch.stack(actions, dim=-1).cpu().numpy().astype(np.int64)
         logp_arr = torch.stack(logps, dim=-1).sum(dim=-1).cpu().numpy().astype(np.float32)
         if self.critic is not None:
-            st = torch.as_tensor(state, dtype=torch.float32, device=self.device).unsqueeze(0)
+            st = self._critic_state_tensor(state)
             v = self.critic(st).expand(len(agent_ids))
         else:
             assert value is not None
@@ -146,7 +172,7 @@ class PPOTrainer:
             return np.zeros(0, dtype=np.float32)
         with torch.no_grad():
             if self.critic is not None:
-                st = torch.as_tensor(state, dtype=torch.float32, device=self.device).unsqueeze(0)
+                st = self._critic_state_tensor(state)
                 return self.critic(st).expand(len(agent_ids)).cpu().numpy().astype(np.float32)
             own, nb, nm = self._tensors_from_obs(obs, agent_ids)
             x = encode_obs(own, nb, nm)
@@ -188,6 +214,9 @@ class PPOTrainer:
                 acting = list(env.agents)
             masks = {a: infos[a]["action_mask"] for a in acting}
             state = env.state()
+            # 训练期在线更新；评估/推理路径（act/select_actions）只读取冻结统计量
+            if self.state_rms is not None:
+                self.state_rms.update(np.asarray(state, dtype=np.float64)[None, :])
             actions, logp, values = self.select_actions(obs, masks, acting, state)
             act_dict = {a: actions[i] for i, a in enumerate(acting)}
             obs_next, rewards, terminations, truncations, infos_next = env.step(act_dict)
@@ -308,7 +337,7 @@ class PPOTrainer:
                 surr2 = torch.clamp(ratio, 1.0 - self.clip_eps, 1.0 + self.clip_eps) * adv
                 policy_loss = -torch.min(surr1, surr2).mean()
                 if self.critic is not None:
-                    v = self.critic(batch["state"].to(self.device))
+                    v = self.critic(self._critic_state_tensor(batch["state"]))
                 else:
                     assert value is not None
                     v = value
@@ -358,6 +387,7 @@ class PPOTrainer:
             "actor": self.actor.state_dict(),
             "critic": self.critic.state_dict() if self.critic is not None else None,
             "optimizer": self.optimizer.state_dict(),
+            "state_rms": self.state_rms.state_dict() if self.state_rms is not None else None,
             "config": {
                 "critic_input": self.critic_input,
                 "k": self.k,
@@ -372,6 +402,9 @@ class PPOTrainer:
                 "max_grad_norm": self.max_grad_norm,
                 "minibatch_size": self.minibatch_size,
                 "reward_scale": self.reward_scale,
+                "critic_state_norm": self.critic_state_norm,
+                "state_norm_epsilon": self.state_norm_epsilon,
+                "state_norm_clip": self.state_norm_clip,
             },
         }
         torch.save(payload, path)
@@ -382,6 +415,9 @@ class PPOTrainer:
         if self.critic is not None and payload.get("critic") is not None:
             self.critic.load_state_dict(payload["critic"])
         self.optimizer.load_state_dict(payload["optimizer"])
+        saved_rms = payload.get("state_rms")
+        if self.state_rms is not None and saved_rms is not None:
+            self.state_rms.load_state_dict(saved_rms)
 
 
 def run_training(

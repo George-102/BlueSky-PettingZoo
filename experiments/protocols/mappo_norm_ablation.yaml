@@ -1,0 +1,30 @@
+# MAPPO 集中式 Critic 状态归一化前后对照（marl-005）
+# 注意：fake 引擎、短预算，仅用于实现级 A/B 与回归验证，不是论文正式结果。
+name: mappo_norm_ablation
+engine: fake
+formal: false
+device: cpu
+workers: 1
+out_root: results/mappo_norm_ablation
+scenarios:
+  - name: crossing
+    n_aircraft: 2
+methods:
+  - mappo
+  - mappo_norm
+train_seeds:
+  - 0
+  - 1
+eval_seeds:
+  - 10
+  - 11
+train_seed_offset: 1000
+train_steps_by_scenario:
+  crossing: 512
+rollout_steps: 128
+trainer:
+  hidden: [32, 32]
+  epochs: 2
+  minibatch_size: 32
+  lr: 0.001
+  reward_scale: 0.02
