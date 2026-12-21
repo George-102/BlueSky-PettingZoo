@@ -94,8 +94,24 @@ Dense 场景，真实 BlueSky，`dt_sim=0.1 s`，`decision_interval=5 s`（每 e
 - `uv run pytest tests -q`：78 项通过（66 项单元 + API 合规，12 项真实 BlueSky 集成）。
 - `uv run ruff check` 与 `uv run mypy`：全部通过。
 
-## 8. 尚未完成（后续工作）
+## 8. 真实 BlueSky 引擎上的 MARL 训练冒烟
 
+E4/E5 的完整训练与评估均在 `FakeEngine`（纯 numpy 运动学近似）上运行，以便在单机 CPU 上完成 5 训练种子 × 20 评估种子 × 16k~32k 步的预算。真实引擎上的 MARL 链路单独验证如下：
+
+| 检查 | 结果 |
+| --- | --- |
+| 采集 + PPO 更新（IPPO / MAPPO，各 2 次 rollout × 40 步，Crossing 2 架） | 损失与价值损失均为有限值，熵 3.785 → 3.742 / 3.708 单调下降，缓冲有效样本 80 |
+| 确定性策略在真实引擎上 rollout（seed 7，60 步上限） | 回报 38.97（IPPO）/ 38.09（MAPPO），各有 1 架完成航路 |
+| 集成测试 `test_marl_training_on_bluesky_engine` | 通过（16 步采集 + 1 次更新，断言损失有限、缓冲非空） |
+| 多进程采样器（2 worker，各持独立 BlueSky 实例） | `test_parallel_sampler_with_bluesky_engine` 通过 |
+
+结论：真实引擎上“采集 → 更新 → 评估”全链路可运行且数值稳定；**尚未**在真实引擎上做完整收敛训练（真实引擎约 3 env steps/s，E4 单次 16k 步约需 1.5 小时，30 个 run 约 45 小时）。
+
+## 9. 尚未完成（后续工作）
+
+- 真实 BlueSky 引擎上的完整 MARL 收敛基准（可用 `experiments/e4_marl.py --full --scenarios crossing --methods ippo` 增量重跑，评估时切到 `engine="bluesky"`）。
+- `FakeEngine` 与 BlueSky 动力学的定量一致性对照（E2 只验证了“平台 + 真实引擎”与原生 BlueSky 脚本一致，未验证 FakeEngine 近似误差）。
 - E5 的奖励共享 λ 维度为 2048 步短预算结果，正式消融可加长预算并多种子统计。
 - MAPPO 集中式 Critic 直接使用未归一化的 `env.state()`，在 Merging 场景上收敛慢于 IPPO；后续可加入状态归一化与更大批量。
+- 多进程采样器已实现但未接入 `run_training` 主循环。
 - 更多决策间隔与场景组合的 E2 对照。

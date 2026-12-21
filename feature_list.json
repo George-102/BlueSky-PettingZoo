@@ -1035,7 +1035,7 @@
         "训练曲线（training_history）熵稳定下降、回报上升；docs/experiment_log.md §5 与 figures/fig_learning_curve.png",
         "回归测试：tests/unit/test_marl.py 覆盖 GAE termination 截断传播、reward_scale、种子递增"
       ],
-      "notes": "IPPO 在 2~4 架规模（Crossing/Merging）与 Dense 均收敛并完成航路；MAPPO 三场景均优于 Random 但 Merging/Dense 弱于 IPPO（集中式 Critic 使用未归一化 env.state()，后续可加状态归一化）。修复：GAE termination 截断、奖励默认尺度重平衡、PPO reward_scale、训练种子递增。"
+      "notes": "IPPO 在 2~4 架规模（Crossing/Merging）与 Dense 均收敛并完成航路；MAPPO 三场景均优于 Random 但 Merging/Dense 弱于 IPPO（集中式 Critic 使用未归一化 env.state()，后续可加状态归一化）。修复：GAE termination 截断、奖励默认尺度重平衡、PPO reward_scale、训练种子递增。 注意：E4/E5 完整收敛证据在 FakeEngine 上取得；真实 BlueSky 引擎已通过训练冒烟（tests/integration/test_bluesky_adapter.py::test_marl_training_on_bluesky_engine 与 2 worker 并行采样器测试），完整收敛训练未在真实引擎上运行（受约 3 env steps/s 限制）。"
     },
     {
       "id": "exp-001",
