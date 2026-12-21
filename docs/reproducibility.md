@@ -109,6 +109,20 @@ uv run python experiments/e5_ablation.py
 uv run python experiments/e6_figures.py
 ```
 
+run 级分片与并发（每个 run 仍独立子进程）：
+
+```bash
+# 4 个分片，每片最多 4 个并发 run；分片汇总写入带 .shard i of n 后缀的 JSON
+uv run python experiments/run_protocol.py experiments/protocols/e4_real.yaml \
+  --shard 1/4 --workers 4 --device cuda
+
+# 重跑失败或中断的分片，跳过 done run 并从 checkpoint 续训
+uv run python experiments/run_protocol.py experiments/protocols/e4_real.yaml \
+  --shard 1/4 --workers 4 --device cuda --resume
+```
+
+`--workers 0` 表示使用协议中的 `workers`；并发数超过 CPU 核数会直接拒绝。分片产物默认写入 `results/<protocol>.shard<i>of<n>.json`，待统计任务合并。
+
 ## 7. 已知复现限制
 
 - BlueSky 为进程级全局单例：同进程只允许一个 `BlueSkyAdapter`，并行需使用多进程（每进程一个实例）。

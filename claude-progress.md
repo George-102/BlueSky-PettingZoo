@@ -8,9 +8,9 @@
 - 标准启动路径：`mise run init`
 - 标准验证路径：`mise run verify`（ruff + mypy + 66 项 unit/api 测试通过）
 - 完整测试：`uv run pytest tests -q`（78 项通过，含真实 BlueSky 集成测试）
-- 当前最高优先级未完成功能：`release-001`（优先级 56，in_progress；本地发布物/论文 LaTeX/发布脚本已就绪，剩余外部发布命令需用户在终端执行）；阶段二已完成 `train-001`、`train-002`、`train-006`、`train-003`、`train-007`、`train-009`、`marl-006`、`marl-005`、`marl-007`，下一项为 `train-005`（优先级 66）
+- 当前最高优先级未完成功能：`release-001`（优先级 56，in_progress；本地发布物/论文 LaTeX/发布脚本已就绪，剩余外部发布命令需用户在终端执行）；阶段二已完成 `train-001`、`train-002`、`train-006`、`train-003`、`train-007`、`train-009`、`marl-006`、`marl-005`、`marl-007`、`train-005`，下一项为 `train-004`（优先级 67）
 - 当前 blocker：工具层安全策略拦截外部发布（`gh repo create`、含 token 的命令），需用户终端执行 `mise run release:github` 与 `ZENODO_TOKEN=... mise run release:zenodo`；pytest 临时目录与 `results/smoke` 清理偶发触发 safe-delete，未重试
-- 阶段二状态：`train-001`（协议）、`train-002`（训练入口与设备）、`train-006`（run_meta 与硬件指纹）、`train-003`（checkpoint/续训/run 隔离）、`train-007`（端到端冒烟）、`train-009`（真实引擎确定性）、`marl-006`（数值护栏）、`marl-005`（MAPPO 状态归一化）、`marl-007`（评估一致性）passing；其余 21 项 `not_started`
+- 阶段二状态：`train-001`（协议）、`train-002`（训练入口与设备）、`train-006`（run_meta 与硬件指纹）、`train-003`（checkpoint/续训/run 隔离）、`train-007`（端到端冒烟）、`train-009`（真实引擎确定性）、`marl-006`（数值护栏）、`marl-005`（MAPPO 状态归一化）、`marl-007`（评估一致性）、`train-005`（分片与并发）passing；其余 20 项 `not_started`
 
 ## 已完成模块
 
@@ -233,3 +233,17 @@
 - 已记录证据：feature_list.json `marl-007` 的 `evidence`
 - 已知风险：CPU/CUDA 跨设备比较需在 RTX 5060 机器重跑；墙钟指标不参与一致性比较
 - 下一步：`train-005`（run 级分片调度与并发控制）
+
+### Session 016
+
+- 日期：2026-12-21
+- 本轮目标：实现 `train-005`（run 级分片调度与并发控制）
+- 已完成 `train-005`（status=passing）：
+  - `runner.shard_runs()` 按 run 序号取模分片，`validate_workers()` 校验并发上限不超过 CPU 核数
+  - `run_protocol()` 支持 `shard_index/shard_count/max_workers`；分片结果写入独立汇总文件与 run_meta 的 `shard` 字段；并发通过 ThreadPoolExecutor 执行独立子进程 run
+  - `experiments/run_protocol.py` 新增 `--shard i/n` 与 `--workers N`；`parse_shard()` 把 1-based 输入转为 0-based
+  - 新增 `tests/unit/test_sharding.py` 8 项；`docs/decisions.md` D23；`docs/reproducibility.md` 分片命令
+- 运行过的验证：`mise run verify` 全绿（ruff/mypy + 149 项 unit/api，1 skipped）；`uv run pytest tests/unit/test_sharding.py -q` 正文 8 passed
+- 已记录证据：feature_list.json `train-005` 的 `evidence`
+- 已知风险：分片汇总尚未由 stats-002 合并；并发 run 仍需每 run 独立子进程
+- 下一步：`train-004`（轨迹级多进程采样）

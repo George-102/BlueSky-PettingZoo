@@ -27,6 +27,20 @@ def _csv(value: str) -> list[str]:
     return [item.strip() for item in value.split(",") if item.strip()]
 
 
+def parse_shard(value: str) -> tuple[int, int]:
+    """把 ``i/n``（1-based）解析为 runner 使用的 ``(index, count)``（0-based）。"""
+    parts = value.split("/")
+    if len(parts) != 2:
+        raise ValueError(f"--shard 格式应为 i/n，得到 {value!r}")
+    try:
+        index, count = int(parts[0]), int(parts[1])
+    except ValueError as exc:
+        raise ValueError(f"--shard 格式应为 i/n，得到 {value!r}") from exc
+    if count < 1 or index < 1 or index > count:
+        raise ValueError(f"--shard 必须满足 1 <= i <= n，得到 {value!r}")
+    return index - 1, count
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="按实验协议运行训练/评估（阶段二）")
     parser.add_argument("protocol", help="协议 YAML 路径")
@@ -53,6 +67,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="每 N 个 rollout 落一次 checkpoint（默认 1）",
     )
     parser.add_argument(
+        "--shard", default="1/1",
+        help="run 级分片，格式 i/n（1-based，默认 1/1；多分片时自动写独立汇总文件）",
+    )
+    parser.add_argument(
+        "--workers", type=int, default=0,
+        help="并发 run 数（0 表示使用协议 workers；超过 CPU 核数会拒绝）",
+    )
+    parser.add_argument(
         "--in-process", action="store_true",
         help="不做子进程隔离（调试用；默认每个 run 在独立子进程执行）",
     )
@@ -63,8 +85,15 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
     args = build_parser().parse_args(argv)
     protocol = load_protocol(args.protocol)
     device = args.device or protocol.device
-    out = Path(args.out) if args.out else ROOT / protocol.out_root / f"{protocol.name}.json"
-    meta = out.parent / f"{protocol.name}_run_meta.json"
+    shard_index, shard_count = parse_shard(args.shard)
+    base_out = ROOT / protocol.out_root / f"{protocol.name}.json"
+    suffix = f".shard{shard_index + 1}of{shard_count}" if shard_count > 1 else ""
+    out = (
+        Path(args.out)
+        if args.out
+        else base_out.with_name(f"{base_out.stem}{suffix}{base_out.suffix}")
+    )
+    meta = out.parent / f"{protocol.name}_run_meta{suffix}.json"
     return run_protocol(
         protocol,
         device=device,
@@ -77,6 +106,9 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
         isolated=not args.in_process,
         max_retries=args.max_retries,
         checkpoint_every=args.checkpoint_every,
+        shard_index=shard_index,
+        shard_count=shard_count,
+        max_workers=args.workers or None,
     )
 
 

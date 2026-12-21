@@ -1488,7 +1488,7 @@
       "area": "train",
       "title": "run 级分片调度与并发控制",
       "user_visible_behavior": "实验可按 --shard i/n 分片并行执行多个 run，并发数受配置约束，run 之间互不干扰。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "train-003"
       ],
@@ -1498,8 +1498,13 @@
         "分片运行与单进程串行运行的结果集合一致（run 键相同）。",
         "任一 shard 失败不影响其他 shard；重跑该 shard 可续训。"
       ],
-      "evidence": [],
-      "notes": "对应计划 D12。run 级并行是墙钟预算的主要手段，优先于轨迹级采样。"
+      "evidence": [
+        "src/bluesky_pettingzoo/experiment/runner.py：shard_runs/validate_workers、run_protocol 分片过滤、并发执行、分片汇总文件与 run_meta shard 字段",
+        "experiments/run_protocol.py：--shard i/n 与 --workers，parse_shard 1-based 转 0-based",
+        "tests/unit/test_sharding.py 8 项：分片不重不漏、非法分片、CPU 核数上限、分片元数据、并发上限、隔离约束、分片续训、CLI 参数",
+        "docs/decisions.md D23、docs/reproducibility.md §6 分片命令"
+      ],
+      "notes": "对应计划 D12。run 级并行是墙钟预算的主要手段，优先于轨迹级采样；分片汇总待 stats-002 合并。"
     },
     {
       "id": "train-004",

@@ -15,8 +15,10 @@ import multiprocessing as mp
 import os
 import random
 import tempfile
+import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -139,6 +141,30 @@ def select_runs(
     if max_runs is not None and max_runs > 0:
         runs = runs[:max_runs]
     return runs
+
+
+def shard_runs(
+    runs: Sequence[RunSpec], shard_index: int, shard_count: int
+) -> list[RunSpec]:
+    """按 run 序号取模分片；不同 shard 的并集等于全集且交集为空。"""
+    if shard_count < 1:
+        raise ValueError(f"shard_count 必须 >= 1，得到 {shard_count}")
+    if shard_index < 0 or shard_index >= shard_count:
+        raise ValueError(
+            f"shard_index 必须满足 0 <= index < count，得到 {shard_index}/{shard_count}"
+        )
+    return [run for i, run in enumerate(runs) if i % shard_count == shard_index]
+
+
+def validate_workers(workers: int | None) -> int:
+    """并发数必须为正且不超过 CPU 核数（无法探测 CPU 时不设上限）。"""
+    value = 1 if workers is None else int(workers)
+    if value < 1:
+        raise ValueError(f"并发数必须 >= 1，得到 {value}")
+    cpu_count = os.cpu_count()
+    if cpu_count is not None and value > cpu_count:
+        raise ValueError(f"并发数 {value} 超过 CPU 核数 {cpu_count}")
+    return value
 
 
 # ---------------------------------------------------------------- 单 run 执行
@@ -496,18 +522,38 @@ def run_protocol(
     checkpoint_every: int = 1,
     shard_index: int = 0,
     shard_count: int = 1,
+    max_workers: int | None = None,
     executor: Executor | None = None,
     log: Callable[..., None] | None = print,
 ) -> dict[str, Any]:
     """按协议执行选中的 run：隔离执行、失败重试、续训跳过，全部 done 后才写汇总与 run_meta。"""
     device = device or protocol.device
     ensure_device_available(device)
-    runs = select_runs(protocol, scenarios=scenarios, methods=methods, max_runs=max_runs)
+    runs = shard_runs(
+        select_runs(protocol, scenarios=scenarios, methods=methods, max_runs=max_runs),
+        shard_index,
+        shard_count,
+    )
     if not runs:
-        raise ValueError("没有可执行的 run（过滤条件为空）")
+        raise ValueError(
+            f"分片 {shard_index+1}/{shard_count} 没有可执行 run（过滤条件为空或分片越界）"
+        )
+    workers = validate_workers(max_workers if max_workers is not None else protocol.workers)
+    if workers > 1 and not isolated and executor is None:
+        raise ValueError("并发执行要求每个 run 独立子进程（isolated=True）或提供自定义 executor")
 
-    out = Path(out_path) if out_path else Path(protocol.out_root) / f"{protocol.name}.json"
-    meta_out = Path(meta_path) if meta_path else out.parent / f"{protocol.name}_run_meta.json"
+    base_out = Path(protocol.out_root) / f"{protocol.name}.json"
+    shard_suffix = f".shard{shard_index + 1}of{shard_count}" if shard_count > 1 else ""
+    out = (
+        Path(out_path)
+        if out_path
+        else base_out.with_name(f"{base_out.stem}{shard_suffix}{base_out.suffix}")
+    )
+    meta_out = (
+        Path(meta_path)
+        if meta_path
+        else out.parent / f"{protocol.name}_run_meta{shard_suffix}.json"
+    )
     root = Path(run_root) if run_root is not None else out.parent
     protocol_path = protocol.source_path
     sha = protocol.sha256()
@@ -544,7 +590,9 @@ def run_protocol(
 
     results: list[dict[str, Any]] = []
     failed: list[str] = []
-    for spec in runs:
+    failed_lock = threading.Lock()
+
+    def _run_one(spec: RunSpec) -> dict[str, Any] | None:
         run_dir = spec.run_dir(root)
         ok = False
         last_err = ""
@@ -571,10 +619,10 @@ def run_protocol(
                 log(f"[retry] {spec.key()} attempt {attempt + 1}/{max_retries + 1} 未完成: {last_err}")
         if not ok:
             _mark_abandoned(run_dir, spec, device, last_err, sha, log=log)
-            failed.append(spec.key())
-            continue
+            with failed_lock:
+                failed.append(spec.key())
+            return None
         result = _load_run_result(run_dir, spec)
-        results.append(result)
         if log is not None:
             ret = result["metrics"].get("episode_return", {}).get("mean", 0.0)
             comp = result["metrics"].get("task_completion_rate", {}).get("mean", 0.0)
@@ -582,6 +630,20 @@ def run_protocol(
                 f"{spec.scenario:8s} {spec.method:6s} seed={spec.seed} "
                 f"ret={ret:.2f} comp={comp:.2f} wall={result['wall_time']:.1f}s device={device}"
             )
+        return result
+
+    if workers > 1:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futures = [pool.submit(_run_one, spec) for spec in runs]
+            for future in futures:
+                result = future.result()
+                if result is not None:
+                    results.append(result)
+    else:
+        for spec in runs:
+            result = _run_one(spec)
+            if result is not None:
+                results.append(result)
 
     if failed:
         raise RuntimeError(f"以下 run 未达到 done，拒绝汇总: {failed}")
@@ -589,6 +651,7 @@ def run_protocol(
     payload: dict[str, Any] = {
         "config": protocol.to_dict(),
         "protocol_sha256": sha,
+        "shard": {"index": shard_index, "count": shard_count},
         "runs": results,
     }
     out.parent.mkdir(parents=True, exist_ok=True)
