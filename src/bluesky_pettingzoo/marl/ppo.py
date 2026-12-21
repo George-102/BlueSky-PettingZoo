@@ -13,6 +13,13 @@ import torch.nn as nn
 from bluesky_pettingzoo.core.parallel_env import BlueSkyParallelEnv
 from bluesky_pettingzoo.evaluation.evaluator import Evaluator
 from bluesky_pettingzoo.marl.buffer import RolloutBuffer
+from bluesky_pettingzoo.marl.guards import (
+    assert_bounded,
+    assert_finite,
+    buffer_guard_stats,
+    checked_float,
+    gradient_guard,
+)
 from bluesky_pettingzoo.marl.networks import ActorNetwork, encode_obs
 
 
@@ -236,7 +243,25 @@ class PPOTrainer:
     def update(self, buffer: RolloutBuffer, epochs: int | None = None) -> dict[str, float]:
         epochs = self.epochs if epochs is None else int(epochs)
         buffer.compute_gae(self.gamma, self.lam)
-        stats = {"policy_loss": 0.0, "value_loss": 0.0, "entropy": 0.0, "total_loss": 0.0, "updates": 0}
+        stats: dict[str, float] = {
+            "policy_loss": 0.0,
+            "value_loss": 0.0,
+            "entropy": 0.0,
+            "total_loss": 0.0,
+            "grad_norm_before": 0.0,
+            "grad_norm_after": 0.0,
+            "updates": 0,
+        }
+        valid = np.asarray(buffer.valid[: buffer.ptr], dtype=bool)
+        for name in ("advantages", "returns", "values", "logp"):
+            arr = getattr(buffer, name)[: buffer.ptr][valid]
+            assert_finite(name, arr)
+            assert_bounded(name, arr)
+        stats.update(buffer_guard_stats(buffer, self.reward_scale))
+
+        params = list(self.actor.parameters()) + (
+            list(self.critic.parameters()) if self.critic is not None else []
+        )
         for _ in range(epochs):
             for batch in buffer.minibatches(self.minibatch_size):
                 own = batch["obs_own"].to(self.device)
@@ -252,44 +277,65 @@ class PPOTrainer:
                 bs = x.shape[0]
                 actions = batch["actions"].to(self.device)
                 logp_new = torch.zeros(bs, device=self.device)
-                entropy = torch.zeros(bs, device=self.device)
+                entropy_t = torch.zeros(bs, device=self.device)
                 for d, lg in enumerate(logits):
                     dist = torch.distributions.Categorical(logits=lg)
                     logp_new = logp_new + dist.log_prob(actions[:, d])
-                    entropy = entropy + dist.entropy()
+                    entropy_t = entropy_t + dist.entropy()
+                assert_finite("logp_new", logp_new)
+                assert_bounded("logp_new", logp_new)
+                assert_finite("entropy", entropy_t)
+                assert_bounded("entropy", entropy_t)
+
                 logp_old = batch["logp_old"].to(self.device)
+                assert_finite("logp_old", logp_old)
+                assert_bounded("logp_old", logp_old)
                 adv = batch["advantages"].to(self.device)
+                assert_finite("advantages", adv)
+                assert_bounded("advantages", adv)
+                returns = batch["returns"].to(self.device)
+                assert_finite("returns", returns)
+                assert_bounded("returns", returns)
                 std = adv.std(unbiased=False)
                 adv = (adv - adv.mean()) / (std + 1e-8)
+                assert_finite("advantages_normalized", adv)
+                assert_bounded("advantages_normalized", adv)
+
                 ratio = torch.exp(logp_new - logp_old)
+                assert_finite("ratio", ratio)
+                assert_bounded("ratio", ratio)
                 surr1 = ratio * adv
                 surr2 = torch.clamp(ratio, 1.0 - self.clip_eps, 1.0 + self.clip_eps) * adv
                 policy_loss = -torch.min(surr1, surr2).mean()
-                returns = batch["returns"].to(self.device)
                 if self.critic is not None:
                     v = self.critic(batch["state"].to(self.device))
                 else:
                     assert value is not None
                     v = value
+                assert_finite("value", v)
+                assert_bounded("value", v)
                 value_loss = ((v - returns) ** 2).mean()
-                ent = entropy.mean()
+                ent = entropy_t.mean()
                 loss = policy_loss + self.c_v * value_loss - self.c_e * ent
+                policy_loss_v = checked_float("policy_loss", policy_loss)
+                value_loss_v = checked_float("value_loss", value_loss)
+                entropy_v = checked_float("entropy", ent)
+                total_loss_v = checked_float("total_loss", loss)
+
                 self.optimizer.zero_grad()
                 loss.backward()
-                nn.utils.clip_grad_norm_(
-                    list(self.actor.parameters())
-                    + (list(self.critic.parameters()) if self.critic else []),
-                    self.max_grad_norm,
-                )
+                grad_before, grad_after = gradient_guard(params, self.max_grad_norm)
                 self.optimizer.step()
-                stats["policy_loss"] += float(policy_loss.item())
-                stats["value_loss"] += float(value_loss.item())
-                stats["entropy"] += float(ent.item())
-                stats["total_loss"] += float(loss.item())
+                stats["policy_loss"] += policy_loss_v
+                stats["value_loss"] += value_loss_v
+                stats["entropy"] += entropy_v
+                stats["total_loss"] += total_loss_v
+                stats["grad_norm_before"] += grad_before
+                stats["grad_norm_after"] += grad_after
                 stats["updates"] += 1
-        for k in ("policy_loss", "value_loss", "entropy", "total_loss"):
+        for key in ("policy_loss", "value_loss", "entropy", "total_loss", "grad_norm_before", "grad_norm_after"):
             if stats["updates"]:
-                stats[k] /= stats["updates"]
+                stats[key] /= stats["updates"]
         return stats
 
     # ------------------------------------------------------------------ 评估与保存

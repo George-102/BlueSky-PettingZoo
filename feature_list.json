@@ -1408,7 +1408,7 @@
       "area": "marl",
       "title": "训练数值护栏与异常熔断",
       "user_visible_behavior": "训练出现 nan/inf、损失发散或梯度爆炸时，run 被标记为 failed 并保留现场，而不是静默产出无效结果。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "train-002"
       ],
@@ -1418,8 +1418,15 @@
         "奖励缩放与观测归一化越界统计被记录。",
         "熔断后的 run 状态为 failed，可按重试策略重跑，不进入汇总。"
       ],
-      "evidence": [],
-      "notes": "对应计划 R14/R15。避免无效 run 混入统计与报表。"
+      "evidence": [
+        "src/bluesky_pettingzoo/marl/guards.py：TrainingGuardError、有限性/量级断言、buffer 统计与梯度裁剪前后范数",
+        "src/bluesky_pettingzoo/marl/ppo.py::update：loss/value/advantages/returns/entropy/logp 护栏，训练历史写入梯度与奖励/观测越界统计",
+        "src/bluesky_pettingzoo/experiment/runner.py：熔断时 progress=failed 并写 guard.json，保留 checkpoint/history，不产出 eval.json",
+        "tests/unit/test_training_guards.py 6 项：非有限 advantages/total_loss 熔断、梯度范数记录、奖励缩放与观测越界统计、failed 现场与可重试",
+        "docs/decisions.md §4 D20：默认阈值与熔断语义",
+        "docs/reproducibility.md §4.2：guard.json 字段与失败 run 处理"
+      ],
+      "notes": "对应计划 R14/R15。阈值为代码常量，未进入协议 YAML；正式实验若需调整应另立任务。"
     },
     {
       "id": "marl-005",

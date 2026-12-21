@@ -63,6 +63,14 @@ mise run exp:determinism
 
 结论：在当前核验范围内，真实引擎状态推进与动作重放可复现。该结论不覆盖 PPO/MAPPO 训练跨设备逐位一致；训练仍需固定随机源、按协议哈希续训，并在 `run_meta.hardware` 记录设备与 CUDA 信息。更换引擎版本、场景、seed、步数或策略后必须重跑本核验。
 
+### 4.2 训练数值护栏与失败现场
+
+- `PPOTrainer.update()` 对每个 minibatch 的 `policy_loss`、`value_loss`、`entropy`、`total_loss`、`value`、`advantages`、`returns`、`logp` 做有限性与量级检查；默认关键量绝对值上限 `1e6`。
+- 梯度裁剪前的范数上限为 `100`；裁剪后范数必须不超过 trainer 的 `max_grad_norm`。裁剪前后范数写入每轮 `train_history.json`。
+- `train_history.json` 还记录 `reward_scale`、`reward_scaled_abs_max`、`reward_nonfinite_count`、`obs_abs_max`、`obs_out_of_range_count`、`obs_bound`。观测越界只统计，不熔断。
+- 触发熔断时，run 目录下 `progress.json` 状态为 `failed`，`error` 记录异常；`guard.json` 记录 `metric`、`value`、`detail`、`done_steps` 与最近 5 条训练历史。已有 `checkpoint.pt` 与 `config.json` 保留。
+- `failed` run 可用 `--resume` 重试；超过 `--max-retries` 后为 `abandoned`。两者都不进入汇总结果。
+
 ## 5. 运行元数据
 
 每次实验脚本在 `results/` 写入 `*_run_meta.json`：

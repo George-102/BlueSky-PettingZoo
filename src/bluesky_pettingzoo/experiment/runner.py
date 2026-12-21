@@ -46,6 +46,7 @@ from bluesky_pettingzoo.experiment.run_store import (
     save_baseline_checkpoint,
     save_checkpoint,
 )
+from bluesky_pettingzoo.marl.guards import TrainingGuardError
 from bluesky_pettingzoo.marl.ippo import IPPOTrainer
 from bluesky_pettingzoo.marl.mappo import MAPPOTrainer
 from bluesky_pettingzoo.marl.ppo import run_training
@@ -302,6 +303,20 @@ def execute_run(
         progress.error = f"{type(exc).__name__}: {exc}"
         progress.wall_time += time.perf_counter() - started
         progress.save(progress_path)
+        if isinstance(exc, TrainingGuardError):
+            atomic_write_json(
+                target / "guard.json",
+                {
+                    "run_key": spec.key(),
+                    "protocol_sha256": sha,
+                    "attempt": progress.attempts,
+                    "done_rollouts": progress.done_rollouts,
+                    "done_steps": progress.done_steps,
+                    "history_tail": progress.history[-5:],
+                    "error": exc.to_dict(),
+                },
+            )
+            _log(f"guard 熔断: metric={exc.metric} value={exc.value}")
         _log(f"失败: {progress.error}")
         raise
     finally:

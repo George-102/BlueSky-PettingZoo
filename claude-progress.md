@@ -8,9 +8,9 @@
 - 标准启动路径：`mise run init`
 - 标准验证路径：`mise run verify`（ruff + mypy + 66 项 unit/api 测试通过）
 - 完整测试：`uv run pytest tests -q`（78 项通过，含真实 BlueSky 集成测试）
-- 当前最高优先级未完成功能：`release-001`（优先级 56，in_progress；本地发布物/论文 LaTeX/发布脚本已就绪，剩余外部发布命令需用户在终端执行）；阶段二已完成 `train-001`、`train-002`、`train-006`、`train-003`、`train-007`、`train-009`，下一项为 `marl-006`（优先级 63）
-- 当前 blocker：工具层安全策略拦截外部发布（`gh repo create`、含 token 的命令），需用户终端执行 `mise run release:github` 与 `ZENODO_TOKEN=... mise run release:zenodo`
-- 阶段二状态：`train-001`（协议）、`train-002`（训练入口与设备）、`train-006`（run_meta 与硬件指纹）、`train-003`（checkpoint/续训/run 隔离）、`train-007`（端到端冒烟）、`train-009`（真实引擎确定性）passing；其余 24 项 `not_started`
+- 当前最高优先级未完成功能：`release-001`（优先级 56，in_progress；本地发布物/论文 LaTeX/发布脚本已就绪，剩余外部发布命令需用户在终端执行）；阶段二已完成 `train-001`、`train-002`、`train-006`、`train-003`、`train-007`、`train-009`、`marl-006`，下一项为 `marl-005`（优先级 64）
+- 当前 blocker：工具层安全策略拦截外部发布（`gh repo create`、含 token 的命令），需用户终端执行 `mise run release:github` 与 `ZENODO_TOKEN=... mise run release:zenodo`；pytest 临时目录清理触发 safe-delete（测试正文全绿但包装器退出码 1），未重试
+- 阶段二状态：`train-001`（协议）、`train-002`（训练入口与设备）、`train-006`（run_meta 与硬件指纹）、`train-003`（checkpoint/续训/run 隔离）、`train-007`（端到端冒烟）、`train-009`（真实引擎确定性）、`marl-006`（数值护栏）passing；其余 23 项 `not_started`
 
 ## 已完成模块
 
@@ -188,3 +188,17 @@
 - 已记录证据：feature_list.json `train-009` 的 `evidence`；`results/determinism.json`
 - 已知风险：GPU 上神经网络训练的跨设备逐位一致性未覆盖；正式实验仍需记录 `run_meta.hardware` 与 CUDA 信息
 - 下一步：`marl-006`（训练数值护栏与异常熔断）
+
+### Session 013
+
+- 日期：2026-12-21
+- 本轮目标：实现 `marl-006`（训练数值护栏与异常熔断）
+- 已完成 `marl-006`（status=passing）：
+  - 新增 `src/bluesky_pettingzoo/marl/guards.py`：`TrainingGuardError`、有限性/量级断言、buffer 奖励与观测统计、梯度裁剪前后范数
+  - `PPOTrainer.update()` 对 loss/value/advantages/returns/entropy/logp 做护栏；训练历史新增 `grad_norm_before/after`、`reward_scale`、`reward_scaled_abs_max`、`reward_nonfinite_count`、`obs_abs_max`、`obs_out_of_range_count`、`obs_bound`
+  - `experiment/runner.py` 熔断时把 run 标为 `failed`、写 `guard.json` 保留现场，保留 checkpoint/history 且不产出 eval.json；`failed` 可 `--resume` 重试，耗尽重试为 `abandoned`，均不进入汇总
+  - 新增 `tests/unit/test_training_guards.py` 6 项；`docs/decisions.md` D20；`docs/reproducibility.md` §4.2
+- 运行过的验证：`mise run exp:smoke` 通过（6/6 + SMOKE_OK）；`mise run verify` 正文 ruff/mypy 通过、131 项 unit/api 测试全部无失败，但工具层 safe-delete 拦截 pytest 临时目录清理导致包装器退出码 1，未重试；`uv run pytest tests/unit/test_training_guards.py -q` 正文 6 passed，同样受 safe-delete 影响
+- 已记录证据：feature_list.json `marl-006` 的 `evidence`
+- 已知风险：阈值目前是代码常量，协议 YAML 不可配置；safe-delete 为工具层问题，不影响测试正文结论
+- 下一步：`marl-005`（MAPPO 集中式 Critic 状态归一化与前后对照）
