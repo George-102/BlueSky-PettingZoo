@@ -1,0 +1,32 @@
+{
+  "engine": "bluesky",
+  "scenario": "crossing",
+  "n_aircraft": 2,
+  "seed": 0,
+  "requested_steps": 20,
+  "reset_same_env_max_abs_diff": 0.0,
+  "reset_rebuilt_env_max_abs_diff": 0.0,
+  "two_run_max_abs_diff": 0.0,
+  "two_run_actions_identical": true,
+  "two_run_same_steps": true,
+  "two_run_returns_max_abs_diff": 0.0,
+  "run1_steps": 20,
+  "replay_max_abs_diff_xy": 0.0,
+  "replay_sim_time_abs_diff": 0.0,
+  "scenario_fingerprint": "60dd248224347abe",
+  "deterministic": true,
+  "wall_time_s": 11.35,
+  "env": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.16",
+    "bluesky_pettingzoo": "0.1.0",
+    "hardware": {
+      "device": "cpu",
+      "cpu_count": 18,
+      "torch": "2.16.0+cpu",
+      "cuda": null,
+      "cuda_available": false,
+      "gpu": null
+    }
+  }
+}

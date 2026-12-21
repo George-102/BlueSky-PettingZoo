@@ -10,7 +10,7 @@
 
 ```bash
 git checkout <commit>
-mise run install       # uv sync --extra dev（训练需 --extra train）
+mise run install       # uv sync --extra dev --extra train --extra plot
 uv run python -c "import bluesky, pettingzoo, gymnasium; print('ok')"
 ```
 
@@ -31,6 +31,37 @@ record = Replayer(config=cfg, engine="fake").replay(scenario_instance, action_lo
 - `BlueSkyParallelEnv` 内部保存每步 `action_log`（`sim_time`、提交时刻、执行时刻、原始动作、clipped 标记）。
 - 重放时使用 `FakeEngine` 或 `bluesky` 引擎均可；确定性来自固定 `seed`、固定 `dt_sim` 与动作序列。
 - 单元测试 `tests/unit/test_recording_eval.py::test_replayer_is_deterministic` 验证重放轨迹与原始 episode 一致。
+
+### 4.1 真实引擎确定性核验
+
+命令：
+
+```bash
+mise run exp:determinism
+# 等价于：uv run python scripts/check_determinism.py --engine bluesky --steps 20
+```
+
+核验内容：
+
+- 同 seed 在同一环境两次 `reset` 的初始快照；
+- 关闭后重建环境，再以同 seed `reset` 的初始快照；
+- 同 seed + `RuleBasedPolicy` 两次独立运行的逐步快照、动作序列与回报；
+- `Replayer` 在真实引擎上重放同一动作序列后的轨迹与仿真时间。
+
+结果写入 `results/determinism.json`。当前记录（`bluesky-simulator==1.1.1`，`crossing` / 2 架 / seed=0 / 20 步，场景指纹 `60dd248224347abe`）：
+
+| 指标 | 值 |
+| --- | --- |
+| 同环境 reset 最大绝对差异 | 0.0 |
+| 重建环境 reset 最大绝对差异 | 0.0 |
+| 两次独立运行逐步快照最大绝对差异 | 0.0 |
+| 动作序列一致 / 步数一致 | true / true |
+| 回报最大绝对差异 | 0.0 |
+| Replayer 轨迹最大绝对差异 | 0.0 |
+| Replayer 仿真时间绝对差异 | 0.0 |
+| `deterministic` | true |
+
+结论：在当前核验范围内，真实引擎状态推进与动作重放可复现。该结论不覆盖 PPO/MAPPO 训练跨设备逐位一致；训练仍需固定随机源、按协议哈希续训，并在 `run_meta.hardware` 记录设备与 CUDA 信息。更换引擎版本、场景、seed、步数或策略后必须重跑本核验。
 
 ## 5. 运行元数据
 

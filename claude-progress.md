@@ -8,9 +8,9 @@
 - 标准启动路径：`mise run init`
 - 标准验证路径：`mise run verify`（ruff + mypy + 66 项 unit/api 测试通过）
 - 完整测试：`uv run pytest tests -q`（78 项通过，含真实 BlueSky 集成测试）
-- 当前最高优先级未完成功能：`release-001`（优先级 56，in_progress；本地发布物/论文 LaTeX/发布脚本已就绪，剩余外部发布命令需用户在终端执行）；阶段二已完成 `train-001`、`train-002`、`train-006`、`train-003`、`train-007`，下一项为 `train-009`（优先级 62）
+- 当前最高优先级未完成功能：`release-001`（优先级 56，in_progress；本地发布物/论文 LaTeX/发布脚本已就绪，剩余外部发布命令需用户在终端执行）；阶段二已完成 `train-001`、`train-002`、`train-006`、`train-003`、`train-007`、`train-009`，下一项为 `marl-006`（优先级 63）
 - 当前 blocker：工具层安全策略拦截外部发布（`gh repo create`、含 token 的命令），需用户终端执行 `mise run release:github` 与 `ZENODO_TOKEN=... mise run release:zenodo`
-- 阶段二状态：`train-001`（协议）、`train-002`（训练入口与设备）、`train-006`（run_meta 与硬件指纹）、`train-003`（checkpoint/续训/run 隔离）、`train-007`（端到端冒烟）passing；其余 25 项 `not_started`
+- 阶段二状态：`train-001`（协议）、`train-002`（训练入口与设备）、`train-006`（run_meta 与硬件指纹）、`train-003`（checkpoint/续训/run 隔离）、`train-007`（端到端冒烟）、`train-009`（真实引擎确定性）passing；其余 24 项 `not_started`
 
 ## 已完成模块
 
@@ -173,3 +173,18 @@
 - 已记录证据：feature_list.json `train-007` 的 `evidence`
 - 已知风险：报表生成（stats-001/003）尚未实现，落地后需在 `run_smoke.py` 增加报表步骤；无新增 blocker
 - 下一步：`train-009`（真实引擎确定性核验）
+
+### Session 012
+
+- 日期：2026-12-21
+- 本轮目标：完成 `train-009`（真实引擎确定性核验）
+- 已完成 `train-009`（status=passing）：
+  - 新增 `scripts/check_determinism.py`：核验同 seed 同环境 reset、关闭重建后 reset、两次 `RuleBasedPolicy` 独立运行的逐步快照/动作/回报，以及 `Replayer` 重放轨迹与仿真时间
+  - 新增 `results/determinism.json`：真实 BlueSky 引擎 `crossing` / 2 架 / seed=0 / 20 步 / 场景指纹 `60dd248224347abe`；所有差异项为 0.0，`deterministic=true`
+  - `mise.toml` 新增 `exp:determinism` 复跑任务
+  - `docs/decisions.md` 新增 D19 与适用范围：引擎状态推进与动作重放可复现；不覆盖 PPO/MAPPO 训练跨设备逐位一致
+  - `docs/reproducibility.md` 新增 §4.1 核验命令、结果表与解释
+- 运行过的验证：`mise run init` 通过（ruff/mypy/125 项 unit+api）；`mise run exp:determinism` 通过（11.35 s，deterministic=true）；`uv run ruff check scripts/check_determinism.py` 通过；`uv run mypy scripts/check_determinism.py` 通过
+- 已记录证据：feature_list.json `train-009` 的 `evidence`；`results/determinism.json`
+- 已知风险：GPU 上神经网络训练的跨设备逐位一致性未覆盖；正式实验仍需记录 `run_meta.hardware` 与 CUDA 信息
+- 下一步：`marl-006`（训练数值护栏与异常熔断）

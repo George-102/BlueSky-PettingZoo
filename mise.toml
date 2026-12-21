@@ -34,6 +34,10 @@ run = "uv run pytest tests/integration -q -m integration"
 description = "端到端冒烟：协议校验 → 训练 → checkpoint → 中断续训 → 评估 → 汇总与 run_meta 校验（fake 引擎，不依赖 GPU）"
 run = "uv run python scripts/run_smoke.py"
 
+[tasks."exp:determinism"]
+description = "真实 BlueSky 引擎确定性核验：reset、两次独立运行与 Replayer 重放"
+run = "uv run python scripts/check_determinism.py --engine bluesky --steps 20"
+
 [tasks.verify]
 description = "运行基础验证：lint + typecheck + 单元测试 + API 合规"
 run = "uv run ruff check src tests && uv run mypy && uv run pytest tests/unit tests/api -q"

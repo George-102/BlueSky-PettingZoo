@@ -1,6 +1,6 @@
-# BlueSky-PettingZoo 决策记录（D1~D10 与探针修订）
+# BlueSky-PettingZoo 决策记录（D1~D10、D19 与探针修订）
 
-> 本文件记录实施计划 §3 的决策、M0 探针结论与后续修订。任何对 D1~D10 的改动都必须在此留痕。
+> 本文件记录实施计划 §3 的决策、M0 探针结论与后续修订。任何对 D1~D10、D19 的改动都必须在此留痕。
 
 ## 0. 前置决策
 
@@ -69,3 +69,14 @@
   - 奖励默认尺度重平衡：`safety.alpha 1.0→0.05`、`efficiency.scale_delay 60→300`、`scale_xtrack 5000→100000`、`progress.d_max 100000→20000`。原默认下效率项（横向偏离）约占总回报 90%，任务完成（+r_goal）相对每步惩罚可忽略，最优策略退化为原地盘旋。
   - `PPOTrainer` 增加 `reward_scale`（默认 0.02）：训练时缩放奖励以稳定价值回归；评估仍用未缩放的环境奖励。
   - `run_training` 每次 rollout 递增场景种子；E4 训练种子偏移 1000（与评估种子 0..19 不重叠），超参 `epochs=10, minibatch=64, lr=2e-3, rollout=1024, steps=16384`。
+- 2026-12-21（阶段二 train-009）：新增 D19（真实引擎确定性结论），见 §4。
+
+## 4. 阶段二修订（2026-12-21）
+
+| 编号 | 决策 | 结论 | 依据与适用范围 |
+| --- | --- | --- | --- |
+| D19 | 真实 BlueSky 引擎在同一场景指纹与同一种子下可复现 | 成立；当前核验未发现不可消除的随机性来源 | `scripts/check_determinism.py` 对 `crossing` / 2 架 / seed=0 / 20 步 / `RuleBasedPolicy` 核验：同环境两次 reset、关闭后重建 reset、两次独立运行的逐步快照与动作、回报，以及 `Replayer` 重放轨迹与仿真时间，差异均为 0.0；证据见 `results/determinism.json` |
+
+- D19 覆盖范围：真实引擎状态推进、规则策略动作序列、同动作重放。它不证明 PPO/MAPPO 训练本身跨设备逐位一致；训练仍依赖固定 Python/numpy/torch/CUDA 随机源、协议哈希和 checkpoint 续训。
+- D19 的重跑命令为 `mise run exp:determinism`；若更换 `bluesky-simulator` 版本、场景、步数或策略，必须重新核验并覆盖 `results/determinism.json`。
+- 当前核验在 CPU 上完成；GPU 只影响神经网络更新与评估前向，不改变 BlueSky 引擎步进。带 CUDA 设备的正式实验需在 `run_meta.hardware` 中记录 GPU 与 torch 版本。

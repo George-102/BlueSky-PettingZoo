@@ -1383,7 +1383,7 @@
       "area": "train",
       "title": "真实引擎确定性核验",
       "user_visible_behavior": "同一场景指纹与同一种子下，真实 BlueSky 引擎的可复现程度有明确结论并留痕。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "train-003"
       ],
@@ -1393,8 +1393,14 @@
         "若存在不可消除的随机性来源，在 docs/decisions.md 记录并说明对结论的影响。",
         "确定性核验结论写入 docs/reproducibility.md。"
       ],
-      "evidence": [],
-      "notes": "对应计划 §9 验证规范。真实引擎确定性是复现声明的前提。"
+      "evidence": [
+        "scripts/check_determinism.py：真实引擎同环境 reset、重建环境 reset、两次独立运行与 Replayer 重放核验脚本",
+        "results/determinism.json：bluesky/crossing/seed=0/20 steps，reset、逐步快照、动作、回报与重放差异均为 0.0，deterministic=true，wall_time_s=11.35",
+        "mise.toml: exp:determinism 可复跑任务",
+        "docs/decisions.md §4 D19：真实引擎确定性结论与适用范围",
+        "docs/reproducibility.md §4.1：核验命令、结果表与解释"
+      ],
+      "notes": "对应计划 §9 验证规范。D19 覆盖引擎状态推进与动作重放，不覆盖 PPO/MAPPO 训练跨设备逐位一致；更换引擎版本或场景后需重跑。"
     },
     {
       "id": "marl-006",
