@@ -1300,7 +1300,7 @@
       "area": "train",
       "title": "运行元数据与硬件指纹扩展",
       "user_visible_behavior": "每次运行产出的 run_meta 记录协议哈希、依赖版本、git commit、全部种子、shard 信息与硬件指纹（CPU 核数、GPU 型号、torch/CUDA 版本），可据此判断结果可比性。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "train-001",
         "train-002"
@@ -1311,8 +1311,15 @@
         "同一协议重复加载的哈希一致，不同协议哈希不同。",
         "汇总阶段能检测 run_meta 缺失或字段不全并拒绝汇总。"
       ],
-      "evidence": [],
-      "notes": "对应计划 D13/D15。run_meta 是结果可比性与论文复现的唯一元数据来源。"
+      "evidence": [
+        "src/bluesky_pettingzoo/evaluation/run_meta.py：collect_protocol_meta / validate_run_meta / require_run_meta / REQUIRED_META_FIELDS；RunMeta 扩展 protocol/seeds/shard/hardware/overrides（core/types.py）",
+        "run_meta 顶层字段：protocol{name,file,path,sha256,engine,formal}、seeds{train,eval,train_seed_offset,training_scenario_seeds}、shard{index,count}、hardware{device,cpu_count,torch,cuda,cuda_available,gpu}、overrides；config_snapshot.extra 保留 protocol_sha256/hardware/overrides",
+        "runner.run_protocol 写出 run_meta 后调用 require_run_meta 自检：缺失、非法 JSON、字段不全均抛 ValueError 拒绝汇总",
+        "旧 4 字段 run_meta 向后兼容（e1~e5 脚本不受影响）",
+        "tests/unit/test_run_meta.py 11 项通过：字段完整性、哈希稳定与区分、shard 与 overrides 记录、旧格式兼容、缺顶层/子字段检出、非法 shard、缺失文件与截断 JSON、字段不全拒绝、runner 在 run_meta 不完整时拒绝汇总",
+        "mise run verify 通过（ruff、mypy 65 文件、107 项 unit+api 测试）"
+      ],
+      "notes": "对应计划 D13/D15。run_meta 是结果可比性与论文复现的唯一元数据来源。shard 字段当前固定为 0/1，由 train-005 接入真实分片。"
     },
     {
       "id": "train-003",

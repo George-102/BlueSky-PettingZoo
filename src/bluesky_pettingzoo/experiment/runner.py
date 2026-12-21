@@ -19,7 +19,11 @@ from bluesky_pettingzoo.baselines.rule_based import RuleBasedPolicy
 from bluesky_pettingzoo.config.protocol import ExperimentProtocol, RunSpec
 from bluesky_pettingzoo.core.parallel_env import BlueSkyParallelEnv
 from bluesky_pettingzoo.evaluation.evaluator import Evaluator
-from bluesky_pettingzoo.evaluation.run_meta import collect_run_meta, hardware_info, write_run_meta
+from bluesky_pettingzoo.evaluation.run_meta import (
+    collect_protocol_meta,
+    require_run_meta,
+    write_run_meta,
+)
 from bluesky_pettingzoo.marl.ippo import IPPOTrainer
 from bluesky_pettingzoo.marl.mappo import MAPPOTrainer
 from bluesky_pettingzoo.marl.ppo import run_training
@@ -187,13 +191,13 @@ def run_protocol(
         "methods": methods or [],
         "max_runs": max_runs,
     }
-    meta = collect_run_meta(
-        protocol.to_dict(),
-        extra={
-            "protocol_sha256": protocol.sha256(),
-            "hardware": hardware_info(device),
-            "overrides": overrides,
-        },
+    meta = collect_protocol_meta(
+        protocol,
+        device=device,
+        shard_index=0,
+        shard_count=1,
+        overrides=overrides,
     )
     write_run_meta(meta, meta_out)
+    require_run_meta(meta_out)  # 汇总前自检：字段不全或写入失败即抛错
     return payload

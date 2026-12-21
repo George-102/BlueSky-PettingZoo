@@ -8,9 +8,9 @@
 - 标准启动路径：`mise run init`
 - 标准验证路径：`mise run verify`（ruff + mypy + 66 项 unit/api 测试通过）
 - 完整测试：`uv run pytest tests -q`（78 项通过，含真实 BlueSky 集成测试）
-- 当前最高优先级未完成功能：`release-001`（优先级 56，in_progress；本地发布物/论文 LaTeX/发布脚本已就绪，剩余外部发布命令需用户在终端执行）；阶段二已完成 `train-001`、`train-002`，下一项为 `train-006`（优先级 59）
+- 当前最高优先级未完成功能：`release-001`（优先级 56，in_progress；本地发布物/论文 LaTeX/发布脚本已就绪，剩余外部发布命令需用户在终端执行）；阶段二已完成 `train-001`、`train-002`、`train-006`，下一项为 `train-003`（优先级 60）
 - 当前 blocker：工具层安全策略拦截外部发布（`gh repo create`、含 token 的命令），需用户终端执行 `mise run release:github` 与 `ZENODO_TOKEN=... mise run release:zenodo`
-- 阶段二状态：`train-001`（协议 YAML 与校验）、`train-002`（训练入口参数化与设备支持）passing；其余 28 项 `not_started`；`mise run init` 基线已修复（install 任务补 `--extra train --extra plot`）
+- 阶段二状态：`train-001`（协议）、`train-002`（训练入口与设备）、`train-006`（run_meta 与硬件指纹）passing；其余 27 项 `not_started`
 
 ## 已完成模块
 
@@ -128,3 +128,17 @@
 - 已记录证据：feature_list.json `train-002` 的 `evidence`；`docs/perf_baseline.md` 新增“训练更新耗时（train-002）”节
 - 已知风险：本机无 CUDA，`--device cuda` 的真实耗时待带 CUDA 机器实测回填；`mise run init` 仍通过
 - 下一步：`train-006`（运行元数据与硬件指纹扩展）
+
+### Session 009
+
+- 日期：2026-12-21
+- 本轮目标：实现 `train-006`（运行元数据与硬件指纹扩展）
+- 已完成 `train-006`（status=passing）：
+  - `core/types.py` 的 `RunMeta` 增加可选字段 `protocol / seeds / shard / hardware / overrides`
+  - `evaluation/run_meta.py` 新增 `collect_protocol_meta`（协议文件名与哈希、全部种子与训练期场景种子、shard、硬件指纹、overrides）、`validate_run_meta`（问题列表）、`require_run_meta`（缺失/非法 JSON/字段不全抛 ValueError）、`REQUIRED_META_FIELDS`；`write_run_meta` 仅在字段非 None 时写出（旧 4 字段格式保持兼容）
+  - `experiment/runner.py` 改用 `collect_protocol_meta`，写完 run_meta 后 `require_run_meta` 自检，字段不全即拒绝汇总
+  - 新增 `tests/unit/test_run_meta.py` 11 项
+- 运行过的验证：`uv run pytest tests/unit/test_run_meta.py tests/unit/test_runner.py tests/unit/test_protocol.py -q`（41 passed）；`ruff check src tests`（pass）；`uv run mypy`（65 文件 pass）；`uv run pytest tests/unit tests/api -q`（107 passed）
+- 已记录证据：feature_list.json `train-006` 的 `evidence`
+- 已知风险：shard 字段当前固定 0/1，待 train-005 接入真实分片；无新增 blocker
+- 下一步：`train-003`（checkpoint、断点续训与 run 隔离）

@@ -127,6 +127,11 @@ class RunMeta:
     engine_version: str = ""
     platform_version: str = ""
     git_commit: str = ""
+    protocol: dict[str, Any] | None = None
+    seeds: dict[str, Any] | None = None
+    shard: dict[str, Any] | None = None
+    hardware: dict[str, Any] | None = None
+    overrides: dict[str, Any] | None = None
 
 
 @dataclass
