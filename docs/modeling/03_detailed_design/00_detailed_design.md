@@ -2,7 +2,7 @@
 
 **阶段：** 详细设计（Detail Design）
 **输入：** `01_requirements/`（10 张需求模型）、`02_architecture/`（8 张体系结构模型）、[实施计划](../../plans/2026-12-20-bluesky-pettingzoo-plan.md)（D1~D10 决策）
-**输出：** 本文档 + 14 张详细设计 UML 图
+**输出：** 本文档 + 14 张详细设计 UML 图（图 20~33）+ 阶段二新增 5 张（图 41~45，见 §9）
 
 ---
 
@@ -683,3 +683,30 @@ validate(spec):
 | 31 | `31_algorithm_reward.puml` | 奖励计算算法 |
 | 32 | `32_algorithm_lifecycle.puml` | 生命周期与终止判定算法 |
 | 33 | `33_state_engine_adapter.puml` | 引擎适配层状态机 |
+
+---
+
+## 9. 阶段二（真实引擎实验流水线）UML 清单
+
+**输入**：[阶段二计划](../../plans/2026-12-21-real-engine-validation-plan.md)（D11~D18）
+**范围**：只做建模，不含实现；对应 `feature_list.json` 中 `train-001~004`、`marl-005`、`exp-006~008`、`stats-001`、`docs-003`、`release-002`（均为 `not_started`）。
+
+| 图 | 文件 | 内容 |
+| --- | --- | --- |
+| 34 | `../01_requirements/34_use_case_experiment_operator.puml` | 实验操作者与评审者用例 |
+| 35 | `../01_requirements/35_activity_real_engine_training.puml` | 真实引擎训练活动（分片、续训、隔离） |
+| 36 | `../01_requirements/36_activity_statistical_report.puml` | 统计检验与报表活动 |
+| 37 | `../01_requirements/37_state_run_lifecycle.puml` | run 生命周期状态机 |
+| 38 | `../01_requirements/38_sequence_parallel_rollout.puml` | 轨迹级并行采样时序 |
+| 39 | `../02_architecture/39_component_experiment_pipeline.puml` | 实验流水线组件图 |
+| 40 | `../02_architecture/40_deployment_experiment_host.puml` | 实验主机部署图（多核采样 + GPU 更新） |
+| 41 | `41_design_class_experiment_runner.puml` | 协议、编排、续训设计类 |
+| 42 | `42_design_class_parallel_sampler.puml` | 轨迹级采样器设计类（含与旧接口差异） |
+| 43 | `43_design_class_stats_report.puml` | 统计与报表设计类 |
+| 44 | `44_algorithm_checkpoint_resume.puml` | 断点续训算法 |
+| 45 | `45_algorithm_mappo_state_norm.puml` | MAPPO 状态归一化算法 |
+
+**阶段二对既有设计的两处约束（实现时不得违反）：**
+
+1. **采样契约**：`ParallelRolloutSampler` 现有 worker 只回传 episode 摘要且动作为 `argmax`，不能用于 PPO 训练；轨迹级采样必须回传 `obs_own / obs_neighbors / obs_neighbor_mask / state / actions / logp / values / rewards / terminations / truncations / valid` 与末尾 `V(s_next)`，并使用随机采样（见 D12、图 42）。
+2. **状态维度**：`env.state()` 维度为 `1 + 13N`，`N` 由构造时的 `n_aircraft` 决定且 `reset()` 不改变；密度泛化会改变 MAPPO 集中式 Critic 的输入维度，主表只报 IPPO / Rule / Random，MAPPO 单列并标注 `state_dim_mismatch`（见 D18、图 45）。

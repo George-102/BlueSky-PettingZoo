@@ -1,0 +1,77 @@
+@startuml 40_deployment_experiment_host
+title 部署图：实验主机（多核 CPU 采样 + GPU 更新）
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+
+node "实验主机 Win11" {
+  node "CPU 多核" {
+    node "编排进程" {
+      component "协议加载与调度" as Orch
+    }
+    node "run 子进程 1" {
+      component "训练器" as T1
+      component "采样 worker 组" as S1
+      component "BlueSky 实例" as B1
+    }
+    node "run 子进程 2" {
+      component "训练器" as T2
+      component "采样 worker 组" as S2
+      component "BlueSky 实例" as B2
+    }
+    node "run 子进程 n" {
+      component "训练器" as Tn
+      component "采样 worker 组" as Sn
+      component "BlueSky 实例" as Bn
+    }
+  }
+
+  node "GPU RTX 5060 CUDA" {
+    component "PPO 更新 actor critic" as Upd
+  }
+}
+
+node "本地存储" {
+  artifact "protocols/*.yaml 与 sha256" as Proto
+  artifact "runs/<exp>/<scenario>/<method>/seed<k>/" as Runs
+  artifact "checkpoint.pt" as CKPT
+  artifact "results/*.json" as Res
+  artifact "results/tables/*" as Tab
+  artifact "figures/*.png" as Fig
+  artifact "run.log" as Log
+}
+
+Orch --> Proto : 读取
+Orch --> T1 : 调度
+Orch --> T2 : 调度
+Orch --> Tn : 调度
+T1 --> Upd
+T2 --> Upd
+Tn --> Upd
+S1 --> B1
+S2 --> B2
+Sn --> Bn
+T1 --> Runs
+T2 --> Runs
+Tn --> Runs
+Runs --> CKPT
+Runs --> Log
+Orch --> Res : 汇总
+Res --> Tab : stats.py
+Tab --> Fig : report.py
+
+note bottom of B1
+  单进程单实例
+  worker 之间与 run 之间不共享引擎状态
+end note
+
+note right of Upd
+  仅 PPO 更新与评估前向使用 GPU
+  采样与评估 rollout 在 CPU
+  必须实测 GPU 与 CPU 更新耗时并如实记录
+end note
+
+note bottom of Runs
+  每个 run 独立目录
+  原子写入 避免半截文件
+end note
+@enduml

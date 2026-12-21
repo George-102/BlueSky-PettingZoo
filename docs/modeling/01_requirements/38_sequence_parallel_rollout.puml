@@ -1,0 +1,37 @@
+@startuml 38_sequence_parallel_rollout
+title 时序图：轨迹级多进程采样与 PPO 更新
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+
+participant "主进程 Trainer" as T
+participant "参数广播" as B
+participant "Worker 1" as W1
+participant "Worker N" as WN
+participant "RolloutBuffer" as Buf
+participant "设备 CPU 或 CUDA" as Dev
+
+T -> B : 导出 actor 与 critic 的 CPU state_dict
+B -> W1 : 下发参数 场景配置 种子 steps
+B -> WN : 下发参数 场景配置 种子 steps
+
+par worker 并行采集
+  W1 -> W1 : 构造独立 BlueSkyParallelEnv 与 BlueSky 实例
+  W1 -> W1 : reset(seed + worker_idx)
+  loop 直到 steps 用尽或 episode 结束
+    W1 -> W1 : select_actions 随机采样并计算 logp 与 value
+    W1 -> W1 : env.step(actions)
+    W1 -> W1 : 记录 obs actions logp value reward term trunc valid state
+  end
+  W1 --> T : 回传轨迹数组与末尾 V(s_next)
+else
+  WN -> WN : 同上（不同种子）
+  WN --> T : 回传轨迹数组与末尾 V(s_next)
+end
+
+T -> Buf : 按时间顺序拼接轨迹
+T -> Buf : compute_gae(gamma, lam)（跨 worker 边界用末尾 V(s_next) bootstrap）
+T -> Dev : minibatch 前向与反向更新
+Dev --> T : 损失 价值损失 熵
+T -> T : 更新状态归一化统计（仅训练期）
+T -> T : 写入 progress.json 并按间隔写 checkpoint.pt
+@enduml

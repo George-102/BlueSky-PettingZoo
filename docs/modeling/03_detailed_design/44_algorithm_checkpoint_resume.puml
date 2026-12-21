@@ -1,0 +1,52 @@
+@startuml 44_algorithm_checkpoint_resume
+title 算法流程：断点续训
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+
+start
+:输入 run 目录与协议片段;
+:读取 progress.json;
+
+if (progress.json 不存在?) then (是)
+  :初始化环境 网络 优化器 归一化统计 RNG;
+  :done_rollouts = 0 且 done_steps = 0;
+else (否)
+  if (status == done?) then (是)
+    :跳过该 run;
+    stop
+  endif
+
+  :加载 checkpoint.pt（模型 优化器 归一化统计 RNG）;
+  :done_rollouts 与 done_steps 取自 progress.json;
+
+  if (checkpoint 与 progress 不一致?) then (是)
+    :标记 failed 并记录原因;
+    stop
+  endif
+endif
+
+:写出 config.json 与 run.log 头部;
+
+repeat
+  :n = min(rollout_steps, total_steps - done_steps);
+  :seed = train_seed_offset + train_seed + rollout_idx;
+  :按 worker 数采集轨迹并拼接;
+  :compute_gae(gamma, lam);
+  :update(buffer, epochs) 在 device 上执行;
+  :更新归一化统计（仅训练期）;
+  :done_rollouts 加一 且 done_steps 加 n;
+  :追加训练指标到 history;
+  :原子写入 progress.json;
+
+  if (达到 checkpoint 间隔?) then (是)
+    :原子写入 checkpoint.pt;
+  endif
+repeat while (done_steps < total_steps?) is (是)
+->否;
+
+:冻结归一化统计;
+:在固定评估种子集上评估;
+:写出 eval.json 与 train_history.json;
+:progress.status = done 并原子写入;
+stop
+@enduml

@@ -1,0 +1,38 @@
+@startuml 36_activity_statistical_report
+title 活动图：统计检验与报表生成
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+
+start
+:读取结果 JSON 与协议文件;
+:校验 run 完整性（数量 状态 种子 协议哈希）;
+
+if (存在缺失或失败的 run?) then (是)
+  :列出缺失项并以非零码退出;
+  stop
+endif
+
+:第一步聚合：训练种子内对评估种子取均值;
+:第二步聚合：跨训练种子计算 mean std min max;
+:按评估种子配对做 bootstrap 计算 95% 置信区间;
+:对方法两两做配对 Wilcoxon 检验;
+:用 Holm 方法校正 p 值;
+:计算效应量（均值差 与 Cliff delta）;
+
+:生成主结果表（安全类与效率类指标）;
+:生成显著性表;
+:生成泛化退化表;
+:生成保真度与迁移落差表;
+:生成图表（学习曲线 安全效率散点 泛化热力图）;
+
+:从 JSON 重新计算表内每个数字并逐格比对;
+
+if (完全一致?) then (否)
+  :报出不一致单元格并以非零码退出;
+  stop
+endif
+
+:写出 results/tables 与 figures;
+:更新实验日志中的结论段落;
+stop
+@enduml

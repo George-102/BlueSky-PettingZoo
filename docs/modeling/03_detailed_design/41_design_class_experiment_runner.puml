@@ -1,0 +1,131 @@
+@startuml 41_design_class_experiment_runner
+title 详细设计类图：实验协议与编排
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+class ExperimentProtocol {
+  +name : str
+  +engine : str
+  +scenarios : list[ScenarioEntry]
+  +methods : list[str]
+  +train_seeds : list[int]
+  +eval_seeds : list[int]
+  +train_steps_by_scenario : dict
+  +rollout_steps : int
+  +trainer : dict
+  +device : str
+  +workers : int
+  +out_root : str
+  --
+  +from_yaml(path) : ExperimentProtocol
+  +validate() : None
+  +sha256() : str
+  +expand_runs() : list[RunSpec]
+}
+
+class ScenarioEntry {
+  +name : str
+  +n_aircraft : int
+  +overrides : dict
+}
+
+class RunSpec {
+  +exp : str
+  +scenario : str
+  +method : str
+  +seed : int
+  +train_steps : int
+  +device : str
+  +workers : int
+  --
+  +run_dir(root) : Path
+  +key() : str
+}
+
+class RunPlan {
+  +runs : list[RunSpec]
+  +shard_index : int
+  +shard_count : int
+  --
+  +select() : list[RunSpec]
+}
+
+class ExperimentRunner {
+  +protocol : ExperimentProtocol
+  +resume : bool
+  +max_retries : int
+  --
+  +run() : dict
+  +run_one(spec) : RunResult
+  +aggregate(results) : dict
+}
+
+class RunProcess {
+  +spec : RunSpec
+  +status : str
+  --
+  +start() : None
+  +wait() : int
+  +kill() : None
+}
+
+class CheckpointManager {
+  +path : Path
+  --
+  +save(state) : None
+  +load() : dict
+  +atomic_write(path, payload) : None
+}
+
+class ProgressRecord {
+  +status : str
+  +done_rollouts : int
+  +done_steps : int
+  +history : list[dict]
+  +attempts : int
+  --
+  +to_json() : dict
+  +from_json(path) : ProgressRecord
+}
+
+class RunResult {
+  +spec : RunSpec
+  +metrics : dict
+  +training_history : list[dict]
+  +wall_time : float
+  +status : str
+  --
+  +to_json() : dict
+}
+
+ExperimentProtocol *-- ScenarioEntry
+ExperimentProtocol ..> RunSpec : expand_runs
+RunPlan *-- RunSpec
+ExperimentRunner *-- ExperimentProtocol
+ExperimentRunner *-- RunPlan
+ExperimentRunner --> RunProcess
+ExperimentRunner --> RunResult
+RunProcess --> CheckpointManager
+RunProcess --> ProgressRecord
+RunResult ..> ProgressRecord
+
+note right of ExperimentProtocol
+  validate 必须断言：
+  engine 合法且正式目录禁止 fake
+  训练种子与评估种子不相交
+  预算与超参为正
+  n_aircraft 不超过 id_pool_capacity
+end note
+
+note bottom of CheckpointManager
+  保存内容：模型 优化器 归一化统计 RNG 状态
+  一律临时文件加原子重命名
+end note
+
+note bottom of ExperimentRunner
+  --resume 时跳过 done
+  failed 按 max_retries 重试
+  汇总只接受 done 状态
+end note
+@enduml

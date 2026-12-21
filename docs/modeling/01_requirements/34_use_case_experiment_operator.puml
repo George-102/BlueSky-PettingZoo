@@ -1,0 +1,54 @@
+@startuml 34_use_case_experiment_operator
+title 用例图：真实引擎实验操作者与评审者
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+
+left to right direction
+
+actor "实验操作者" as Operator
+actor "评审者" as Reviewer
+
+rectangle "真实引擎实验流水线" {
+  usecase "编写实验协议 YAML" as UC1
+  usecase "校验协议与种子隔离" as UC2
+  usecase "启动训练（分片 多进程）" as UC3
+  usecase "断点续训" as UC4
+  usecase "固定种子评估" as UC5
+  usecase "算法对比与统计检验" as UC6
+  usecase "泛化实验" as UC7
+  usecase "保真度与迁移实验" as UC8
+  usecase "生成报表与图表" as UC9
+  usecase "归档结果与元数据" as UC10
+  usecase "复核结果与证据链" as UC11
+}
+
+Operator --> UC1
+Operator --> UC2
+Operator --> UC3
+Operator --> UC4
+Operator --> UC5
+Operator --> UC6
+Operator --> UC7
+Operator --> UC8
+Operator --> UC9
+Operator --> UC10
+Reviewer --> UC9
+Reviewer --> UC11
+
+UC3 .> UC2 : <<include>>
+UC4 .> UC3 : <<extend>>
+UC6 .> UC5 : <<include>>
+UC9 .> UC6 : <<include>>
+UC10 .> UC9 : <<include>>
+
+note bottom of UC2
+  协议必须声明：引擎 场景 方法 训练种子
+  评估种子 训练预算 设备 worker 数
+  训练种子与评估种子不得重叠（脚本断言）
+end note
+
+note bottom of UC11
+  证据链：协议文件与哈希 + run_meta
+  + run 目录 + 结果 JSON + 报表 + 图表 + 日志 + git commit
+end note
+@enduml

@@ -8,8 +8,9 @@
 - 标准启动路径：`mise run init`
 - 标准验证路径：`mise run verify`（ruff + mypy + 66 项 unit/api 测试通过）
 - 完整测试：`uv run pytest tests -q`（78 项通过，含真实 BlueSky 集成测试）
-- 当前最高优先级未完成功能：`release-001`（in_progress；本地发布物/论文 LaTeX/发布脚本已就绪，剩余外部发布命令需用户在终端执行）
+- 当前最高优先级未完成功能：`release-001`（优先级 56，in_progress；本地发布物/论文 LaTeX/发布脚本已就绪，剩余外部发布命令需用户在终端执行）；其后为阶段二 `train-001`（优先级 57，共 30 项 `not_started`，优先级 57~86，见 `docs/plans/2026-12-21-real-engine-validation-plan.md` §7）
 - 当前 blocker：工具层安全策略拦截外部发布（`gh repo create`、含 token 的命令），需用户终端执行 `mise run release:github` 与 `ZENODO_TOKEN=... mise run release:zenodo`
+- 阶段二状态：计划、12 张 UML（图 34~45）与 30 项任务登记已完成，实现未开始
 
 ## 已完成模块
 
@@ -71,3 +72,27 @@
   - 分支改名为 `main`；标签 `v0.1.0` 指向最终提交；归档包 206 文件
 - 验证：ruff 通过、mypy 62 文件通过、论文 missing_chars=0
 - 已知风险：外部发布被工具层安全策略拦截，需用户终端执行两条发布命令
+
+### Session 006
+
+- 日期：2026-12-21
+- 本轮目标：规划阶段二（真实 BlueSky 引擎上的完整实验验证流水线），产出计划、UML 与任务登记；不写实现代码
+- 已完成：
+  - `docs/plans/2026-12-21-real-engine-validation-plan.md`：现状核查、目标与非目标（含 P1 可选扩展）、D11~D18 决策、目标架构与目录、实验协议（Tier A/B/C 预算与墙钟估算）、E7/E8 设计、统计口径、M8~M12 里程碑、任务映射、R11~R19 风险、验证规范、遗留一致性问题
+  - 12 张 UML（图 34~45）：用例、活动、状态、时序、组件、部署、类图、算法
+  - `docs/modeling/03_detailed_design/00_detailed_design.md` 新增 §9（阶段二 UML 清单与两条实现约束）
+  - `feature_list.json` 新增 11 项 `not_started`（`train-001~004`、`marl-005`、`exp-006~008`、`stats-001`、`docs-003`、`release-002`），优先级 57~67
+- 运行过的验证：PlantUML `checkonly` 44/44 通过（32 张既有 + 12 张新增）；`feature_list.json` JSON 解析通过（67 项、无重复 ID）。本轮无代码改动，未跑 pytest
+- 已记录证据：上述文件
+- 已知风险：真实引擎吞吐与收敛性未验证（R11/R14）；GPU 预期无实质加速（R13）；3 训练种子统计功效有限（R17）
+- 未提交改动提醒：工作区另有用户未提交的 `AGENTS.md`（目录结构说明，其中 `docs/plan` 应为 `docs/plans`）、`pyproject.toml`（新增 `compare` extra：bluesky-gym、stable-baselines3）、`uv.lock`
+- 下一步：`train-001`（协议 YAML 与校验），先写拒绝用例测试再实现
+
+### Session 006 补充（同日，按用户要求细化任务分解）
+
+- 目标：把阶段二整体目标拆成可独立验证的任务写入 `feature_list.json`
+- 已完成：
+  - `feature_list.json` 阶段二任务由 11 项扩展为 **30 项**（优先级 57~86，全部 `not_started`），新增 `train-005~009`、`marl-006~007`、`exp-009~012`、`stats-002~004`、`docs-004~005`、`paper-002~003`、`release-003`；原 11 项按执行顺序重排优先级并更新依赖
+  - `docs/plans/2026-12-21-real-engine-validation-plan.md` §7 改为 30 行任务表（含 DoD、依赖主干、关键路径），§10 任务登记同步
+- 运行过的验证：脚本校验通过——ID 无重复、优先级 1~86 连续且唯一、依赖全部存在且指向更早优先级、状态取值合法、字段齐全；JSON 往返字节一致（重排未引入格式漂移）
+- 备注：`exp-008` 收窄为 E8-a/b，E8-c 迁移实验拆为 `exp-011`；`exp-012`（真实引擎消融）标为可选 P2

@@ -1,0 +1,36 @@
+@startuml 45_algorithm_mappo_state_norm
+title 算法流程：MAPPO 集中式 Critic 状态归一化
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+
+start
+:初始化 RunningMeanStd（逐维 mean var count）;
+note right
+  开关 critic_state_norm
+  关闭时行为与 v0.1.0 完全一致
+  用于修复前后对照
+end note
+
+repeat
+  :采集轨迹并写入 buffer.state（原始全局状态）;
+
+  if (处于训练阶段?) then (是)
+    :用本 rollout 的有效样本更新 mean 与 var;
+    :norm_state = clip((state - mean) / sqrt(var + eps), -10, 10);
+  else (否)
+    :使用冻结的 mean 与 var;
+    :norm_state = clip((state - mean) / sqrt(var + eps), -10, 10);
+  endif
+
+  :CentralizedCritic(norm_state) 输出 V(s);
+  :values 写入 buffer 并参与 GAE;
+  :PPO 更新时 critic 前向同样使用 norm_state;
+  :记录归一化前后的价值损失与回报;
+repeat while (未达到训练步数上限?) is (是)
+->否;
+
+:将 mean var count 随 checkpoint 保存;
+:评估阶段固定使用训练期统计量;
+:写出 mappo 与 mappo_norm 的对照结果;
+stop
+@enduml

@@ -1,0 +1,100 @@
+@startuml 43_design_class_stats_report
+title 详细设计类图：统计检验与报表
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+class EpisodeRecord {
+  +scenario : str
+  +method : str
+  +train_seed : int
+  +eval_seed : int
+  +metrics : dict
+}
+
+class RunSummary {
+  +scenario : str
+  +method : str
+  +train_seed : int
+  +metrics : dict
+  --
+  +from_episodes(records) : RunSummary
+}
+
+class GroupAggregate {
+  +scenario : str
+  +method : str
+  +n_train_seeds : int
+  +mean : dict
+  +std : dict
+  +min : dict
+  +max : dict
+  --
+  +from_runs(summaries) : GroupAggregate
+}
+
+class BootstrapCI {
+  +n_resamples : int
+  +rng_seed : int
+  --
+  +ci(values, alpha) : tuple[float, float]
+}
+
+class PairedTest {
+  +method : str
+  --
+  +wilcoxon(a, b) : float
+  +holm(p_values) : list[float]
+}
+
+class EffectSize {
+  --
+  +mean_diff(a, b) : float
+  +cliffs_delta(a, b) : float
+  +cohens_d(a, b) : float
+}
+
+class ResultTable {
+  +rows : list[dict]
+  +columns : list[str]
+  --
+  +to_markdown() : str
+  +to_csv(path) : None
+}
+
+class ReportBuilder {
+  +results : dict
+  --
+  +build_main_table() : ResultTable
+  +build_significance_table() : ResultTable
+  +build_generalization_table() : ResultTable
+  +build_fidelity_table() : ResultTable
+  +build_figures(out_dir) : list[Path]
+  +verify_consistency() : None
+}
+
+EpisodeRecord ..> RunSummary
+RunSummary ..> GroupAggregate
+GroupAggregate ..> BootstrapCI
+GroupAggregate ..> PairedTest
+GroupAggregate ..> EffectSize
+ReportBuilder --> GroupAggregate
+ReportBuilder --> ResultTable
+
+note right of RunSummary
+  两级聚合第一步：
+  先在训练种子内对评估种子取均值
+  禁止把 3x10 个 episode 当作独立样本
+end note
+
+note bottom of PairedTest
+  按评估种子配对
+  多方法多指标用 Holm 校正
+  不显著结果照报
+end note
+
+note bottom of ReportBuilder
+  verify_consistency 逐格重算并比对
+  不一致即以非零码退出
+end note
+@enduml

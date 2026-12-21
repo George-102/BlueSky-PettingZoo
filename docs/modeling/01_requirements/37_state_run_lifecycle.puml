@@ -1,0 +1,35 @@
+@startuml 37_state_run_lifecycle
+title 状态图：单个 run 的生命周期
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+
+[*] --> Pending
+
+Pending --> Running : 调度器分配
+Running --> Checkpointed : 到达 checkpoint 间隔（原子写入）
+Checkpointed --> Running : 继续训练
+Running --> Evaluating : 训练步数达标
+Evaluating --> Done : 评估完成并写出 eval.json
+Running --> Failed : 异常退出或超时
+Checkpointed --> Failed : 加载或校验失败
+Evaluating --> Failed : 评估异常
+Failed --> Pending : 重试次数未超限
+Failed --> Abandoned : 重试次数超限
+Done --> [*]
+Abandoned --> [*]
+
+note right of Checkpointed
+  checkpoint.pt 含模型 优化器 归一化统计 RNG 状态
+  progress.json 记录已完成 rollout 序号与训练历史
+end note
+
+note right of Done
+  --resume 时直接跳过
+  汇总阶段只接受 done 状态
+end note
+
+note bottom of Failed
+  run.log 保留异常栈
+  单个 run 失败不影响其他 run
+end note
+@enduml

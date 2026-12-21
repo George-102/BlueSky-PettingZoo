@@ -1,0 +1,70 @@
+@startuml 39_component_experiment_pipeline
+title 组件图：真实引擎实验流水线
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+
+component "协议加载与校验" as Proto
+component "实验编排器" as Runner
+component "run 子进程" as RunProc
+component "轨迹级采样器" as Sampler
+component "PPOTrainer" as Trainer
+component "状态归一化" as Norm
+component "RolloutBuffer" as Buf
+component "Evaluator" as Eval
+component "SafetyMonitor" as Safety
+component "统计聚合" as Stats
+component "报表生成" as Report
+component "产物存储" as Store
+component "BlueSkyParallelEnv" as Env
+component "BlueSkyAdapter" as Adapter
+
+() "ExperimentProtocol" as IProto
+() "RunPlan" as IPlan
+() "TrajectoryBatch" as ITraj
+() "MetricsSink" as ISink
+() "ResultTable" as ITable
+
+Proto ..> IProto
+Runner ..> IProto
+Runner ..> IPlan
+RunProc ..> IPlan
+
+RunProc --> Sampler
+RunProc --> Trainer
+Sampler ..> ITraj
+ITraj -- Buf
+Trainer --> Buf
+Trainer --> Norm
+Trainer --> Eval
+Eval --> Safety
+Eval ..> ISink
+Env ..> ISink
+
+RunProc --> Env
+Env --> Adapter
+
+Runner --> Store : 汇总结果与元数据
+Stats ..> ITable
+Report ..> ITable
+Stats --> Store : 读取结果 JSON
+Report --> Store : 写出表与图
+
+note right of IProto
+  引擎 场景 方法 训练种子 评估种子
+  预算 rollout 超参 设备 worker
+  协议哈希随 run_meta 归档
+end note
+
+note bottom of ITraj
+  obs_own obs_neighbors obs_neighbor_mask state
+  actions logp values rewards
+  terminations truncations valid
+  末尾 V(s_next) 用于跨 worker bootstrap
+end note
+
+note bottom of Runner
+  分片调度（--shard i/n）
+  续训（--resume）跳过 done
+  失败重试与 run 隔离
+end note
+@enduml

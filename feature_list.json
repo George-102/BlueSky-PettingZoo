@@ -1242,6 +1242,599 @@
         "scripts/verify_release.py + mise run release:verify：校验 remote/标签/Release 附件/DOI，通过后自动置 passing"
       ],
       "notes": "本地发布物、论文 LaTeX/PDF、发布说明、归档包、标签与发布脚本均已就绪；`mise run release:verify` 可一键校验并收尾。外部发布命令（release:github / release:zenodo）被工具层安全策略拦截，需用户在终端执行。"
+    },
+    {
+      "id": "train-001",
+      "priority": 57,
+      "area": "train",
+      "title": "实验协议 YAML 与校验",
+      "user_visible_behavior": "实验以协议文件声明引擎、场景、方法、训练/评估种子、预算、设备与 worker 数；非法协议在启动前被拒绝并给出原因，合法协议产出稳定哈希并写入 run_meta。",
+      "status": "not_started",
+      "depends_on": [],
+      "verification": [
+        "experiments/protocols/*.yaml 可被加载，协议哈希稳定（重复加载一致）。",
+        "缺字段、非法引擎、预算或超参非正、n_aircraft 超过 id_pool_capacity 的协议被拒绝并给出明确原因。",
+        "训练种子与评估种子集合相交时校验失败。",
+        "engine 为 fake 的协议不得写入正式结果目录。",
+        "新增单元测试覆盖上述拒绝用例，mise run verify 通过。"
+      ],
+      "evidence": [],
+      "notes": "阶段二入口任务（docs/plans/2026-12-21-real-engine-validation-plan.md §7/§9）。不改动现有 e4/e5 行为。"
+    },
+    {
+      "id": "train-002",
+      "priority": 58,
+      "area": "train",
+      "title": "训练入口参数化与设备支持",
+      "user_visible_behavior": "训练与评估可通过 --engine/--device/--protocol 指定真实引擎与 GPU；旧 CLI（e4_marl.py --full、e5_ablation.py）行为保持不变。",
+      "status": "not_started",
+      "depends_on": [
+        "train-001"
+      ],
+      "verification": [
+        "experiments/run_protocol.py 可按协议启动真实引擎训练；--device cpu 与 --device cuda 均可运行。",
+        "PPOTrainer 的 device 贯通到更新与评估前向，采样 worker 保持 CPU。",
+        "e4_marl.py 与 e5_ablation.py 迁移后旧命令行的输出结构不变（回归测试）。",
+        "run_meta 含 device、torch 版本、CUDA 版本与 GPU 型号。",
+        "实测并记录 CPU 与 GPU 的更新耗时对比，写入 docs/perf_baseline.md。"
+      ],
+      "evidence": [],
+      "notes": "对应计划 D11/D13。GPU 预期无实质加速（网络为 [64,64] MLP），必须如实记录实测结果。"
+    },
+    {
+      "id": "train-006",
+      "priority": 59,
+      "area": "train",
+      "title": "运行元数据与硬件指纹扩展",
+      "user_visible_behavior": "每次运行产出的 run_meta 记录协议哈希、依赖版本、git commit、全部种子、shard 信息与硬件指纹（CPU 核数、GPU 型号、torch/CUDA 版本），可据此判断结果可比性。",
+      "status": "not_started",
+      "depends_on": [
+        "train-001",
+        "train-002"
+      ],
+      "verification": [
+        "run_meta 含协议文件名与哈希、shard 索引与总数、全部训练与评估种子。",
+        "硬件指纹含 CPU 核数、GPU 型号、torch 版本与 CUDA 版本；无 GPU 时明确记录 cpu。",
+        "同一协议重复加载的哈希一致，不同协议哈希不同。",
+        "汇总阶段能检测 run_meta 缺失或字段不全并拒绝汇总。"
+      ],
+      "evidence": [],
+      "notes": "对应计划 D13/D15。run_meta 是结果可比性与论文复现的唯一元数据来源。"
+    },
+    {
+      "id": "train-003",
+      "priority": 60,
+      "area": "train",
+      "title": "checkpoint、断点续训与 run 隔离",
+      "user_visible_behavior": "每个 run 在独立子进程与独立目录中运行；中断后 --resume 续跑，已完成 run 被跳过，失败 run 按上限重试。",
+      "status": "not_started",
+      "depends_on": [
+        "train-002",
+        "train-006"
+      ],
+      "verification": [
+        "run 目录包含 config.json、progress.json、checkpoint.pt、train_history.json、eval.json、run.log。",
+        "人为中断后 --resume 续跑，done_steps 连续且训练历史与不中断版本一致（差异来源需在文档声明）。",
+        "status 为 done 的 run 在 --resume 时被跳过；failed run 按 max_retries 重试，超限标记为 abandoned。",
+        "所有写入为临时文件加原子重命名，中断不产生半截文件。",
+        "单个 run 失败不影响其他 run；汇总阶段拒绝非 done 状态。"
+      ],
+      "evidence": [],
+      "notes": "对应计划 D14、图 37、图 44。"
+    },
+    {
+      "id": "train-007",
+      "priority": 61,
+      "area": "train",
+      "title": "冒烟协议与端到端冒烟任务",
+      "user_visible_behavior": "存在一条分钟级、CI 可跑的冒烟协议与 mise 任务，覆盖协议加载、训练、续训、评估、汇总与报表全链路。",
+      "status": "not_started",
+      "depends_on": [
+        "train-003"
+      ],
+      "verification": [
+        "experiments/protocols/smoke.yaml 使用 fake 引擎与极小预算，mise run exp:smoke 在数分钟内完成。",
+        "冒烟链路覆盖：协议校验、run 启动、checkpoint 写入、中断续训、评估、汇总、报表生成。",
+        "冒烟产物写入独立目录，不污染正式 results。",
+        "冒烟任务不依赖 GPU，且可在 CI 中运行。"
+      ],
+      "evidence": [],
+      "notes": "对应计划 §4.3。冒烟链路是后续所有真实引擎任务的回归网。"
+    },
+    {
+      "id": "train-009",
+      "priority": 62,
+      "area": "train",
+      "title": "真实引擎确定性核验",
+      "user_visible_behavior": "同一场景指纹与同一种子下，真实 BlueSky 引擎的可复现程度有明确结论并留痕。",
+      "status": "not_started",
+      "depends_on": [
+        "train-003"
+      ],
+      "verification": [
+        "同 seed 两次 reset 后初始快照逐位一致，或差异被记录并解释。",
+        "同动作序列重放（Replayer）在真实引擎上的轨迹误差有量化结果。",
+        "若存在不可消除的随机性来源，在 docs/decisions.md 记录并说明对结论的影响。",
+        "确定性核验结论写入 docs/reproducibility.md。"
+      ],
+      "evidence": [],
+      "notes": "对应计划 §9 验证规范。真实引擎确定性是复现声明的前提。"
+    },
+    {
+      "id": "marl-006",
+      "priority": 63,
+      "area": "marl",
+      "title": "训练数值护栏与异常熔断",
+      "user_visible_behavior": "训练出现 nan/inf、损失发散或梯度爆炸时，run 被标记为 failed 并保留现场，而不是静默产出无效结果。",
+      "status": "not_started",
+      "depends_on": [
+        "train-002"
+      ],
+      "verification": [
+        "对 loss、value、advantages、returns、entropy 做有限性断言，触发即中止该 run 并记录现场。",
+        "梯度范数与裁剪前后数值被记录到训练历史。",
+        "奖励缩放与观测归一化越界统计被记录。",
+        "熔断后的 run 状态为 failed，可按重试策略重跑，不进入汇总。"
+      ],
+      "evidence": [],
+      "notes": "对应计划 R14/R15。避免无效 run 混入统计与报表。"
+    },
+    {
+      "id": "marl-005",
+      "priority": 64,
+      "area": "marl",
+      "title": "MAPPO 集中式 Critic 状态归一化与前后对照",
+      "user_visible_behavior": "MAPPO 的集中式 Critic 使用归一化后的全局状态；开关可关闭以复现 v0.1.0 行为，并产出修复前后对照结果。",
+      "status": "not_started",
+      "depends_on": [
+        "train-002"
+      ],
+      "verification": [
+        "RunningMeanStd 仅在训练期更新，评估与推理使用冻结统计量。",
+        "mean/var/count 随 checkpoint 保存与加载，加载后评估结果一致。",
+        "归一化输出 clip 到 [-10, 10]，无 nan/inf。",
+        "critic_state_norm 关闭时行为与 v0.1.0 一致。",
+        "同协议同样子下 mappo 与 mappo_norm 的对照结果写入 results 与 docs/experiment_log.md（正负结果均记录）。"
+      ],
+      "evidence": [],
+      "notes": "对应计划 D17、图 45。"
+    },
+    {
+      "id": "marl-007",
+      "priority": 65,
+      "area": "marl",
+      "title": "评估路径与训练路径一致性",
+      "user_visible_behavior": "评估与训练使用同一动作掩码语义与同一策略参数来源；checkpoint 加载后的评估结果可复现。",
+      "status": "not_started",
+      "depends_on": [
+        "train-003",
+        "marl-005"
+      ],
+      "verification": [
+        "评估使用确定性动作选择，训练使用随机采样，两者的掩码处理一致。",
+        "评估时状态归一化统计冻结（若启用）。",
+        "同一 checkpoint 在固定评估种子集上两次评估结果一致。",
+        "评估设备与训练设备不同（cpu 与 cuda）时指标差异在容差内并有记录。"
+      ],
+      "evidence": [],
+      "notes": "对应计划 D13/D17。评估口径不一致会让方法对比失真。"
+    },
+    {
+      "id": "train-005",
+      "priority": 66,
+      "area": "train",
+      "title": "run 级分片调度与并发控制",
+      "user_visible_behavior": "实验可按 --shard i/n 分片并行执行多个 run，并发数受配置约束，run 之间互不干扰。",
+      "status": "not_started",
+      "depends_on": [
+        "train-003"
+      ],
+      "verification": [
+        "同一协议以不同 shard 运行，run 集合不重不漏（并集等于全量，交集为空）。",
+        "并发上限可配置；超过 CPU 核数时给出警告或拒绝。",
+        "分片运行与单进程串行运行的结果集合一致（run 键相同）。",
+        "任一 shard 失败不影响其他 shard；重跑该 shard 可续训。"
+      ],
+      "evidence": [],
+      "notes": "对应计划 D12。run 级并行是墙钟预算的主要手段，优先于轨迹级采样。"
+    },
+    {
+      "id": "train-004",
+      "priority": 67,
+      "area": "train",
+      "title": "轨迹级多进程采样",
+      "user_visible_behavior": "单个 run 内部可多进程并行采样；worker 回传完整轨迹，主进程统一计算 GAE 后更新，吞吐加速比可测。",
+      "status": "not_started",
+      "depends_on": [
+        "train-003"
+      ],
+      "verification": [
+        "worker 回传 obs_own/obs_neighbors/obs_neighbor_mask/state/actions/logp/values/rewards/terminations/truncations/valid 与末尾 V(s_next)，形状与 dtype 正确。",
+        "worker 动作为随机采样，与 select_actions 一致（不得使用 argmax）。",
+        "跨 worker 边界使用末尾 V(s_next) 做 bootstrap，GAE 与单进程采集等价。",
+        "n_workers=1 与单进程采集结果一致；n_workers=2/4/8 的吞吐与加速比实测并记录。",
+        "worker 异常退出时主进程可重试该分片。"
+      ],
+      "evidence": [],
+      "notes": "对应计划 D12、图 38、图 42。现有 ParallelRolloutSampler 只回传 episode 摘要且动作为 argmax，保留为仅评估用接口。"
+    },
+    {
+      "id": "train-008",
+      "priority": 68,
+      "area": "train",
+      "title": "长跑稳健性与资源守护",
+      "user_visible_behavior": "长时运行中 worker 异常、内存增长或单 run 超时可被检测并处置，不影响其他 run 与最终汇总。",
+      "status": "not_started",
+      "depends_on": [
+        "train-004",
+        "train-005"
+      ],
+      "verification": [
+        "单 run 步数上限与超时守护生效，超限标记 failed 并保留 run.log。",
+        "worker 异常退出可被检测并重试该分片，重试次数有上限。",
+        "内存占用随步数增长的趋势在若干 run 上采样并记录。",
+        "run.log 分文件或轮转，避免单文件过大。"
+      ],
+      "evidence": [],
+      "notes": "对应计划 R12。真实引擎长跑是阶段二最主要的新增运行风险。"
+    },
+    {
+      "id": "exp-009",
+      "priority": 69,
+      "area": "experiments",
+      "title": "Tier A 真实引擎链路验证",
+      "user_visible_behavior": "在真实 BlueSky 引擎上以小预算跑通 训练 → 评估 → 汇总 全链路，产出完整 run 目录与结果文件。",
+      "status": "not_started",
+      "depends_on": [
+        "train-007",
+        "marl-005",
+        "marl-007"
+      ],
+      "verification": [
+        "crossing × {ippo, mappo} × 2 训练种子 × 5 评估种子、预算 8192 步全部完成。",
+        "每个 run 目录含 config/progress/checkpoint/train_history/eval/run.log。",
+        "汇总结果与 run_meta 齐备，协议哈希可追溯。",
+        "链路问题（吞吐、崩溃、续训、评估口径）在此阶段暴露并记录，不带入 Tier B。"
+      ],
+      "evidence": [],
+      "notes": "对应计划 §5.2 Tier A 与里程碑 M11。先验证链路再放大预算。"
+    },
+    {
+      "id": "exp-010",
+      "priority": 70,
+      "area": "experiments",
+      "title": "E3 吞吐与并行加速比复测",
+      "user_visible_behavior": "并行改造后的吞吐、延迟与加速比有实测数据，文档与论文中的性能数字随之更新。",
+      "status": "not_started",
+      "depends_on": [
+        "train-004",
+        "train-005"
+      ],
+      "verification": [
+        "复测 N ∈ {1,5,10,20,50} 的 env steps/s、step 延迟 p50/p95 与内存。",
+        "实测 worker 数 1/2/4/8 的吞吐与加速比，记录并行效率。",
+        "结果写入 results 与 docs/perf_baseline.md，图表由脚本生成。",
+        "与 v0.1.0 的 E3 数字差异有解释（并行改造、进程数、硬件）。"
+      ],
+      "evidence": [],
+      "notes": "对应计划 §2.2（E3 复测）与 R11。加速比是预算估算的校正依据。"
+    },
+    {
+      "id": "exp-006",
+      "priority": 71,
+      "area": "experiments",
+      "title": "真实 BlueSky 引擎 E4 正式基准（Tier B）",
+      "user_visible_behavior": "在真实引擎上完成 3 场景 × 4 方法 × 3 训练种子 × 10 评估种子的基准实验，结果与协议、run 目录、run_meta 一起落盘。",
+      "status": "not_started",
+      "depends_on": [
+        "exp-009",
+        "train-005",
+        "train-008",
+        "marl-007"
+      ],
+      "verification": [
+        "36 个 run 全部为 done，汇总结果含每个 run 的 metrics 与 training_history。",
+        "训练预算与超参与 v0.1.0 一致（crossing/dense 16384、merging 32768、rollout 1024，超参未改）。",
+        "训练种子与评估种子不重叠，run_meta 记录协议哈希、硬件信息与 git commit。",
+        "抽查 2 个 run 用 Replayer 重放，轨迹与记录一致。",
+        "结果写入新文件名，不覆盖 v0.1.0 的 results/e4_marl.json。"
+      ],
+      "evidence": [],
+      "notes": "对应计划 §5.1/§5.2、里程碑 M11。Tier A（exp-009）通过后再启动。"
+    },
+    {
+      "id": "exp-008",
+      "priority": 72,
+      "area": "experiments",
+      "title": "保真度 E8-a/b 轨迹误差与奖励终止一致性",
+      "user_visible_behavior": "量化 FakeEngine 与真实 BlueSky 在同一场景、同一动作序列下的轨迹差异与奖励/终止判定差异。",
+      "status": "not_started",
+      "depends_on": [
+        "exp-009"
+      ],
+      "verification": [
+        "E8-a：同指纹场景与同动作序列下，两引擎的位置/高度/速度/航向逐步误差（RMSE 与最大误差）覆盖 3 场景 × 3 决策间隔。",
+        "E8-b：同轨迹下 reward_terms 相关性与终止原因一致率。",
+        "差异来源有归因说明（运动学近似、指令生效时机、事件判定）。",
+        "结论写入 docs/experiment_log.md。"
+      ],
+      "evidence": [],
+      "notes": "对应计划 §5.4 的 E8-a/E8-b；迁移实验 E8-c 拆分为 exp-011。"
+    },
+    {
+      "id": "exp-011",
+      "priority": 73,
+      "area": "experiments",
+      "title": "保真度 E8-c sim-to-real 策略迁移",
+      "user_visible_behavior": "给出 FakeEngine 训练策略迁移到真实引擎的落差，量化 v0.1.0（FakeEngine 口径）结论的可迁移范围。",
+      "status": "not_started",
+      "depends_on": [
+        "exp-006",
+        "exp-008"
+      ],
+      "verification": [
+        "FakeEngine 训练策略与真实引擎训练策略在同一真实引擎评估集上对比（完成率、LoS、回报）。",
+        "迁移落差以绝对差与相对差给出，附置信区间。",
+        "结论写入 docs/experiment_log.md，明确哪些 v0.1.0 结论可迁移、哪些不可。",
+        "训练与评估种子、协议哈希可追溯。"
+      ],
+      "evidence": [],
+      "notes": "对应计划 §5.4 E8-c。优先级高于 E8-b，是回应 FakeEngine 口径质疑的关键证据。"
+    },
+    {
+      "id": "exp-007",
+      "priority": 74,
+      "area": "experiments",
+      "title": "泛化实验 E7",
+      "user_visible_behavior": "训练完成的策略在未见种子、未见密度、未见决策间隔与几何扰动上评估，并给出相对训练配置的退化幅度。",
+      "status": "not_started",
+      "depends_on": [
+        "exp-006"
+      ],
+      "verification": [
+        "覆盖未见评估种子、密度 {2,4,6,8,12}、决策间隔 {1,5,10} s 与几何扰动四个维度。",
+        "密度维度主表只含 IPPO/Rule/Random；MAPPO 单列并标注 state_dim_mismatch 与处理方式。",
+        "跨决策间隔的回报绝对值不可直接比较，结果中显式标注。",
+        "输出退化百分比表与热力图，数字全部来自 results JSON。"
+      ],
+      "evidence": [],
+      "notes": "对应计划 D18、§5.3。邻机数 K 维度可裁剪。"
+    },
+    {
+      "id": "exp-012",
+      "priority": 75,
+      "area": "experiments",
+      "title": "真实引擎消融复现（可选 P2）",
+      "user_visible_behavior": "关键消融维度在真实引擎上复现，并给出与 FakeEngine 口径的差异。",
+      "status": "not_started",
+      "depends_on": [
+        "exp-006"
+      ],
+      "verification": [
+        "至少覆盖奖励共享 λ ∈ {0,0.5,1} 与决策间隔 ∈ {1,5,10} s 两个维度。",
+        "预算与种子在协议中声明，结果与 FakeEngine 口径的差异有解释。",
+        "若预算不足仅跑单种子，结果中标注统计功效限制。"
+      ],
+      "evidence": [],
+      "notes": "P2 可选任务（计划 §2.2 未列入 Tier B）。仅在 exp-006 与 E7/E8 完成后启动。"
+    },
+    {
+      "id": "stats-002",
+      "priority": 76,
+      "area": "stats",
+      "title": "结果完整性与协议一致性校验器",
+      "user_visible_behavior": "汇总与报表前自动核对 run 数量、状态、种子、预算与协议哈希，缺失或不一致时拒绝出报表。",
+      "status": "not_started",
+      "depends_on": [
+        "train-006",
+        "exp-006"
+      ],
+      "verification": [
+        "run 数量与协议展开的 run 集合一致（不重不漏）。",
+        "每个 run 状态为 done，训练步数与协议预算一致。",
+        "所有 run 的协议哈希与当前协议一致，不一致时列出差异 run。",
+        "校验失败以非零码退出，不生成任何表与图。"
+      ],
+      "evidence": [],
+      "notes": "对应计划 §5.5 与 R16/R18。防止半成品结果进入论文。"
+    },
+    {
+      "id": "stats-001",
+      "priority": 77,
+      "area": "stats",
+      "title": "统计检验与汇总报表",
+      "user_visible_behavior": "结果自动汇总为带置信区间、显著性检验与效应量的报表与图表，且表内数字与结果 JSON 逐格一致。",
+      "status": "not_started",
+      "depends_on": [
+        "exp-006"
+      ],
+      "verification": [
+        "两级聚合：先在训练种子内对评估种子取均值，再跨训练种子聚合（禁止把 episode 当独立样本）。",
+        "配对 bootstrap 95% CI 可复现（固定重采样种子）；配对 Wilcoxon 检验与 Holm 校正正确；效应量方向正确。",
+        "主表同时包含安全类与效率类指标，不显著结果照报。",
+        "verify_consistency 从 JSON 重算并逐格比对，不一致时以非零码退出。",
+        "图表全部由脚本生成，论文数字只来自 results/tables。"
+      ],
+      "evidence": [],
+      "notes": "对应计划 D16、§5.5、图 36、图 43。"
+    },
+    {
+      "id": "stats-003",
+      "priority": 78,
+      "area": "stats",
+      "title": "图表脚本化与论文图表同步",
+      "user_visible_behavior": "所有图表由脚本从结果文件生成，并与论文构建联动，图表与数据始终同源。",
+      "status": "not_started",
+      "depends_on": [
+        "stats-001"
+      ],
+      "verification": [
+        "学习曲线按（场景，方法）聚合多种子并绘制置信带。",
+        "安全-效率散点、泛化热力图、吞吐与加速比图均由脚本生成。",
+        "report.py 与 paper:build 联动，图表同步到 paper/cas-dc/figures。",
+        "图表生成失败时构建失败，不允许手填或手工替换图片。"
+      ],
+      "evidence": [],
+      "notes": "对应计划 §5.5 与里程碑 M12。"
+    },
+    {
+      "id": "stats-004",
+      "priority": 79,
+      "area": "stats",
+      "title": "报表与论文数字一致性校验",
+      "user_visible_behavior": "报表、图表与论文正文中的数字可逐格追溯与比对，不一致时构建失败。",
+      "status": "not_started",
+      "depends_on": [
+        "stats-003"
+      ],
+      "verification": [
+        "表内每个数字可从 results JSON 重算得到并逐格比对。",
+        "论文正文引用的数字可追溯到 results/tables 的具体表与单元格。",
+        "不一致时列出位置并以非零码退出。",
+        "校验可通过 mise 任务一键运行。"
+      ],
+      "evidence": [],
+      "notes": "对应计划 R18。论文数字只允许来自 results/tables。"
+    },
+    {
+      "id": "docs-004",
+      "priority": 80,
+      "area": "docs",
+      "title": "Windows + CUDA + RTX 5060 部署手册",
+      "user_visible_behavior": "新机器按手册即可完成工具链安装、依赖同步、CUDA 版 torch 验证与首次训练。",
+      "status": "not_started",
+      "depends_on": [
+        "train-002"
+      ],
+      "verification": [
+        "手册覆盖 mise/uv 安装、uv sync 含 train/plot extra、CUDA 版 torch 安装与验证命令。",
+        "给出 --device cpu 与 --device cuda 的验证方式与期望输出。",
+        "给出冒烟协议与首次真实引擎 run 的命令，以及产物清单。",
+        "常见故障（torch 无 CUDA、BlueSky 初始化失败、路径与编码问题）有排查条目。"
+      ],
+      "evidence": [],
+      "notes": "对应新机器（Win11 + RTX 5060）需求；依赖 train-002 的 CLI 定稿。"
+    },
+    {
+      "id": "docs-005",
+      "priority": 81,
+      "area": "docs",
+      "title": "建模与设计文档回写",
+      "user_visible_behavior": "实现完成后，建模与设计文档反映真实实现，决策记录包含 D11~D18 的落地结论与偏差。",
+      "status": "not_started",
+      "depends_on": [
+        "exp-006"
+      ],
+      "verification": [
+        "00_detailed_design.md §9 的两条约束与实现一致（采样契约、状态维度规则）。",
+        "docs/architecture.md 与 docs/decisions.md 记录 D11~D18 的最终落地与偏差。",
+        "新增模块（协议、编排、采样、统计、报表）在设计文档中有对应说明。",
+        "裁剪项与偏差被显式记录，而不是静默省略。"
+      ],
+      "evidence": [],
+      "notes": "对应计划 §10 与 AGENTS.md 文档纪律。"
+    },
+    {
+      "id": "docs-003",
+      "priority": 82,
+      "area": "docs",
+      "title": "实验运行手册与文档刷新",
+      "user_visible_behavior": "按手册即可完成训练、评估、续训与结果归档；仓库内进度与状态文件保持自洽。",
+      "status": "not_started",
+      "depends_on": [
+        "stats-001",
+        "docs-004"
+      ],
+      "verification": [
+        "实验运行手册覆盖训练命令、分片与续训、评估、产物清单与回传方式。",
+        "docs/experiment_log.md、docs/reproducibility.md、quality-document.md 按真实引擎结果刷新。",
+        "session-handoff.md 与 claude-progress.md 与实际状态一致。",
+        "feature_list.json 中 release-001 状态与 claude-progress.md 记录核对一致。",
+        "mise run init 与 mise run verify 仍可用。"
+      ],
+      "evidence": [],
+      "notes": "包含计划 §12 的遗留一致性问题（release-001 状态、AGENTS.md 目录笔误、compare extra 归属）。"
+    },
+    {
+      "id": "paper-002",
+      "priority": 83,
+      "area": "paper",
+      "title": "论文实验章节按真实引擎结果重写",
+      "user_visible_behavior": "论文实验与基准章节基于真实引擎结果重写，并明确与 v0.1.0（FakeEngine 口径）的关系。",
+      "status": "not_started",
+      "depends_on": [
+        "stats-001",
+        "exp-006",
+        "exp-007",
+        "exp-008",
+        "exp-011"
+      ],
+      "verification": [
+        "E4 主结果表、E7 泛化与 E8 保真度结果进入正文并被引用。",
+        "所有数字来自 results/tables，图表由脚本生成。",
+        "Threats to Validity 更新：真实引擎口径、种子数与统计功效限制、硬件依赖。",
+        "论文构建 missing_chars 为 0。"
+      ],
+      "evidence": [],
+      "notes": "对应计划里程碑 M12 与 §5.5。"
+    },
+    {
+      "id": "paper-003",
+      "priority": 84,
+      "area": "paper",
+      "title": "论文复现清单与附录更新",
+      "user_visible_behavior": "论文附录给出可执行的复现清单：协议文件、命令、种子表、硬件与版本。",
+      "status": "not_started",
+      "depends_on": [
+        "paper-002"
+      ],
+      "verification": [
+        "附录包含协议 YAML 路径与哈希、运行命令、训练与评估种子表、硬件与依赖版本。",
+        "复现清单与 docs/reproducibility.md 一致。",
+        "按清单可在新机器上重跑至少冒烟与 Tier A。"
+      ],
+      "evidence": [],
+      "notes": "依赖 paper-002。"
+    },
+    {
+      "id": "release-003",
+      "priority": 85,
+      "area": "release",
+      "title": "发布前干净状态检查与自评",
+      "user_visible_behavior": "发布前按清单核对仓库处于干净可交接状态，并完成一次评审自评。",
+      "status": "not_started",
+      "depends_on": [
+        "docs-003"
+      ],
+      "verification": [
+        "clean-state-checklist.md 各项通过（mise run init 与 verify 可用、进度已记录、状态真实、无未记录半成品）。",
+        "evaluator-rubric.md 完成一次自评并记录结论与后续动作。",
+        "v0.1.0 结果与归档包未被覆盖或改动。",
+        "feature_list.json 状态与实际证据一致。"
+      ],
+      "evidence": [],
+      "notes": "对应 AGENTS.md 收尾要求与计划 §12 遗留项。"
+    },
+    {
+      "id": "release-002",
+      "priority": 86,
+      "area": "release",
+      "title": "v0.2.0 发布与归档",
+      "user_visible_behavior": "真实引擎实验结果、报表与论文数字以 v0.2.0 发布并可引用。",
+      "status": "not_started",
+      "depends_on": [
+        "release-003",
+        "paper-003"
+      ],
+      "verification": [
+        "论文结果章节数字与 results/tables 一致，图表由脚本生成。",
+        "论文构建 missing_chars 为 0。",
+        "打 tag v0.2.0 并发布 GitHub Release；Zenodo 归档并回填 DOI。",
+        "发布校验四项 PASS，release-002 置为 passing。",
+        "v0.1.0 结果与归档包保持不变。"
+      ],
+      "evidence": [],
+      "notes": "对应计划里程碑 M12。"
     }
   ]
 }

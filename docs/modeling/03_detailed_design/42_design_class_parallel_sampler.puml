@@ -1,0 +1,92 @@
+@startuml 42_design_class_parallel_sampler
+title 详细设计类图：轨迹级多进程采样器
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+class WorkerTask {
+  +config : dict
+  +engine : str
+  +seed : int
+  +steps : int
+  +actor_state : dict
+  +critic_state : dict
+  +hidden : list[int]
+  +k : int
+  +state_dim : int
+}
+
+class WorkerTrajectory {
+  +obs_own : float32[T, N, F_own]
+  +obs_neighbors : float32[T, N, K, F_nb]
+  +obs_neighbor_mask : bool[T, N, K]
+  +state : float32[T, S]
+  +actions : int64[T, N, 3]
+  +logp : float32[T, N]
+  +values : float32[T, N]
+  +rewards : float32[T, N]
+  +terminations : bool[T, N]
+  +truncations : bool[T, N]
+  +valid : bool[T, N]
+  +last_value : float32[N]
+  +steps : int
+  +seed : int
+}
+
+class TrajectoryRolloutSampler {
+  +n_workers : int
+  +engine : str
+  +context : str
+  --
+  +collect(task, steps, actor, critic) : list[WorkerTrajectory]
+  +broadcast(actor, critic) : dict
+}
+
+class ParamBroadcaster {
+  --
+  +to_cpu_state_dict(module) : dict
+}
+
+class TrajectoryMerger {
+  --
+  +merge(trajectories) : RolloutBuffer
+}
+
+class RolloutBuffer {
+  +add(obs, actions, logp, rewards, terminations, truncations, valid, values, state) : None
+  +compute_gae(gamma, lam) : None
+  +minibatches(batch_size) : iterator
+  +clear() : None
+}
+
+class LegacyRolloutSampler {
+  +collect(seeds, max_steps, actor_state) : dict
+  +collect_with_actor(actor, seeds, max_steps) : dict
+}
+
+TrajectoryRolloutSampler --> WorkerTask
+TrajectoryRolloutSampler --> ParamBroadcaster
+TrajectoryRolloutSampler ..> WorkerTrajectory
+TrajectoryMerger --> WorkerTrajectory
+TrajectoryMerger --> RolloutBuffer
+LegacyRolloutSampler ..> TrajectoryRolloutSampler : 仅评估用 不用于训练
+
+note right of WorkerTrajectory
+  与旧接口的差异：
+  旧接口只回传 seed steps return sim_time wall_time
+  且动作为 argmax 无法用于 PPO
+  新接口必须回传完整轨迹与末尾 V(s_next)
+end note
+
+note bottom of TrajectoryRolloutSampler
+  worker 动作为随机采样 与 select_actions 一致
+  每 worker 独立引擎实例与独立种子
+  异常退出时主进程可重试该分片
+end note
+
+note bottom of TrajectoryMerger
+  按时间顺序拼接后统一计算 GAE
+  跨 worker 边界使用 last_value 做 bootstrap
+  valid 为 False 的槽位不参与损失
+end note
+@enduml
