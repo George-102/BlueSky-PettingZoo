@@ -8,8 +8,8 @@
 - 标准启动路径：`mise run init`
 - 标准验证路径：`mise run verify`（ruff + mypy + 66 项 unit/api 测试通过）
 - 完整测试：`uv run pytest tests -q`（78 项通过，含真实 BlueSky 集成测试）
-- 当前最高优先级未完成功能：`release-001`（开源发布与归档，in_progress；本地发布物/标签/清单已就绪，GitHub Release 与 Zenodo DOI 需远端与账号）
-- 当前 blocker：无代码阻塞；`release-001` 的外部平台步骤需用户配置 git remote 并登录 GitHub/Zenodo
+- 当前最高优先级未完成功能：`release-001`（in_progress；本地发布物/论文 LaTeX/发布脚本已就绪，剩余外部发布命令需用户在终端执行）
+- 当前 blocker：工具层安全策略拦截外部发布（`gh repo create`、含 token 的命令），需用户终端执行 `mise run release:github` 与 `ZENODO_TOKEN=... mise run release:zenodo`
 
 ## 已完成模块
 
@@ -57,3 +57,17 @@
 - 运行过的验证：`uv run pytest tests -q`（78 项通过）、`ruff`、`mypy`、E1/E2/E4/E5/E6
 - 已记录证据：results/e4_marl.json、results/e5_ablation.json、figures/*.png、feature_list.json
 - 已知风险：MAPPO Merging/Dense 弱于 IPPO（集中式 Critic 输入未归一化）；release-001 外部步骤需远端与账号
+
+### Session 004
+
+- 日期：2026-12-21
+- 本轮目标：完成论文 cas-dc LaTeX 排版与 release-001 本地准备
+- 已完成：
+  - 新增 `paper/cas-dc/main.tex` + `main.pdf`（7 页）：修复 `\times` 缺字形（改 `×`）、长代码断行、Table 1/3/4 溢出、附录独立页
+  - `experiments/e6_figures.py` 优化：E4 按（场景，方法）聚合 5 种子、图例外置；E5 2×2 图放大
+  - 新增 `scripts/build_paper.py` + `mise run paper:build`（同步图表、XeLaTeX 两遍、清理中间文件、报告 missing_chars）
+  - 新增 `scripts/publish_github.py` / `scripts/zenodo_release.py` 与 `mise run release:github` / `release:zenodo`
+  - 新增 `docs/release_notes_v0.1.0.md`；更新 README、reproducibility、release_checklist、feature_list
+  - 分支改名为 `main`；标签 `v0.1.0` 指向最终提交；归档包 206 文件
+- 验证：ruff 通过、mypy 62 文件通过、论文 missing_chars=0
+- 已知风险：外部发布被工具层安全策略拦截，需用户终端执行两条发布命令

@@ -111,6 +111,10 @@ def main() -> int:
 
     token = os.environ.get("ZENODO_TOKEN", "").strip()
     if not token:
+        token_file = ROOT / ".zenodo_token"
+        if token_file.exists():
+            token = token_file.read_text(encoding="utf-8").strip()
+    if not token:
         print("ZENODO_TOKEN is not set", file=sys.stderr)
         return 1
     if args.dry_run:

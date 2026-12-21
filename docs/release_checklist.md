@@ -56,6 +56,7 @@ mise run paper:build                       # 同步图表并用 XeLaTeX 构建 c
    ```bash
    ZENODO_TOKEN=... mise run release:zenodo
    ```
+   也可把 token 写入仓库根目录 `.zenodo_token`（已加入 `.gitignore`，不提交），脚本会自动读取，然后直接 `mise run release:zenodo`。
    脚本 `scripts/zenodo_release.py` 依次：创建 deposition（元数据同 `.zenodo.json`）→ 上传 `dist/bluesky-pettingzoo-0.1.0.tar.gz` → 发布 → 将 DOI 写入 `CITATION.bib`、`README.md`、`docs/release_checklist.md` 与 `results/zenodo_release.json`。可先 `--dry-run` 仅校验 token。
    也可在 Zenodo 网页开启该 GitHub 仓库集成，发布 Release 后自动归档，再手动回填 DOI。
 

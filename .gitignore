@@ -33,3 +33,6 @@ paper/cas-dc/*.log
 paper/cas-dc/*.abs
 paper/cas-dc/*.out
 paper/cas-dc/build*.log
+
+# Local Zenodo token (never commit)
+.zenodo_token

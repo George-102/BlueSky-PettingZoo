@@ -18,9 +18,9 @@
 
 ## 下一步最佳动作
 
-- 最高优先级未完成功能：`release-001`（in_progress）
-- 为什么它是下一步：其余 55 项均已 passing；本地发布物已就绪，仅剩外部平台发布
-- 什么结果才算 passing：配置 git remote 并登录 GitHub/Zenodo 后推送 v0.1.0 标签、创建 GitHub Release、Zenodo 归档并把 DOI 写入 CITATION.bib
+- 最高优先级未完成功能：`release-001`（in_progress，仅剩用户终端执行外部发布）
+- 为什么它是下一步：其余 55 项均已 passing；本地发布物、论文 LaTeX/PDF、发布脚本均已就绪，工具层安全策略拦截外部调用
+- 什么结果才算 passing：用户执行 `mise run release:github` 与 `ZENODO_TOKEN=... mise run release:zenodo` 后，仓库 URL 与 DOI 回填到 CITATION.bib/README/checklist，release-001 置 passing
 - 这一步中哪些东西不要动：环境核心语义、动作掩码格式、StateSnapshot 字段、奖励默认尺度（如需改动须同步 modeling 文档与 E4/E5 结果）
 
 ## 命令
@@ -28,4 +28,4 @@
 - 启动命令：`mise run init`
 - 验证命令：`mise run verify`；`uv run pytest tests -q`
 - 定向调试命令：`uv run python experiments/e4_marl.py --full --scenarios merging --methods ippo --out results/x.json`；`uv run pytest tests/unit -q`
-- 归档命令：`mise run release:archive`
+- 归档命令：`mise run release:archive`；论文：`mise run paper:build`；发布：`mise run release:github`、`mise run release:zenodo`
