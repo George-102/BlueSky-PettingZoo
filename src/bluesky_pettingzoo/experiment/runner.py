@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import multiprocessing as mp
+import os
 import random
 import tempfile
 import time
@@ -266,6 +267,13 @@ def execute_run(
                         },
                     )
                 _log(f"rollout {rollout_idx} done_steps={done_steps}")
+                # 冒烟/调试钩子：在指定 rollout 的 checkpoint 落盘后模拟中断（Ctrl+C）
+                limit_raw = os.environ.get("BPZ_INTERRUPT_AFTER_ROLLOUTS", "").strip()
+                if limit_raw and rollout_idx >= int(limit_raw):
+                    raise KeyboardInterrupt(
+                        f"simulated interruption after rollout {rollout_idx} "
+                        f"(BPZ_INTERRUPT_AFTER_ROLLOUTS={limit_raw})"
+                    )
 
             hist = run_training(
                 trainer,

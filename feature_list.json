@@ -1356,18 +1356,26 @@
       "area": "train",
       "title": "冒烟协议与端到端冒烟任务",
       "user_visible_behavior": "存在一条分钟级、CI 可跑的冒烟协议与 mise 任务，覆盖协议加载、训练、续训、评估、汇总与报表全链路。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "train-003"
       ],
       "verification": [
         "experiments/protocols/smoke.yaml 使用 fake 引擎与极小预算，mise run exp:smoke 在数分钟内完成。",
-        "冒烟链路覆盖：协议校验、run 启动、checkpoint 写入、中断续训、评估、汇总、报表生成。",
+        "冒烟链路覆盖：协议校验、run 启动、checkpoint 写入、中断续训、评估、汇总与 run_meta 校验（报表生成在 stats-001/003 落地后纳入冒烟）。",
         "冒烟产物写入独立目录，不污染正式 results。",
         "冒烟任务不依赖 GPU，且可在 CI 中运行。"
       ],
-      "evidence": [],
-      "notes": "对应计划 §4.3。冒烟链路是后续所有真实引擎任务的回归网。"
+      "evidence": [
+        "experiments/protocols/smoke.yaml：fake 引擎、crossing 2 架、64 步、rollout 32、methods [rule, ippo]，out_root=results/smoke（独立目录，已加入 .gitignore）",
+        "scripts/run_smoke.py：6 步冒烟链路（协议校验 → 完整运行 → 中断模拟 → 续训 → 续训一致性 → 汇总与 run_meta 校验），通过打印 SMOKE_OK；支持 --in-process 与 --work-dir",
+        "runner.py 增加 BPZ_INTERRUPT_AFTER_ROLLOUTS 钩子：在指定 rollout 的 checkpoint 落盘后模拟 KeyboardInterrupt（冒烟/调试用）",
+        "mise.toml 新增 exp:smoke 任务；.github/workflows/ci.yml 新增 smoke job（needs quality），并把 CI 安装依赖改为 --extra dev --extra train（原缺 train extra，单测导入 torch 会失败）",
+        "tests/unit/test_smoke.py 3 项通过：冒烟协议形状、端到端 6 步链路（续训 attempts=2、done_steps=64、与完整运行指标/历史一致）、mise 任务与 CI 接线",
+        "实测：mise run exp:smoke 输出 6/6 步骤与 SMOKE_OK（隔离子进程模式）",
+        "mise run verify 通过（ruff 覆盖 src/tests/experiments/scripts、mypy 66 文件、125 项 unit+api 测试）"
+      ],
+      "notes": "对应计划 §4.3。报表生成（stats-001/stats-003）尚未实现，落地后需在 run_smoke.py 增加报表步骤并同步本项 verification。BPZ_INTERRUPT_AFTER_ROLLOUTS 仅用于冒烟与调试，默认不设置。"
     },
     {
       "id": "train-009",

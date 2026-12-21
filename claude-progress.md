@@ -8,9 +8,9 @@
 - 标准启动路径：`mise run init`
 - 标准验证路径：`mise run verify`（ruff + mypy + 66 项 unit/api 测试通过）
 - 完整测试：`uv run pytest tests -q`（78 项通过，含真实 BlueSky 集成测试）
-- 当前最高优先级未完成功能：`release-001`（优先级 56，in_progress；本地发布物/论文 LaTeX/发布脚本已就绪，剩余外部发布命令需用户在终端执行）；阶段二已完成 `train-001`、`train-002`、`train-006`、`train-003`，下一项为 `train-007`（优先级 61）
+- 当前最高优先级未完成功能：`release-001`（优先级 56，in_progress；本地发布物/论文 LaTeX/发布脚本已就绪，剩余外部发布命令需用户在终端执行）；阶段二已完成 `train-001`、`train-002`、`train-006`、`train-003`、`train-007`，下一项为 `train-009`（优先级 62）
 - 当前 blocker：工具层安全策略拦截外部发布（`gh repo create`、含 token 的命令），需用户终端执行 `mise run release:github` 与 `ZENODO_TOKEN=... mise run release:zenodo`
-- 阶段二状态：`train-001`（协议）、`train-002`（训练入口与设备）、`train-006`（run_meta 与硬件指纹）、`train-003`（checkpoint/续训/run 隔离）passing；其余 26 项 `not_started`
+- 阶段二状态：`train-001`（协议）、`train-002`（训练入口与设备）、`train-006`（run_meta 与硬件指纹）、`train-003`（checkpoint/续训/run 隔离）、`train-007`（端到端冒烟）passing；其余 25 项 `not_started`
 
 ## 已完成模块
 
@@ -158,3 +158,18 @@
 - 已记录证据：feature_list.json `train-003` 的 `evidence`
 - 已知风险：无新增；分片调度（train-005）与轨迹级采样（train-004）尚未接入
 - 下一步：`train-007`（冒烟协议与端到端冒烟任务）
+
+### Session 011
+
+- 日期：2026-12-21
+- 本轮目标：实现 `train-007`（冒烟协议与端到端冒烟任务）
+- 已完成 `train-007`（status=passing）：
+  - 新增 `experiments/protocols/smoke.yaml`（fake 引擎、crossing 2 架、64 步、rollout 32、methods [rule, ippo]、out_root=`results/smoke` 独立目录）
+  - 新增 `scripts/run_smoke.py`：6 步链路（协议校验 → 完整运行 → 中断模拟 → 续训 → 续训一致性 → 汇总与 run_meta 校验），打印 `SMOKE_OK`；支持 `--in-process` / `--work-dir`
+  - `experiment/runner.py` 增加 `BPZ_INTERRUPT_AFTER_ROLLOUTS` 钩子（在指定 rollout 的 checkpoint 落盘后模拟 KeyboardInterrupt，冒烟/调试用）
+  - `mise.toml` 新增 `exp:smoke`；`.gitignore` 忽略 `results/smoke/`；`.github/workflows/ci.yml` 新增 `smoke` job，并把 CI 安装依赖改为 `--extra dev --extra train`（原缺 train extra，单测导入 torch 会失败）
+  - 新增 `tests/unit/test_smoke.py` 3 项
+- 运行过的验证：`mise run exp:smoke`（6/6 步骤 + `SMOKE_OK`，隔离子进程模式）；`uv run ruff check src tests experiments scripts`（pass）；`uv run mypy`（66 文件 pass）；`uv run pytest tests/unit tests/api -q`（125 passed）
+- 已记录证据：feature_list.json `train-007` 的 `evidence`
+- 已知风险：报表生成（stats-001/003）尚未实现，落地后需在 `run_smoke.py` 增加报表步骤；无新增 blocker
+- 下一步：`train-009`（真实引擎确定性核验）

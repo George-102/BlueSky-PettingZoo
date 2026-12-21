@@ -1,0 +1,24 @@
+# 端到端冒烟协议（train-007）：fake 引擎、极小预算、产物写入独立目录 results/smoke
+# 覆盖：协议校验 → run 启动 → checkpoint 写入 → 中断续训 → 评估 → 汇总与 run_meta 校验
+name: smoke
+engine: fake
+formal: false
+device: cpu
+workers: 1
+out_root: results/smoke
+scenarios:
+  - name: crossing
+    n_aircraft: 2
+methods: [rule, ippo]
+train_seeds: [0]
+eval_seeds: [10, 11]
+train_seed_offset: 1000
+train_steps_by_scenario:
+  crossing: 64
+rollout_steps: 32
+trainer:
+  hidden: [8, 8]
+  epochs: 1
+  minibatch_size: 8
+  lr: 0.001
+  reward_scale: 0.02
