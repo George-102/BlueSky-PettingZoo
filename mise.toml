@@ -54,3 +54,11 @@ run = "uv run python scripts/make_release_archive.py"
 [tasks."paper:build"]
 description = "同步图表并用 XeLaTeX 构建 cas-dc 论文（paper/cas-dc/main.pdf）"
 run = "uv run python scripts/build_paper.py"
+
+[tasks."release:github"]
+description = "发布 v0.1.0 到 GitHub（创建公开仓库、推送 main 与标签、创建 Release）"
+run = "uv run python scripts/publish_github.py"
+
+[tasks."release:zenodo"]
+description = "归档 v0.1.0 到 Zenodo 并回填 DOI（需 ZENODO_TOKEN）"
+run = "uv run python scripts/zenodo_release.py"

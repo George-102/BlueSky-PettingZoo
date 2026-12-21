@@ -106,6 +106,7 @@ paper/               # 论文稿件
 - Zenodo 元数据：`.zenodo.json`；引用信息：`CITATION.bib`
 - 生成归档包：`mise run release:archive`（输出 `dist/bluesky-pettingzoo-0.1.0.tar.gz`）
 - 论文 PDF：`mise run paper:build`（输出 `paper/cas-dc/main.pdf`，需 XeLaTeX + cas-dc/ctex）
+- 发布到 GitHub：`mise run release:github`；归档到 Zenodo：`ZENODO_TOKEN=... mise run release:zenodo`
 
 ## 许可证
 
