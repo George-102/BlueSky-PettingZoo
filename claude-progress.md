@@ -296,3 +296,14 @@
 - 运行过的验证：`uv run pytest tests/unit/test_eval_per_seed.py tests/unit/test_e8c_sim2real.py tests/unit/test_e7_generalization.py -q`（12 passed）；`uv run ruff check src tests experiments`（pass）；`uv run mypy`（71 文件 pass）；`mise run init`（install/verify 正文全绿，退出码受 safe-delete 影响）
 - 已知风险：Tier B 未完成（merging/mappo 3 个 run 待补跑）；E7/E8-c 未执行；E4 汇总 JSON 需在回填 `per_seed` 后用 `--resume` 重新聚合才能携带逐评估种子值
 - 下一步：Tier B 完成 → 修订 D20 阈值并 `--resume` 补跑 `merging/mappo` → `exp:backfill` 回填 `per_seed` → `stats-001/002` 出正式表 → E8-c / E7 → `stats-003/004` 与论文重写
+
+### Session 020
+
+- 日期：2026-12-22
+- 本轮目标：工作流迁移到 Linux 前，把仓库完整提交并推送到 GitHub
+- 已完成：
+  - 验证：`uv run ruff check src tests`、`uv run mypy`、`uv run pytest tests/unit tests/api -q` 全部通过（231 passed / 1 skipped，退出码 0）；`mise run verify` 在 Windows 下因任务内 `mkdir -p .pytest_tmp` 被 cmd 解析失败，改直接执行等价命令（Linux 下无此问题）
+  - 提交 `57d9a5f`：per-seed eval 回填、E7 泛化、E8-c sim-to-real、Tier A/B 结果与图表、文档回写（338 个文件）
+  - 推送 `phase2-real-engine` 分支（新分支，跟踪 origin）与 `main`（快进 2 个 release 提交到 9154719）
+- 已知风险：`main` 与 `phase2-real-engine` 在 391cfce 分叉，尚未合并；Linux 上继续工作需 `git checkout phase2-real-engine`；真实引擎实验需在 Linux 机器上按 `docs/reproducibility.md` 安装 BlueSky 依赖
+- 下一步：在 Linux clone 后执行 `mise run init`，继续 Tier B `merging/mappo` 补跑（修订 D20 阈值）与 E7/E8-c/stats-003/004 收尾
