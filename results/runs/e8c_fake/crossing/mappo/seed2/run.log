@@ -1,0 +1,19 @@
+2026-12-21 22:41:49 start attempt=1 resume=False done_steps=0/16384 device=cpu
+2026-12-21 22:42:49 rollout 1 done_steps=1024
+2026-12-21 22:43:33 rollout 2 done_steps=2048
+2026-12-21 22:44:17 rollout 3 done_steps=3072
+2026-12-21 22:45:01 rollout 4 done_steps=4096
+2026-12-21 22:45:38 rollout 5 done_steps=5120
+2026-12-21 22:46:16 rollout 6 done_steps=6144
+2026-12-21 22:46:56 rollout 7 done_steps=7168
+2026-12-21 22:47:35 rollout 8 done_steps=8192
+2026-12-21 22:48:10 rollout 9 done_steps=9216
+2026-12-21 22:48:50 rollout 10 done_steps=10240
+2026-12-21 22:49:28 rollout 11 done_steps=11264
+2026-12-21 22:50:09 rollout 12 done_steps=12288
+2026-12-21 22:50:48 rollout 13 done_steps=13312
+2026-12-21 22:51:37 rollout 14 done_steps=14336
+2026-12-21 22:52:15 rollout 15 done_steps=15360
+2026-12-21 22:52:50 rollout 16 done_steps=16384
+2026-12-21 22:52:50 训练完成，从最终 checkpoint 重载策略后开始评估
+2026-12-21 22:52:55 done wall=666.1s episode_return=77.91

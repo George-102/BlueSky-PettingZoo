@@ -1,0 +1,258 @@
+{
+  "protocol": "experiments/protocols/e4_real.yaml",
+  "protocol_sha256": "335ab982a308da54c0767e7a2dd15c83b5d0ba0779e8fdc6b2ad9d11e69d5965",
+  "run_root": "results",
+  "total": 36,
+  "backfilled": 34,
+  "already_backfilled": 0,
+  "inconsistent": 0,
+  "missing": 2,
+  "results": [
+    {
+      "run_key": "e4_real/crossing/random/seed0",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 5.551115123125783e-17,
+      "wall_time": 118.03177080000751
+    },
+    {
+      "run_key": "e4_real/crossing/random/seed1",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 2.842170943040401e-14,
+      "wall_time": 121.50975339999422
+    },
+    {
+      "run_key": "e4_real/crossing/random/seed2",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 5.551115123125783e-17,
+      "wall_time": 121.71900430001551
+    },
+    {
+      "run_key": "e4_real/crossing/rule/seed0",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 0.0,
+      "wall_time": 79.42352309997659
+    },
+    {
+      "run_key": "e4_real/crossing/rule/seed1",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 0.0,
+      "wall_time": 66.52705789997708
+    },
+    {
+      "run_key": "e4_real/crossing/rule/seed2",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 0.0,
+      "wall_time": 61.38343139999779
+    },
+    {
+      "run_key": "e4_real/crossing/ippo/seed0",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 0.0,
+      "wall_time": 102.24425009998959
+    },
+    {
+      "run_key": "e4_real/crossing/ippo/seed1",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 5.551115123125783e-17,
+      "wall_time": 53.79240390000632
+    },
+    {
+      "run_key": "e4_real/crossing/ippo/seed2",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 2.842170943040401e-14,
+      "wall_time": 41.35558410000522
+    },
+    {
+      "run_key": "e4_real/crossing/mappo/seed0",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 5.684341886080802e-14,
+      "wall_time": 114.64733160001924
+    },
+    {
+      "run_key": "e4_real/crossing/mappo/seed1",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 2.7755575615628914e-17,
+      "wall_time": 130.04938089998905
+    },
+    {
+      "run_key": "e4_real/crossing/mappo/seed2",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 0.0,
+      "wall_time": 93.76387700001942
+    },
+    {
+      "run_key": "e4_real/merging/random/seed0",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 0.0,
+      "wall_time": 114.2174089999753
+    },
+    {
+      "run_key": "e4_real/merging/random/seed1",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 1.1102230246251565e-16,
+      "wall_time": 110.63024259998929
+    },
+    {
+      "run_key": "e4_real/merging/random/seed2",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 0.0,
+      "wall_time": 109.91623420000542
+    },
+    {
+      "run_key": "e4_real/merging/rule/seed0",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 2.842170943040401e-14,
+      "wall_time": 70.9987474999507
+    },
+    {
+      "run_key": "e4_real/merging/rule/seed1",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 2.842170943040401e-14,
+      "wall_time": 65.40378809999675
+    },
+    {
+      "run_key": "e4_real/merging/rule/seed2",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 2.842170943040401e-14,
+      "wall_time": 64.28960180003196
+    },
+    {
+      "run_key": "e4_real/merging/ippo/seed0",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 2.7755575615628914e-17,
+      "wall_time": 27.247123799985275
+    },
+    {
+      "run_key": "e4_real/merging/ippo/seed1",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 2.842170943040401e-14,
+      "wall_time": 99.36936660000356
+    },
+    {
+      "run_key": "e4_real/merging/ippo/seed2",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 2.842170943040401e-14,
+      "wall_time": 23.368631099991035
+    },
+    {
+      "run_key": "e4_real/merging/mappo/seed0",
+      "status": "missing_eval"
+    },
+    {
+      "run_key": "e4_real/merging/mappo/seed1",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 0.0,
+      "wall_time": 109.0443400000222
+    },
+    {
+      "run_key": "e4_real/merging/mappo/seed2",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 8.881784197001252e-16,
+      "wall_time": 97.76940160000231
+    },
+    {
+      "run_key": "e4_real/dense/random/seed0",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 5.551115123125783e-17,
+      "wall_time": 120.48147539998172
+    },
+    {
+      "run_key": "e4_real/dense/random/seed1",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 1.1368683772161603e-13,
+      "wall_time": 116.544138199999
+    },
+    {
+      "run_key": "e4_real/dense/random/seed2",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 2.7755575615628914e-17,
+      "wall_time": 118.78437220002525
+    },
+    {
+      "run_key": "e4_real/dense/rule/seed0",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 1.3877787807814457e-17,
+      "wall_time": 111.236266300024
+    },
+    {
+      "run_key": "e4_real/dense/rule/seed1",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 1.3877787807814457e-17,
+      "wall_time": 107.88168099999893
+    },
+    {
+      "run_key": "e4_real/dense/rule/seed2",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 1.3877787807814457e-17,
+      "wall_time": 108.41745649999939
+    },
+    {
+      "run_key": "e4_real/dense/ippo/seed0",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 2.220446049250313e-16,
+      "wall_time": 36.6049689000356
+    },
+    {
+      "run_key": "e4_real/dense/ippo/seed1",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 2.220446049250313e-16,
+      "wall_time": 32.74945860001026
+    },
+    {
+      "run_key": "e4_real/dense/ippo/seed2",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 2.7755575615628914e-17,
+      "wall_time": 46.98967300000368
+    },
+    {
+      "run_key": "e4_real/dense/mappo/seed0",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 5.684341886080802e-14,
+      "wall_time": 100.9069192999741
+    },
+    {
+      "run_key": "e4_real/dense/mappo/seed1",
+      "status": "backfilled",
+      "metrics": 15,
+      "max_abs_diff": 5.684341886080802e-14,
+      "wall_time": 107.38128719996894
+    },
+    {
+      "run_key": "e4_real/dense/mappo/seed2",
+      "status": "missing_eval"
+    }
+  ]
+}

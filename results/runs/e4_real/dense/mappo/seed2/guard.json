@@ -1,0 +1,15 @@
+{
+  "run_key": "e4_real/dense/mappo/seed2",
+  "protocol_sha256": "335ab982a308da54c0767e7a2dd15c83b5d0ba0779e8fdc6b2ad9d11e69d5965",
+  "attempt": 3,
+  "done_rollouts": 0,
+  "done_steps": 0,
+  "history_tail": [],
+  "error": {
+    "metric": "grad_norm_before_abs_max",
+    "value": 136.0619354248047,
+    "detail": {
+      "limit": 100.0
+    }
+  }
+}

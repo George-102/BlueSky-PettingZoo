@@ -145,3 +145,78 @@ def test_verify_consistency_detects_mismatch(tmp_path: Path) -> None:
     }]}), encoding="utf-8")
     with pytest.raises(ValueError, match="不一致"):
         s.verify_consistency(tmp_path / "r.json", tmp_path / "t.json")  # type: ignore[attr-defined]
+
+
+# ------------------------------------------------- 层次 bootstrap 与显著性表
+
+
+def _per_seed_run(scenario: str, method: str, seed: int, values: list[float]) -> dict:
+    return {
+        "scenario": scenario,
+        "method": method,
+        "seed": seed,
+        "metrics": {"episode_return": {"mean": sum(values) / len(values), "std": 0.0}},
+        "per_seed": {"episode_return": values},
+    }
+
+
+def test_hierarchical_bootstrap_ci_is_reproducible_and_brackets_mean() -> None:
+    s = _load_stats()
+    runs = [
+        _per_seed_run("crossing", "ippo", 0, [10.0, 12.0, 14.0]),
+        _per_seed_run("crossing", "ippo", 1, [20.0, 22.0, 24.0]),
+    ]
+    first = s.hierarchical_bootstrap_ci(runs, "episode_return", seed=3, n_boot=500)  # type: ignore[attr-defined]
+    second = s.hierarchical_bootstrap_ci(runs, "episode_return", seed=3, n_boot=500)  # type: ignore[attr-defined]
+    assert first == second
+    assert first["n_seeds"] == 2
+    assert first["low"] <= first["point"] <= first["high"]
+    assert first["point"] == pytest.approx(17.0)
+
+
+def test_hierarchical_bootstrap_respects_seed_structure() -> None:
+    """种子内取值差异大但种子间一致时，CI 不应把种子内噪声当独立样本放大。"""
+    s = _load_stats()
+    runs = [
+        _per_seed_run("crossing", "ippo", 0, [0.0, 100.0]),
+        _per_seed_run("crossing", "ippo", 1, [0.0, 100.0]),
+    ]
+    ci = s.hierarchical_bootstrap_ci(runs, "episode_return", seed=0, n_boot=400)  # type: ignore[attr-defined]
+    assert ci["point"] == pytest.approx(50.0)
+    assert ci["low"] <= 50.0 <= ci["high"]
+
+
+def test_paired_method_differences_pairs_by_eval_seed() -> None:
+    s = _load_stats()
+    runs = [
+        _per_seed_run("crossing", "ippo", 0, [10.0, 20.0]),
+        _per_seed_run("crossing", "rule", 0, [4.0, 6.0]),
+        _per_seed_run("crossing", "ippo", 1, [12.0, 22.0]),
+        _per_seed_run("crossing", "rule", 1, [5.0, 7.0]),
+    ]
+    diffs = s.paired_method_differences(runs, "crossing", "episode_return", "ippo", "rule")  # type: ignore[attr-defined]
+    assert diffs == [6.0, 14.0, 7.0, 15.0]
+
+
+def test_build_significance_table_reports_holm_and_effect_size() -> None:
+    s = _load_stats()
+    runs = []
+    for seed in range(3):
+        runs.append(_per_seed_run("crossing", "ippo", seed, [10.0 + seed, 12.0 + seed]))
+        runs.append(_per_seed_run("crossing", "rule", seed, [4.0, 5.0]))
+    table = s.build_significance_table({"runs": runs}, ["episode_return"], n_boot=200)  # type: ignore[attr-defined]
+    assert len(table["rows"]) == 1
+    row = table["rows"][0]
+    assert row["a"] == "ippo" and row["b"] == "rule"
+    assert row["n_pairs"] == 6
+    assert row["mean_diff"] == pytest.approx((6.0 + 7.0 + 8.0 + 7.0 + 8.0 + 9.0) / 6)
+    assert row["p_holm"] >= row["p_raw"]
+    assert row["cohens_dz"] > 0
+
+
+def test_holm_adjust_matches_manual() -> None:
+    s = _load_stats()
+    out = s.holm_adjust([0.01, 0.04, 0.03])  # type: ignore[attr-defined]
+    assert out[0] == pytest.approx(0.03)
+    assert out[2] == pytest.approx(0.06)
+    assert out[1] == pytest.approx(0.06)

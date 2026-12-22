@@ -276,3 +276,23 @@
 - 已记录证据：feature_list.json `train-008` 的 `evidence`
 - 已知风险：Windows ctypes RSS 采样本机实测返回非负值；跨设备/平台 RSS 趋势待真实引擎长跑时观察。safe-delete 为工具层问题
 - 下一步：`exp-009`（Tier A 真实引擎链路验证）
+
+### Session 019
+
+- 日期：2026-12-21
+- 本轮目标：继续按总目标（完整训练/验证/算法对比实验流程）推进阶段二；Tier B 真实引擎长跑进行中，同步准备统计、泛化与迁移实验的工具链与文档回写
+- 修复真实缺陷：
+  - `mise run init` 在 Windows 下真实失败：init 任务的 `echo '…中文…'` 让 mise 读取 stdout 时抛 `invalid utf-8 sequence`；改为 ASCII 提示后 install/verify 正文全绿（余下退出码 1 来自工具层 safe-delete 拦截 pytest 临时目录清理，非测试失败）
+- 已完成（代码与测试，均在 exp-006 运行期间新增，不影响在跑的子进程）：
+  - `src/bluesky_pettingzoo/experiment/eval_perseed.py`：逐评估种子指标提取 `per_seed_metrics` / 重算 `aggregate_metrics` / 一致性比较 `compare_metrics` / 相对落差 `relative_gap`（纯函数）
+  - `experiments/backfill_eval_per_seed.py`：用已存档 checkpoint 重评估并回填 `eval.json` 的 `per_seed`（均值不一致则拒绝写入），补齐主表需要的最小间隔等指标；`tests/unit/test_eval_per_seed.py` 5 项
+  - `experiments/protocols/e8c_fake.yaml` + `experiments/e8c_sim2real.py`：E8-c sim-to-real 对照（FakeEngine 训练策略 vs 真实引擎训练策略，同一真实引擎评估集，配对 bootstrap 95% CI）；`tests/unit/test_e8c_sim2real.py` 4 项
+  - `experiments/e7_generalization.py`：E7 泛化扫描（未见种子 / 密度 / 决策间隔 / 几何扰动，相对训练配置的退化百分比，含 D18 状态维度标注与跨间隔不可比标注）；`tests/unit/test_e7_generalization.py` 3 项
+  - `experiments/e6_figures.py`：新增真实引擎安全-效率散点、带 95% 置信带的学习曲线、E7 泛化热力图、E8-c 迁移落差图、E8-a 保真度误差图
+  - `mise.toml`：新增 `exp:backfill`、`exp:e7`、`exp:e8c`、`exp:e8c:train`
+- 文档回写（docs-005 进行中）：`docs/decisions.md` 补入 D11~D18 落地结论与偏差（表按编号排序，D17 更正为 Tier B 沿用未归一化 `mappo`）；`docs/modeling/03_detailed_design/00_detailed_design.md` 新增 §9.1 阶段二实现落地对照；`docs/architecture.md` 新增 §5 阶段二实验流水线
+- 真实引擎发现（重要）：
+  - Tier B `merging/mappo/seed0` 在第 7 个 rollout 触发数值护栏 `grad_norm_before_abs_max=965.58`（阈值 100），3 次重试确定性复现 → `abandoned`。熔断前训练历史健康（grad_norm≈0.43、value_loss 0.01~0.04、entropy 稳定、无 NaN），判定为**阈值过严导致的误熔断**；待 Tier B 结束后修订 D20 阈值（只捕捉真正发散）并用 `--resume` 补跑该 run
+- 运行过的验证：`uv run pytest tests/unit/test_eval_per_seed.py tests/unit/test_e8c_sim2real.py tests/unit/test_e7_generalization.py -q`（12 passed）；`uv run ruff check src tests experiments`（pass）；`uv run mypy`（71 文件 pass）；`mise run init`（install/verify 正文全绿，退出码受 safe-delete 影响）
+- 已知风险：Tier B 未完成（merging/mappo 3 个 run 待补跑）；E7/E8-c 未执行；E4 汇总 JSON 需在回填 `per_seed` 后用 `--resume` 重新聚合才能携带逐评估种子值
+- 下一步：Tier B 完成 → 修订 D20 阈值并 `--resume` 补跑 `merging/mappo` → `exp:backfill` 回填 `per_seed` → `stats-001/002` 出正式表 → E8-c / E7 → `stats-003/004` 与论文重写

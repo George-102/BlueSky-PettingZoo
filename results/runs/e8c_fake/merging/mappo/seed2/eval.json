@@ -1,0 +1,44 @@
+{
+  "metrics": {
+    "collision_count": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "los_count": {
+      "mean": 2.8,
+      "std": 0.39999999999999997
+    },
+    "conflict_rate": {
+      "mean": 0.4666666666666666,
+      "std": 0.06666666666666668
+    },
+    "task_completion_rate": {
+      "mean": 0.9,
+      "std": 0.2
+    },
+    "avg_flight_time": {
+      "mean": 164.0,
+      "std": 47.38736645984877
+    },
+    "episode_return": {
+      "mean": 157.04537798744124,
+      "std": 40.977868498241705
+    },
+    "env_steps_per_sec": {
+      "mean": 211.32170511544012,
+      "std": 44.196316230545335
+    }
+  },
+  "eval_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ]
+}

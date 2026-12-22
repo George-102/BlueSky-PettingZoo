@@ -1,0 +1,11 @@
+{
+  "run_key": "e4_real/merging/random/seed2",
+  "limits": {
+    "max_steps": 34000,
+    "max_wall_seconds": 7200.0,
+    "memory_sample_every": 1,
+    "log_max_bytes": 65536,
+    "log_backups": 2
+  },
+  "samples": []
+}

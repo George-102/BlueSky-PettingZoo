@@ -35,6 +35,7 @@ from bluesky_pettingzoo.evaluation.run_meta import (
     require_run_meta,
     write_run_meta,
 )
+from bluesky_pettingzoo.experiment.eval_perseed import per_seed_metrics
 from bluesky_pettingzoo.experiment.guard import (
     ResourceLimitError,
     RunGuard,
@@ -176,7 +177,8 @@ def validate_workers(workers: int | None) -> int:
 
 
 def _load_run_result(run_dir: Path, spec: RunSpec) -> dict[str, Any]:
-    metrics = json.loads((run_dir / "eval.json").read_text(encoding="utf-8"))["metrics"]
+    payload = json.loads((run_dir / "eval.json").read_text(encoding="utf-8"))
+    metrics = payload["metrics"]
     history = json.loads((run_dir / "train_history.json").read_text(encoding="utf-8"))
     prog = ProgressRecord.load(run_dir / "progress.json")
     return {
@@ -185,6 +187,8 @@ def _load_run_result(run_dir: Path, spec: RunSpec) -> dict[str, Any]:
         "seed": spec.seed,
         "device": prog.device if prog is not None else spec.device,
         "metrics": metrics,
+        "per_seed": payload.get("per_seed", {}),
+        "eval_seeds": payload.get("eval_seeds", []),
         "training_history": history,
         "wall_time": float(prog.wall_time) if prog is not None else 0.0,
     }
@@ -347,13 +351,16 @@ def execute_run(
             progress.save(progress_path)
             _log("训练完成，从最终 checkpoint 重载策略后开始评估")
             load_checkpoint(trainer, ckpt_path)
-            agg = trainer.evaluate(
+            eval_result = trainer.evaluate(
                 env=env, seeds=list(protocol.eval_seeds), engine=protocol.engine
-            )["aggregate"]
+            )
+            agg = eval_result["aggregate"]
+            records = eval_result["records"]
         else:
             policy: Any = RandomPolicy(spec.seed) if spec.method == "random" else RuleBasedPolicy()
             ev = Evaluator(config=cfg, engine=protocol.engine, seeds=list(protocol.eval_seeds))
-            agg = ev.aggregate(ev.run(env=env, policy=policy))
+            records = ev.run(env=env, policy=policy)
+            agg = ev.aggregate(records)
             save_baseline_checkpoint(ckpt_path, spec.method)
             progress.status = STATUS_EVALUATING
             progress.save(progress_path)
@@ -398,8 +405,15 @@ def execute_run(
         env.close()
 
     summary = _metrics_summary(agg)
+    per_seed = per_seed_metrics(records, list(protocol.eval_seeds))
     atomic_write_json(
-        target / "eval.json", {"metrics": summary, "eval_seeds": list(protocol.eval_seeds)}
+        target / "eval.json",
+        {
+            "metrics": summary,
+            "eval_seeds": list(protocol.eval_seeds),
+            "per_seed": per_seed,
+            "per_seed_eval_seeds": list(protocol.eval_seeds),
+        },
     )
     atomic_write_json(target / "train_history.json", train_hist)
     if guard.limits.memory_sample_every:
@@ -416,6 +430,7 @@ def execute_run(
         "seed": spec.seed,
         "device": device,
         "metrics": summary,
+        "per_seed": per_seed,
         "training_history": train_hist,
         "wall_time": float(progress.wall_time),
     }

@@ -1,0 +1,44 @@
+{
+  "run_key": "e4_real/crossing/rule/seed1",
+  "exp": "e4_real",
+  "scenario": "crossing",
+  "method": "rule",
+  "seed": 1,
+  "train_steps": 16384,
+  "device": "cpu",
+  "protocol_sha256": "335ab982a308da54c0767e7a2dd15c83b5d0ba0779e8fdc6b2ad9d11e69d5965",
+  "rollout_steps": 1024,
+  "train_seed_offset": 1000,
+  "trainer": {
+    "hidden": [
+      64,
+      64
+    ],
+    "epochs": 10,
+    "minibatch_size": 64,
+    "lr": 0.002,
+    "reward_scale": 0.02
+  },
+  "eval_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "env_config": {
+    "scenario": {
+      "name": "crossing",
+      "n_aircraft": 4,
+      "seed": 1
+    },
+    "termination": {
+      "los_tolerance": 100.0
+    }
+  }
+}

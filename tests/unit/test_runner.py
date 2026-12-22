@@ -93,7 +93,10 @@ def test_run_one_passes_device_and_trainer_kwargs(monkeypatch: pytest.MonkeyPatc
             seen.update(kwargs)
 
         def evaluate(self, env: Any = None, seeds: Any = None, engine: str = "fake") -> dict:
-            return {"aggregate": {"episode_return": {"mean": 1.0, "std": 0.0}}}
+            return {
+                "aggregate": {"episode_return": {"mean": 1.0, "std": 0.0}},
+                "records": [],
+            }
 
     monkeypatch.setattr(runner, "IPPOTrainer", _SpyTrainer)
     monkeypatch.setattr(runner, "run_training", lambda trainer, **kw: {"history": [{"total_loss": 0.5}]})
@@ -242,3 +245,18 @@ def test_e5_cli_accepts_engine_and_device_flags() -> None:
     assert args.device == "cpu"
     args = parser.parse_args(["--engine", "bluesky", "--device", "cuda"])
     assert args.engine == "bluesky" and args.device == "cuda"
+
+
+def test_execute_run_writes_per_seed_metrics(tmp_path: Path) -> None:
+    """eval.json 必须保存逐评估种子指标，供两级聚合与评估种子级配对检验使用。"""
+    protocol = load_protocol(_write(tmp_path, _protocol_dict()))
+    spec = protocol.expand_runs()[0]
+    run_dir = tmp_path / "run"
+    result = runner.execute_run(protocol, spec, run_dir=run_dir, log=None)
+    payload = json.loads((run_dir / "eval.json").read_text(encoding="utf-8"))
+    assert payload["per_seed_eval_seeds"] == list(protocol.eval_seeds)
+    assert "episode_return" in payload["per_seed"]
+    assert len(payload["per_seed"]["episode_return"]) == len(protocol.eval_seeds)
+    assert result["per_seed"]["episode_return"] == payload["per_seed"]["episode_return"]
+
+

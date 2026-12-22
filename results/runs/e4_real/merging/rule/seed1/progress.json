@@ -1,0 +1,13 @@
+{
+  "status": "done",
+  "done_rollouts": 0,
+  "done_steps": 0,
+  "history": [],
+  "attempts": 1,
+  "device": "cpu",
+  "protocol_sha256": "335ab982a308da54c0767e7a2dd15c83b5d0ba0779e8fdc6b2ad9d11e69d5965",
+  "run_key": "e4_real/merging/rule/seed1",
+  "wall_time": 50.638493600010406,
+  "error": "",
+  "updated_at": 1797862767.1937191
+}

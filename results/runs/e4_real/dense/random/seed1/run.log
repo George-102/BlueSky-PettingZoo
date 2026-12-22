@@ -1,0 +1,4 @@
+2026-12-21 22:57:59 start attempt=1 resume=False done_steps=0/16384 device=cpu
+2026-12-21 23:00:00 基线评估完成
+2026-12-21 23:00:00 done wall=121.2s episode_return=-538.25
+2026-12-21 23:54:34 status=done，跳过

@@ -1,0 +1,27 @@
+2026-12-21 23:37:27 start attempt=1 resume=False done_steps=0/16384 device=cpu
+2026-12-21 23:38:38 guard 熔断: metric=grad_norm_before_abs_max value=136.0619354248047
+2026-12-21 23:38:38 失败: TrainingGuardError: 训练数值护栏触发: grad_norm_before_abs_max=136.0619354248047
+2026-12-21 23:38:45 start attempt=2 resume=False done_steps=0/16384 device=cpu
+2026-12-21 23:39:55 guard 熔断: metric=grad_norm_before_abs_max value=136.0619354248047
+2026-12-21 23:39:55 失败: TrainingGuardError: 训练数值护栏触发: grad_norm_before_abs_max=136.0619354248047
+2026-12-21 23:40:01 start attempt=3 resume=False done_steps=0/16384 device=cpu
+2026-12-21 23:41:06 guard 熔断: metric=grad_norm_before_abs_max value=136.0619354248047
+2026-12-21 23:41:06 失败: TrainingGuardError: 训练数值护栏触发: grad_norm_before_abs_max=136.0619354248047
+2026-12-21 23:54:51 start attempt=4 resume=False done_steps=0/16384 device=cpu
+2026-12-21 23:55:54 rollout 1 done_steps=1024
+2026-12-21 23:56:50 rollout 2 done_steps=2048
+2026-12-21 23:57:44 rollout 3 done_steps=3072
+2026-12-21 23:58:50 rollout 4 done_steps=4096
+2026-12-22 00:01:15 rollout 5 done_steps=5120
+2026-12-22 00:03:35 rollout 6 done_steps=6144
+2026-12-22 00:05:34 rollout 7 done_steps=7168
+2026-12-22 00:07:48 rollout 8 done_steps=8192
+2026-12-22 00:10:03 rollout 9 done_steps=9216
+2026-12-22 00:11:20 rollout 10 done_steps=10240
+2026-12-22 00:12:21 rollout 11 done_steps=11264
+2026-12-22 00:13:17 rollout 12 done_steps=12288
+2026-12-22 00:14:12 rollout 13 done_steps=13312
+2026-12-22 00:15:11 rollout 14 done_steps=14336
+2026-12-22 00:16:01 rollout 15 done_steps=15360
+2026-12-22 00:16:52 rollout 16 done_steps=16384
+2026-12-22 00:16:52 训练完成，从最终 checkpoint 重载策略后开始评估

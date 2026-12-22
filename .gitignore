@@ -40,3 +40,6 @@ paper/cas-dc/build*.log
 
 # Local Zenodo token (never commit)
 .zenodo_token
+
+# pytest 本地临时目录（避免清理全局 temp 触发工具层 safe-delete）
+.pytest_tmp/

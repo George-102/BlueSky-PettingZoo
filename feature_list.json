@@ -1222,7 +1222,7 @@
       "area": "release",
       "title": "开源发布与归档",
       "user_visible_behavior": "代码、文档与实验材料可被他人获取、引用与复现。",
-      "status": "in_progress",
+      "status": "blocked",
       "depends_on": [
         "paper-001",
         "docs-001"
@@ -1622,7 +1622,7 @@
       "area": "experiments",
       "title": "真实 BlueSky 引擎 E4 正式基准（Tier B）",
       "user_visible_behavior": "在真实引擎上完成 3 场景 × 4 方法 × 3 训练种子 × 10 评估种子的基准实验，结果与协议、run 目录、run_meta 一起落盘。",
-      "status": "not_started",
+      "status": "in_progress",
       "depends_on": [
         "exp-009",
         "train-005",

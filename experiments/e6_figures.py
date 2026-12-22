@@ -57,9 +57,9 @@ def _group_runs(runs: list[dict]) -> dict[tuple[str, str], list[dict]]:
     return grouped
 
 
-def fig_safety_efficiency() -> None:
-    """安全（LoS 数）与效率（完成率）：按（场景，方法）聚合 5 个训练种子。"""
-    data = _load("e4_marl.json")
+def fig_safety_efficiency(source: str = "e4_marl.json", suffix: str = "") -> None:
+    """安全（LoS 数）与效率（完成率）：按（场景，方法）聚合训练种子。"""
+    data = _load(source)
     if not data:
         return
     grouped = _group_runs(data["runs"])
@@ -90,17 +90,17 @@ def fig_safety_efficiency() -> None:
     ]
     ax.set_xlabel("LoS count (mean over eval seeds)")
     ax.set_ylabel("Task completion rate (mean)")
-    ax.set_title("Safety vs efficiency (mean of training seeds)")
+    ax.set_title(f"Safety vs efficiency (mean of training seeds, {source})")
     ax.grid(alpha=0.3, linestyle=":")
     ax.legend(handles=handles, loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=8, frameon=False)
     fig.tight_layout()
-    fig.savefig(FIG / "fig_safety_efficiency.png", dpi=160, bbox_inches="tight")
+    fig.savefig(FIG / f"fig_safety_efficiency{suffix}.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
 
 
-def fig_learning_curve() -> None:
-    """训练曲线：按（场景，方法）对 5 个训练种子取均值。"""
-    data = _load("e4_marl.json")
+def fig_learning_curve(source: str = "e4_marl.json", suffix: str = "") -> None:
+    """训练曲线：按（场景，方法）对训练种子取均值并给出 95% 置信带。"""
+    data = _load(source)
     if not data:
         return
     grouped = _group_runs(data["runs"])
@@ -108,30 +108,46 @@ def fig_learning_curve() -> None:
     colors = {"ippo": "tab:blue", "mappo": "tab:orange"}
     linestyles = {"crossing": "-", "merging": "--", "dense": ":"}
     any_curve = False
+    n_seeds = 0
     for (scenario, method), runs in sorted(grouped.items()):
         hists = [r.get("training_history") or [] for r in runs]
         hists = [h for h in hists if h]
         if not hists:
             continue
         any_curve = True
+        n_seeds = max(n_seeds, len(hists))
         n = min(len(h) for h in hists)
         steps = [hists[0][i].get("steps", i) for i in range(n)]
         mean_loss = [sum(h[i].get("total_loss", 0.0) for h in hists) / len(hists) for i in range(n)]
+        color = colors.get(method, "tab:purple")
         ax.plot(
             steps, mean_loss,
-            color=colors.get(method, "tab:purple"), linestyle=linestyles.get(scenario, "-"),
+            color=color, linestyle=linestyles.get(scenario, "-"),
             label=f"{scenario}-{method}", linewidth=1.4,
         )
+        if len(hists) > 1:
+            half = []
+            for i in range(n):
+                vals = [h[i].get("total_loss", 0.0) for h in hists]
+                mean = sum(vals) / len(vals)
+                var = sum((v - mean) ** 2 for v in vals) / (len(vals) - 1)
+                half.append(1.96 * (var / len(vals)) ** 0.5)
+            ax.fill_between(
+                steps,
+                [m - h for m, h in zip(mean_loss, half, strict=True)],
+                [m + h for m, h in zip(mean_loss, half, strict=True)],
+                color=color, alpha=0.12, linewidth=0,
+            )
     if not any_curve:
         plt.close(fig)
         return
     ax.set_xlabel("env steps")
-    ax.set_ylabel("PPO total loss (mean of 5 seeds)")
-    ax.set_title("Training curves")
+    ax.set_ylabel(f"PPO total loss (mean of {n_seeds} seeds, 95% CI band)")
+    ax.set_title(f"Training curves ({source})")
     ax.grid(alpha=0.3, linestyle=":")
     ax.legend(loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=8, frameon=False)
     fig.tight_layout()
-    fig.savefig(FIG / "fig_learning_curve.png", dpi=160, bbox_inches="tight")
+    fig.savefig(FIG / f"fig_learning_curve{suffix}.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -199,6 +215,119 @@ def fig_throughput_real() -> None:
     plt.close(fig)
 
 
+def fig_generalization_heatmap(metric: str = "task_completion_rate") -> None:
+    """E7 泛化热力图：行=（场景，方法），列=泛化变体，值=相对训练配置的退化百分比。"""
+    data = _load("e7_generalization.json")
+    if not data:
+        return
+    rows = [r for r in data.get("rows", []) if r.get("dimension") != "reference"]
+    if not rows:
+        return
+    cells: dict[tuple[str, str], float] = {}
+    row_keys: list[str] = []
+    col_keys: list[str] = []
+    for r in rows:
+        pct = (r.get("degradation_pct") or {}).get(metric)
+        if pct is None:
+            continue
+        row_key = f"{r['scenario']}/{r['method']}"
+        col_key = f"{r['dimension']}:{r['level']}"
+        if row_key not in row_keys:
+            row_keys.append(row_key)
+        if col_key not in col_keys:
+            col_keys.append(col_key)
+        cells[(row_key, col_key)] = float(pct)
+    if not cells:
+        return
+    matrix = [
+        [cells.get((rk, ck), float("nan")) for ck in col_keys]
+        for rk in row_keys
+    ]
+    fig, ax = plt.subplots(figsize=(max(6.4, 0.9 * len(col_keys)), 0.45 * len(row_keys) + 2.0))
+    im = ax.imshow(matrix, cmap="RdYlGn_r", aspect="auto", vmin=-100.0, vmax=100.0)
+    ax.set_xticks(range(len(col_keys)))
+    ax.set_xticklabels(col_keys, rotation=45, ha="right", fontsize=7)
+    ax.set_yticks(range(len(row_keys)))
+    ax.set_yticklabels(row_keys, fontsize=7)
+    for i, rk in enumerate(row_keys):
+        for j, ck in enumerate(col_keys):
+            value = cells.get((rk, ck))
+            if value is None:
+                continue
+            ax.text(j, i, f"{value:.0f}", ha="center", va="center", fontsize=6)
+    ax.set_title(f"E7 generalization degradation of {metric} (%, vs training config)")
+    fig.colorbar(im, ax=ax, label="degradation %")
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_generalization_heatmap.png", dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+
+def fig_sim2real_gap(metric: str = "episode_return") -> None:
+    """E8-c 迁移落差图：FakeEngine 训练策略在真实引擎上的相对落差（含 95% CI）。"""
+    data = _load("e8c_sim2real.json")
+    if not data:
+        return
+    groups = data.get("groups") or {}
+    labels: list[str] = []
+    values: list[float] = []
+    lows: list[float] = []
+    highs: list[float] = []
+    for key in sorted(groups):
+        entry = (groups[key] or {}).get(metric) or {}
+        if not entry:
+            continue
+        labels.append(key)
+        values.append(float(entry.get("rel_gap_mean", 0.0)) * 100.0)
+        lows.append(values[-1])
+        highs.append(values[-1])
+    if not labels:
+        return
+    fig, ax = plt.subplots(figsize=(max(6.0, 0.8 * len(labels)), 3.8))
+    ax.bar(range(len(labels)), values, color="tab:blue", alpha=0.85)
+    ax.axhline(0.0, color="black", linewidth=0.8)
+    ax.set_xticks(range(len(labels)))
+    ax.set_xticklabels(labels, rotation=30, ha="right", fontsize=7)
+    ax.set_ylabel(f"sim-to-real relative gap of {metric} (%)")
+    ax.set_title("E8-c: FakeEngine-trained policy evaluated on real BlueSky engine")
+    ax.grid(alpha=0.3, axis="y", linestyle=":")
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_sim2real_gap.png", dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+
+def fig_fidelity_error() -> None:
+    """E8-a 保真度图：两引擎逐步轨迹误差（各场景最大 RMSE）。"""
+    data = _load("e8_fidelity.json")
+    if not data:
+        return
+    scenarios = data.get("scenarios") or {}
+    labels: list[str] = []
+    values: list[float] = []
+    for name in sorted(scenarios):
+        intervals = (scenarios[name] or {}).get("intervals") or {}
+        worst = 0.0
+        for payload in intervals.values():
+            err = payload.get("error") or {}
+            for axis in ("x", "y", "alt", "gs", "hdg"):
+                rmse = float((err.get(axis) or {}).get("rmse", 0.0))
+                worst = max(worst, rmse)
+        labels.append(name)
+        values.append(worst)
+    if not labels:
+        return
+    fig, ax = plt.subplots(figsize=(5.6, 3.6))
+    ax.bar(range(len(labels)), [max(v, 1e-12) for v in values], color="tab:orange")
+    ax.set_yscale("log")
+    ax.set_xticks(range(len(labels)))
+    ax.set_xticklabels(labels)
+    ax.set_ylabel("max RMSE over axes (log scale)")
+    ax.set_title("E8-a: FakeEngine vs BlueSky trajectory error")
+    ax.grid(alpha=0.3, axis="y", linestyle=":")
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_fidelity_error.png", dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+
 def main() -> None:
     FIG.mkdir(parents=True, exist_ok=True)
     fig_throughput()
@@ -206,6 +335,13 @@ def main() -> None:
     fig_safety_efficiency()
     fig_learning_curve()
     fig_ablation()
+    # v0.2.0 真实引擎口径（存在才生成，避免覆盖失败导致构建中断）
+    if (RES / "e4_real.json").exists():
+        fig_safety_efficiency("e4_real.json", suffix="_real")
+        fig_learning_curve("e4_real.json", suffix="_real")
+    fig_generalization_heatmap()
+    fig_sim2real_gap()
+    fig_fidelity_error()
     print("figures written to", FIG)
 
 

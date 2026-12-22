@@ -710,3 +710,22 @@ validate(spec):
 
 1. **采样契约**：`ParallelRolloutSampler` 现有 worker 只回传 episode 摘要且动作为 `argmax`，不能用于 PPO 训练；轨迹级采样必须回传 `obs_own / obs_neighbors / obs_neighbor_mask / state / actions / logp / values / rewards / terminations / truncations / valid` 与末尾 `V(s_next)`，并使用随机采样（见 D12、图 42）。
 2. **状态维度**：`env.state()` 维度为 `1 + 13N`，`N` 由构造时的 `n_aircraft` 决定且 `reset()` 不改变；密度泛化会改变 MAPPO 集中式 Critic 的输入维度，主表只报 IPPO / Rule / Random，MAPPO 单列并标注 `state_dim_mismatch`（见 D18、图 45）。
+
+### 9.1 阶段二实现落地对照（docs-005）
+
+本节记录阶段二建模约束在代码中的落点。它描述实现路径，不替代正式实验结果；Tier B 的最终数字与偏差由 `docs/decisions.md`、`docs/experiment_log.md` 与 `results/tables` 回填。
+
+| 建模对象 | 决策 / 图 | 实现落点 | 当前状态与偏差 |
+| --- | --- | --- | --- |
+| 声明式实验协议 | D15、图 41 | `src/bluesky_pettingzoo/config/protocol.py`；`experiments/protocols/*.yaml`；`experiments/run_protocol.py` | 已实现。协议哈希、未知字段拒绝、种子隔离、`formal ⇒ engine=bluesky` 校验通过；Tier A 协议哈希前缀 `52f5908687f6…` |
+| 单 run 生命周期与隔离 | D14、图 37、图 44 | `src/bluesky_pettingzoo/experiment/run_store.py`；`experiment/runner.py::execute_run` | 已实现。每 run 独立目录、原子写、checkpoint（含 RNG）、`--resume`、子进程隔离；非 done run 不进入汇总 |
+| run 级分片与并发 | D12、图 35、图 39 | `experiment/runner.py::shard_runs` / `validate_workers` / `run_protocol` | 已实现。`--shard i/n` 与 `--workers N`；正式长跑以 run 级并行为主 |
+| 轨迹级采样契约 | D12、图 38、图 42 | `src/bluesky_pettingzoo/marl/trajectory_sampler.py`；`PPOTrainer.collect_parallel` | 已实现。worker 回传完整 PPO 数组与末尾 `V(s_next)`，chunk 末尾强制 truncation，主进程统一 GAE；worker 崩溃按 `max_retries` 重建进程池 |
+| 长跑资源守护 | D25、图 37、图 40 | `src/bluesky_pettingzoo/experiment/guard.py`；`runner.execute_run(limits=...)` | 已实现。步数/墙钟熔断、RSS 采样、`run.log` 轮转；熔断写 `guard.json + resource.json`，保留现场且可续训 |
+| 设备与评估一致性 | D13、D22 | `runner.ensure_device_available`；`PPOTrainer.evaluate(engine=...)`；`scripts/check_eval_consistency.py` | 已实现。更新走 `--device`，采样/评估固定 CPU；CPU 一致性已核验，CUDA 跨设备比对待带 GPU 机器执行 |
+| MAPPO 状态归一化 | D17、D21、图 45 | `src/bluesky_pettingzoo/marl/norm.py`；`PPOTrainer._critic_state_tensor` | 已实现。训练期更新、评估冻结、checkpoint 持久化；`mappo` 与 `mappo_norm` 双路径保留 |
+| 统计与报表 | D16、图 36、图 43 | `experiments/stats.py`；`experiments/report.py`；`experiments/check_results.py`；`results/tables` | 代码与单测已实现。当前 `eval.json` 无逐评估种子值，配对单位为 run；论文必须声明统计功效限制 |
+| 保真度与迁移 | D11、E8 | `experiments/e8_fidelity.py`；`results/e8_fidelity.json` | E8-a/b 已完成；crossing 逐位近似一致，merging/parallel 存在 6~17 m 几何偏差；E8-c 待 Tier B 后执行 |
+| 状态维度规则 | D18、图 45 | `env.state()`；E7 泛化实验脚本（待实现） | 规则已确认；E7 未执行前不把 `state_dim_mismatch` 处理方式写成已验证结论 |
+
+**未静默裁剪项**：GPU 跨设备逐位一致性、E7 泛化、E8-c 策略迁移、真实引擎消融复现均为显式待办；`pairing_unit=run` 为已知统计偏差，写入决策记录与论文威胁有效性分析。

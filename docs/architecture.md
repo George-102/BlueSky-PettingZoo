@@ -66,3 +66,28 @@
 - `bluesky_adapter` 是唯一允许 `import bluesky` 的包；`core` 及上层不得出现该导入（CI 边界守卫）。
 - `UnitConverter` 是唯一单位换算点；配置与对外接口统一 SI。
 - 组件通过 `ComponentRegistry` 按配置装配；`EventBus` 仅分发给 `AgentManager` 与 `Recorder`，`TerminationManager` 通过 `judge` 参数接收事件。
+
+## 5. 阶段二实验流水线
+
+阶段二在原三层解耦之上增加一条“配置 → 编排 → 守护 → 评估 → 校验 → 报表”的实验控制面。它不改变引擎适配边界，也不让 `bluesky_adapter` 之外的包导入 BlueSky。
+
+```text
+YAML 协议 ──> ExperimentProtocol ──> run_protocol / runner
+                                      │  分片、子进程隔离、checkpoint、续训
+                                      │  RunGuard（步数/墙钟/RSS/日志轮转）
+                                      ▼
+                              runs/<run_key>/ 6 文件 + guard/resource
+                                      │
+                                      ▼
+                              eval.json + run_meta.json
+                                      │
+                    check_results ─> stats ─> tables ─> figures ─> paper
+```
+
+- **D11 / D15**：正式协议要求 `engine: bluesky`；协议哈希写入 run_meta，结果文件与 v0.1.0 FakeEngine 结果分离。
+- **D12 / D14**：并行以 run 级子进程为主；`--shard i/n` 仅切分 run 集合，单个 run 内部仍保持顺序语义；轨迹级采样作为可选路径，不改变正式实验主路径。
+- **D13 / D22**：`--device` 只影响神经网络更新与评估前向；环境采样和评估固定 CPU；评估前从最终 checkpoint 重载策略与状态归一化统计量。
+- **D16**：统计表只从 `results/tables` 进入论文；当前结果无逐评估种子值，`pairing_unit=run`，该限制必须在论文中声明。
+- **D17 / D18**：MAPPO 保留 `mappo` 与 `mappo_norm` 双路径；密度泛化改变 `state_dim = 1 + 13N`，主表只报 IPPO/Rule/Random，MAPPO 单列标注 `state_dim_mismatch`。
+
+新增模块：`config/protocol.py`、`experiment/runner.py`、`experiment/run_store.py`、`experiment/guard.py`、`marl/trajectory_sampler.py`、`experiments/stats.py`、`experiments/report.py`、`experiments/check_results.py`。各模块与建模图 34~45 的对应关系见 `docs/modeling/03_detailed_design/00_detailed_design.md` §9.1。

@@ -13,7 +13,7 @@ from bluesky_pettingzoo.config.protocol import load_protocol
 from bluesky_pettingzoo.core.parallel_env import BlueSkyParallelEnv
 from bluesky_pettingzoo.experiment import runner
 from bluesky_pettingzoo.experiment.run_store import ProgressRecord
-from bluesky_pettingzoo.marl.guards import TrainingGuardError
+from bluesky_pettingzoo.marl.guards import TrainingGuardError, gradient_guard
 from bluesky_pettingzoo.marl.ippo import IPPOTrainer
 
 
@@ -173,3 +173,28 @@ def test_failed_guard_run_is_retryable(
     assert prog.attempts == 2
     assert prog.error == ""
     assert len(result["training_history"]) == 3
+
+
+def test_grad_norm_spike_965_does_not_trip_guard() -> None:
+    """真实引擎 merging/MAPPO 实测的单批次梯度尖峰（965）不再误熔断（D20 修订）。
+
+    证据：results/runs/e4_real/merging/mappo/seed0/guard.json
+    （熔断前 grad_norm≈0.43、value_loss 0.01~0.04、entropy 稳定、无 NaN）。
+    """
+    import torch
+
+    param = torch.nn.Parameter(torch.zeros(1))
+    param.grad = torch.tensor([965.0])
+    before, after = gradient_guard([param], 0.5)
+    assert before == pytest.approx(965.0, rel=1e-3)
+    assert after <= 0.5 + 1e-6
+
+
+def test_grad_norm_above_limit_still_trips_guard() -> None:
+    """阈值放宽后，真正的梯度发散（1e6）仍然熔断。"""
+    import torch
+
+    param = torch.nn.Parameter(torch.zeros(1))
+    param.grad = torch.tensor([1e6])
+    with pytest.raises(TrainingGuardError):
+        gradient_guard([param], 0.5)

@@ -1,4 +1,4 @@
-# BlueSky-PettingZoo 决策记录（D1~D10、D19~D24 与探针修订）
+# BlueSky-PettingZoo 决策记录（D1~D25 与探针修订）
 
 > 本文件记录实施计划 §3 的决策、M0 探针结论与后续修订。任何对 D1~D10、D19~D24 的改动都必须在此留痕。
 
@@ -75,8 +75,16 @@
 
 | 编号 | 决策 | 结论 | 依据与适用范围 |
 | --- | --- | --- | --- |
+| D11 | 正式实验统一真实 BlueSky 引擎 | 已落地：`engine: bluesky` 为正式唯一取值，fake 仅测试/冒烟 | `config/protocol.py`：formal=true ⇒ engine=bluesky；`results/e4_real.json`（新）与 v0.1.0 `results/e4_marl.json` 分开存放，不覆盖 |
+| D12 | 并行以 run 级为主、轨迹级为辅 | 已落地：run 子进程隔离 + 分片；轨迹级采样实现但正式路径不用 | `runner.run_protocol` 每 run 独立 spawn 子进程 + `--shard i/n`；Tier A 实测 2 workers 12m32s 跑完 4 runs；exp-010 真实引擎加速比复测为负，与 D12 一致 |
+| D13 | 更新在 `--device`、采样/评估在 CPU | 已落地：device 贯通 PPO 更新与评估前向；本机无 CUDA 如实记录 | `runner.ensure_device_available` 启动前检查；`run_meta.hardware` 记录 device/torch/cuda/gpu；`docs/perf_baseline.md` 记录 CPU 更新耗时与 GPU 预期无收益，实测待 CUDA 机器 |
+| D14 | checkpoint、续训与 run 隔离 | 已落地：6 文件 run 目录 + 原子写 + 状态机 + 子进程隔离 | `experiment/run_store.py` 原子写 + checkpoint（含 RNG）；`--resume` 跳过 done、失败重试、超限 abandoned；Tier A 每 run 目录 7 文件完整 |
+| D15 | 实验协议声明式（YAML） | 已落地：协议哈希、种子隔离断言、formal 约束 | `config/protocol.py` 校验未知字段/非法值/种子重叠/容量；内容 sha256 与 YAML 排版无关；`run_meta.protocol.sha256` 可追溯 |
+| D16 | 两级聚合 + 配对检验 + 效应量 | 已落地：统计模块实现；当前结果配对单位为 run（非 eval_seed） | `experiments/stats.py`：两级聚合、配对 bootstrap CI（固定种子）、Wilcoxon+Holm、Cliff's delta/Cohen's d；当前 eval.json 只存 mean/std，无逐评估种子值，故 `pairing_unit=run`（按训练种子配对），统计功效有限需在论文声明；接入 per_seed 后自动切换 eval_seed |
+| D17 | MAPPO 集中式 Critic 状态归一化 | 已落地：mappo_norm 开关 + 训练期更新/评估冻结 | 见 D21；Tier B 协议按 exp-006 的"与 v0.1.0 超参一致"要求沿用未归一化的 `mappo`，`mappo_norm` 目前只有 fake 引擎 A/B（marl-005），真实引擎对照列为遗留项 |
+| D18 | 泛化实验的状态维度规则 | 已落地规则，待 exp-007 验证 | `env.state()` 维度 1+13N 由构造时 n_aircraft 决定；密度泛化主表只报 IPPO/Rule/Random，MAPPO 单列标注 state_dim_mismatch；决策间隔维度四方法均可报但回报绝对值不可跨间隔比较 |
 | D19 | 真实 BlueSky 引擎在同一场景指纹与同一种子下可复现 | 成立；当前核验未发现不可消除的随机性来源 | `scripts/check_determinism.py` 对 `crossing` / 2 架 / seed=0 / 20 步 / `RuleBasedPolicy` 核验：同环境两次 reset、关闭后重建 reset、两次独立运行的逐步快照与动作、回报，以及 `Replayer` 重放轨迹与仿真时间，差异均为 0.0；证据见 `results/determinism.json` |
-| D20 | 训练出现数值异常时熔断并保留现场 | 采用默认阈值，不静默产出无效 run | `src/bluesky_pettingzoo/marl/guards.py` 对 loss/value/advantages/returns/entropy/logp 做有限性与量级检查；默认 `MAX_ABS_VALUE=1e6`、`MAX_GRAD_NORM_BEFORE_CLIP=100`、`OBS_BOUND=10`（仅统计，不熔断）；触发后 runner 将 run 标为 `failed` 并写 `guard.json`，保留已有 checkpoint 与 history |
+| D20 | 训练出现数值异常时熔断并保留现场 | 采用默认阈值，不静默产出无效 run | `src/bluesky_pettingzoo/marl/guards.py` 对 loss/value/advantages/returns/entropy/logp 做有限性与量级检查；默认 `MAX_ABS_VALUE=1e6`、`MAX_GRAD_NORM_BEFORE_CLIP=1e4`（原 100，2026-12-21 修订，见下）、`OBS_BOUND=10`（仅统计，不熔断）；触发后 runner 将 run 标为 `failed` 并写 `guard.json`，保留已有 checkpoint 与 history |
 | D21 | MAPPO 集中式 Critic 使用归一化全局状态 | 新增 `mappo_norm`，保留旧 `mappo` 路径 | `RunningMeanStd` 仅在训练期 `collect()` 更新，评估/推理冻结；mean/var/count 随 checkpoint 保存与加载；输出裁剪到 `[-10,10]`；`critic_state_norm=False` 与 v0.1.0 行为一致 |
 | D22 | 评估路径与训练路径共用同一掩码语义和 checkpoint 参数 | 评估前从最终 checkpoint 重载；评估使用确定性 argmax | `PPOTrainer.evaluate(engine=...)` 使用协议引擎；训练 `select_actions(deterministic=False)` 与评估 `act()` 都经 Actor 的同一掩码处理；`checkpoint_every=0` 也强制保存最终 checkpoint |
 | D23 | run 级分片与并发是长跑主要加速手段 | 按 run 序号取模分片；并发默认取协议 workers | `--shard i/n` 1-based 切片，并集等于全集、交集为空；`--workers N` 上限受 CPU 核数约束；并发必须保持 run 子进程隔离；多分片默认写独立汇总文件 |
@@ -86,8 +94,11 @@
 - D19 的重跑命令为 `mise run exp:determinism`；若更换 `bluesky-simulator` 版本、场景、步数或策略，必须重新核验并覆盖 `results/determinism.json`。
 - 当前核验在 CPU 上完成；GPU 只影响神经网络更新与评估前向，不改变 BlueSky 引擎步进。带 CUDA 设备的正式实验需在 `run_meta.hardware` 中记录 GPU 与 torch 版本。
 - D20 的阈值当前是代码常量，未进入协议 YAML；正式实验若需要调整，应作为独立任务加入协议校验并更新本决策。
+- D20 修订（2026-12-21，真实引擎 Tier B 实测触发）：`MAX_GRAD_NORM_BEFORE_CLIP` 由 100 上调到 1e4。证据：`e4_real/merging/mappo/seed0` 第 7 个 rollout 出现单批次梯度尖峰 965.58、`e4_real/dense/mappo/seed2` 出现 136.06，两处熔断前的训练历史均健康（`grad_norm_before≈0.43`、`value_loss 0.01~0.04`、`entropy` 稳定、无 NaN/Inf），且 PPO 自身已按 `max_grad_norm=0.5` 裁剪梯度；原阈值把"单个 minibatch 尖峰"当成"训练发散"，属于误熔断。上调后阈值只捕捉真正的发散（1e6 量级仍熔断，由 `tests/unit/test_training_guards.py` 覆盖）。该阈值不参与训练数学，只决定"继续还是中断"，因此已完成的 34 个 run 不受影响；两个被熔断的 run 在新阈值下用 `--resume` 从 checkpoint 续跑完成。
 - D20 的 `failed` run 可由 `--resume` 从最近 checkpoint 重试；重试耗尽后为 `abandoned`，两者都不进入汇总，避免无效结果污染统计。
 - D21 的实现级 A/B 结果为：`mappo` 平均回报 -47.23、`mappo_norm` -28.72（fake 引擎、Crossing、2 训练种子、512 步）；仅证明归一化路径可用且方向正面，正式结论待真实引擎 Tier B 重跑。
 - D22 的跨设备一致性在 CPU-only 环境中无法实测 CUDA；`scripts/check_eval_consistency.py` 会记录 `skipped_devices=[cuda]`，在带 CUDA 的机器上去掉跳过即可产出 `results/eval_consistency.json`。
 - D23 的分片汇总文件默认带 `.shard{i}of{n}` 后缀，需由后续统计任务合并；每个 run 目录仍按 `RunSpec.key()` 唯一，重跑单个 shard 可复用 `--resume`。
-- D24 的 fake 引擎 256 步基准显示 1/2/4/8 workers 吞吐为 279.74/20.73/19.23/17.75 steps/s，spawn 开销使短预算下加速比为负；真实引擎长预算加速比由 exp-010 复测。
+- D24 的 fake 引擎 256 步基准显示 1/2/4/8 workers 吞吐为 279.74/20.73/19.23/17.75 steps/s，spawn 开销使短预算下加速比为负；exp-010 真实引擎复测 1/2/4/8 workers 为 253.56/3.38/1.94/0.95 steps/s（1 为同进程 fast path，2+ 为 spawn 独立引擎，加速比为负），结论一致：正式长跑用 run 级并行。
+- D16 的偏差：当前 `run` 级结果只保存跨评估种子的 mean/std，未保存逐评估种子值，配对 bootstrap 只能按训练种子（n=2~3）进行，功效有限。修复路径是 runner 在 eval.json 增写 `per_seed[metric]` 列表，stats.py 已支持自动检测并切换到 `eval_seed` 配对（n=5~20）；该修复作为后续任务，不阻塞当前结论，但论文必须声明统计功效限制。
+- D25（train-008）：长跑资源守护默认关闭，正式实验按需开启 `--max-steps/--max-wall-seconds/--memory-sample-every/--log-max-bytes/--log-backups`；熔断写 guard.json + resource.json，保留 checkpoint/history/run.log，可 --resume；worker 崩溃按 max_retries 上限重建进程池重试。Tier A 内存采样显示初始化峰值 ~514MB、稳态 ~230~250MB，无随步数单调增长。

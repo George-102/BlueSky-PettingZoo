@@ -1,0 +1,13 @@
+{
+  "status": "done",
+  "done_rollouts": 0,
+  "done_steps": 0,
+  "history": [],
+  "attempts": 1,
+  "device": "cpu",
+  "protocol_sha256": "335ab982a308da54c0767e7a2dd15c83b5d0ba0779e8fdc6b2ad9d11e69d5965",
+  "run_key": "e4_real/dense/rule/seed1",
+  "wall_time": 104.30941839999286,
+  "error": "",
+  "updated_at": 1797865538.7002866
+}

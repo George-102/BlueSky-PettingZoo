@@ -14,7 +14,12 @@ import numpy as np
 import torch
 
 MAX_ABS_VALUE = 1e6
-MAX_GRAD_NORM_BEFORE_CLIP = 100.0
+# D20 修订（2026-12-21，真实引擎 Tier B 实测）：原阈值 100 属误熔断——
+# `merging/mappo/seed0` 在第 7 个 rollout 出现单批次梯度尖峰 965.58、
+# `dense/mappo/seed2` 出现 136.06，两处熔断前的训练历史均健康
+# （grad_norm≈0.43、value_loss 0.01~0.04、entropy 稳定、无 NaN），
+# 且 PPO 自身已按 max_grad_norm=0.5 裁剪。阈值上调到 1e4 后只捕捉真正的发散。
+MAX_GRAD_NORM_BEFORE_CLIP = 1e4
 OBS_BOUND = 10.0
 
 

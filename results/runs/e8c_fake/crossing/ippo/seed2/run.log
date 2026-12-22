@@ -1,0 +1,22 @@
+2026-12-21 22:36:19 start attempt=1 resume=False done_steps=0/16384 device=cpu
+2026-12-21 22:37:04 rollout 1 done_steps=1024
+2026-12-21 22:37:30 rollout 2 done_steps=2048
+2026-12-21 22:38:06 rollout 3 done_steps=3072
+2026-12-21 22:38:31 rollout 4 done_steps=4096
+2026-12-21 22:39:00 rollout 5 done_steps=5120
+2026-12-21 22:39:29 rollout 6 done_steps=6144
+2026-12-21 22:40:00 rollout 7 done_steps=7168
+2026-12-21 22:40:29 rollout 8 done_steps=8192
+2026-12-21 22:41:00 rollout 9 done_steps=9216
+2026-12-21 22:41:31 rollout 10 done_steps=10240
+2026-12-21 22:41:47 rollout 11 done_steps=11264
+2026-12-21 22:42:15 rollout 12 done_steps=12288
+2026-12-21 22:42:52 失败: PermissionError: [WinError 5] 拒绝访问。: 'results\\runs\\e8c_fake\\crossing\\ippo\\seed2\\checkpoint.pt.tmp' -> 'results\\runs\\e8c_fake\\crossing\\ippo\\seed2\\checkpoint.pt'
+2026-12-21 22:42:58 start attempt=2 resume=True done_steps=13312/16384 device=cpu
+2026-12-21 22:43:10 从 checkpoint 恢复 done_rollouts=12 done_steps=12288
+2026-12-21 22:43:38 rollout 13 done_steps=13312
+2026-12-21 22:44:04 rollout 14 done_steps=14336
+2026-12-21 22:44:27 rollout 15 done_steps=15360
+2026-12-21 22:44:58 rollout 16 done_steps=16384
+2026-12-21 22:44:58 训练完成，从最终 checkpoint 重载策略后开始评估
+2026-12-21 22:45:00 done wall=515.3s episode_return=189.13

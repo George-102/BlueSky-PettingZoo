@@ -23,6 +23,7 @@ METRICS = [
     "los_count",
     "conflict_rate",
     "avg_flight_time",
+    "min_separation_h",
 ]
 
 
@@ -46,6 +47,11 @@ def build_tables(result_path: str | Path, out_dir: str | Path) -> dict[str, Any]
     (out / "stats_table.json").write_text(
         json.dumps(table, ensure_ascii=False, indent=2), encoding="utf-8"
     )
+    significance = stats.build_significance_table(result, METRICS)
+    (out / "significance_table.json").write_text(
+        json.dumps(significance, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    table["significance_rows"] = len(significance.get("rows", []))
     return table
 
 
@@ -70,7 +76,9 @@ def run(result_path: str | Path, *, tmp_out: str | Path | None = None) -> dict[s
     return {
         "result": str(result),
         "table": str(out / "stats_table.json"),
+        "significance_table": str(out / "significance_table.json"),
         "rows": len(table.get("rows", [])),
+        "significance_rows": int(table.get("significance_rows", 0)),
         "consistency": consistency,
         "figures": figures,
     }
@@ -88,6 +96,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     print(
         f"报表完成: {report['rows']} 行, "
+        f"{report['significance_rows']} 组显著性比较, "
         f"一致性 {report['consistency']['cells']} 格通过, "
         f"{len(report['figures'])} 张图"
     )

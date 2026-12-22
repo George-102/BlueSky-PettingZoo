@@ -1,0 +1,40 @@
+2026-12-21 22:31:33 start attempt=1 resume=False done_steps=0/32768 device=cpu
+2026-12-21 22:32:45 rollout 1 done_steps=1024
+2026-12-21 22:34:01 rollout 2 done_steps=2048
+2026-12-21 22:35:10 rollout 3 done_steps=3072
+2026-12-21 22:36:09 rollout 4 done_steps=4096
+2026-12-21 22:37:34 rollout 5 done_steps=5120
+2026-12-21 22:38:55 rollout 6 done_steps=6144
+2026-12-21 22:39:53 guard 熔断: metric=grad_norm_before_abs_max value=965.584716796875
+2026-12-21 22:39:53 失败: TrainingGuardError: 训练数值护栏触发: grad_norm_before_abs_max=965.584716796875
+2026-12-21 22:40:00 start attempt=2 resume=True done_steps=6144/32768 device=cpu
+2026-12-21 22:40:07 从 checkpoint 恢复 done_rollouts=6 done_steps=6144
+2026-12-21 22:41:14 guard 熔断: metric=grad_norm_before_abs_max value=965.584716796875
+2026-12-21 22:41:14 失败: TrainingGuardError: 训练数值护栏触发: grad_norm_before_abs_max=965.584716796875
+2026-12-21 22:41:24 start attempt=3 resume=True done_steps=6144/32768 device=cpu
+2026-12-21 22:41:32 从 checkpoint 恢复 done_rollouts=6 done_steps=6144
+2026-12-21 22:42:45 guard 熔断: metric=grad_norm_before_abs_max value=965.584716796875
+2026-12-21 22:42:45 失败: TrainingGuardError: 训练数值护栏触发: grad_norm_before_abs_max=965.584716796875
+2026-12-21 23:54:29 start attempt=4 resume=True done_steps=6144/32768 device=cpu
+2026-12-21 23:54:36 从 checkpoint 恢复 done_rollouts=6 done_steps=6144
+2026-12-21 23:55:28 rollout 7 done_steps=7168
+2026-12-21 23:56:18 start attempt=5 resume=True done_steps=7168/32768 device=cpu
+2026-12-21 23:56:25 从 checkpoint 恢复 done_rollouts=7 done_steps=7168
+2026-12-21 23:57:16 rollout 8 done_steps=8192
+2026-12-21 23:58:01 rollout 9 done_steps=9216
+2026-12-21 23:59:25 rollout 10 done_steps=10240
+2026-12-22 00:01:21 rollout 11 done_steps=11264
+2026-12-22 00:03:10 rollout 12 done_steps=12288
+2026-12-22 00:05:00 rollout 13 done_steps=13312
+2026-12-22 00:06:46 rollout 14 done_steps=14336
+2026-12-22 00:08:23 rollout 15 done_steps=15360
+2026-12-22 00:09:53 rollout 16 done_steps=16384
+2026-12-22 00:11:04 rollout 17 done_steps=17408
+2026-12-22 00:11:54 rollout 18 done_steps=18432
+2026-12-22 00:12:42 rollout 19 done_steps=19456
+2026-12-22 00:13:27 rollout 20 done_steps=20480
+2026-12-22 00:14:13 rollout 21 done_steps=21504
+2026-12-22 00:15:01 rollout 22 done_steps=22528
+2026-12-22 00:15:45 rollout 23 done_steps=23552
+2026-12-22 00:16:27 rollout 24 done_steps=24576
+2026-12-22 00:17:12 rollout 25 done_steps=25600

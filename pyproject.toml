@@ -20,6 +20,10 @@ dependencies = [
 train = ["torch>=2.2"]
 dev = ["pytest>=8", "pytest-cov", "ruff", "mypy"]
 plot = ["matplotlib>=3.8"]
+compare = [
+    "bluesky-gym==0.2.0",
+    "stable-baselines3>=2.0",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/bluesky_pettingzoo"]
