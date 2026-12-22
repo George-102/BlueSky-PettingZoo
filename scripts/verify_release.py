@@ -31,20 +31,20 @@ def main() -> int:
     rc, out = sh(["git", "remote", "get-url", "origin"])
     checks["remote"] = (rc == 0 and "github.com" in out, out or "no origin remote")
 
-    rc, out = sh(["git", "ls-remote", "--tags", "origin", TAG]) if checks["remote"][0] else (1, "skipped")
-    checks["tag_pushed"] = (rc == 0 and TAG in out, out or "tag not on remote")
-
     release_url = ""
     assets: list[str] = []
-    if checks["tag_pushed"][0]:
-        rc, out = sh(["gh", "release", "view", TAG, "--json", "url,assets"])
+    if checks["remote"][0]:
+        rc, out = sh(["gh", "release", "view", TAG, "--json", "url,assets,tagName"])
         if rc == 0:
             data = json.loads(out)
             release_url = data.get("url", "")
             assets = [a.get("name", "") for a in data.get("assets", [])]
-        checks["release"] = (bool(release_url) and ARCHIVE_NAME in assets, f"{release_url} assets={assets}")
-    else:
-        checks["release"] = (False, "skipped: tag not pushed")
+            if data.get("tagName") == TAG:
+                checks["tag_pushed"] = (True, f"tag {TAG} present in release {release_url}")
+    if "tag_pushed" not in checks:
+        rc, out = sh(["git", "ls-remote", "--tags", "origin", TAG]) if checks["remote"][0] else (1, "skipped")
+        checks["tag_pushed"] = (rc == 0 and TAG in out, out or "tag not on remote")
+    checks["release"] = (bool(release_url) and ARCHIVE_NAME in assets, f"{release_url} assets={assets}")
 
     cite = (ROOT / "CITATION.bib").read_text(encoding="utf-8")
     m = re.search(r"10\.5281/zenodo\.\d+", cite)

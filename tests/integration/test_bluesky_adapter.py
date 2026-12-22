@@ -154,3 +154,26 @@ def test_parallel_sampler_with_bluesky_engine() -> None:
     assert len(out["results"]) == 2
     assert all(r["steps"] == 2 for r in out["results"])
     assert all(r["sim_time"] == pytest.approx(10.0) for r in out["results"])
+
+
+def test_marl_training_on_bluesky_engine() -> None:
+    """真实 BlueSky 引擎上的 MARL 训练冒烟：采集 → PPO 更新 → 损失有限且缓冲有效。"""
+    import numpy as np
+
+    from bluesky_pettingzoo.core.parallel_env import BlueSkyParallelEnv
+    from bluesky_pettingzoo.marl.ippo import IPPOTrainer
+    from bluesky_pettingzoo.marl.mappo import MAPPOTrainer
+
+    cfg = {
+        "scenario": {"name": "crossing", "n_aircraft": 2, "seed": 0},
+        "termination": {"los_tolerance": 100.0},
+    }
+    for cls in (IPPOTrainer, MAPPOTrainer):
+        env = BlueSkyParallelEnv(engine="bluesky", config=cfg)
+        trainer = cls(env=env, hidden=[16, 16], epochs=1, minibatch_size=16, seed=0, reward_scale=0.02)
+        buf = trainer.collect(16, seed=1000)
+        assert int(buf.valid.sum()) > 0
+        stats = trainer.update(buf)
+        assert np.isfinite(stats["total_loss"])
+        assert np.isfinite(stats["value_loss"])
+        env.close()
