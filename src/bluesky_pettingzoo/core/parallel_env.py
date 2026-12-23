@@ -199,6 +199,9 @@ class BlueSkyParallelEnv(ParallelEnv):
             n_aircraft=len(self.possible_agents),
             density=density,
             difficulty=difficulty,
+            jitter_scale=float(
+                opts.get("jitter_scale", self.config.scenario.get("jitter_scale", 1.0))
+            ),
         )
         self._scenario = scenario
         self._fingerprint = scenario.fingerprint

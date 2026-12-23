@@ -216,54 +216,26 @@ def fig_throughput_real() -> None:
 
 
 def fig_generalization_heatmap(metric: str = "task_completion_rate") -> None:
-    """E7 泛化热力图：行=（场景，方法），列=泛化变体，值=相对训练配置的退化百分比。"""
+    """E7 泛化热力图：委托给 e7_generalization.write_e7_heatmap（与 E7 结果脚本同源）。"""
+    import importlib.util
+
     data = _load("e7_generalization.json")
-    if not data:
+    if not data or not data.get("rows"):
         return
-    rows = [r for r in data.get("rows", []) if r.get("dimension") != "reference"]
-    if not rows:
-        return
-    cells: dict[tuple[str, str], float] = {}
-    row_keys: list[str] = []
-    col_keys: list[str] = []
-    for r in rows:
-        pct = (r.get("degradation_pct") or {}).get(metric)
-        if pct is None:
-            continue
-        row_key = f"{r['scenario']}/{r['method']}"
-        col_key = f"{r['dimension']}:{r['level']}"
-        if row_key not in row_keys:
-            row_keys.append(row_key)
-        if col_key not in col_keys:
-            col_keys.append(col_key)
-        cells[(row_key, col_key)] = float(pct)
-    if not cells:
-        return
-    matrix = [
-        [cells.get((rk, ck), float("nan")) for ck in col_keys]
-        for rk in row_keys
-    ]
-    fig, ax = plt.subplots(figsize=(max(6.4, 0.9 * len(col_keys)), 0.45 * len(row_keys) + 2.0))
-    im = ax.imshow(matrix, cmap="RdYlGn_r", aspect="auto", vmin=-100.0, vmax=100.0)
-    ax.set_xticks(range(len(col_keys)))
-    ax.set_xticklabels(col_keys, rotation=45, ha="right", fontsize=7)
-    ax.set_yticks(range(len(row_keys)))
-    ax.set_yticklabels(row_keys, fontsize=7)
-    for i, rk in enumerate(row_keys):
-        for j, ck in enumerate(col_keys):
-            value = cells.get((rk, ck))
-            if value is None:
-                continue
-            ax.text(j, i, f"{value:.0f}", ha="center", va="center", fontsize=6)
-    ax.set_title(f"E7 generalization degradation of {metric} (%, vs training config)")
-    fig.colorbar(im, ax=ax, label="degradation %")
-    fig.tight_layout()
-    fig.savefig(FIG / "fig_generalization_heatmap.png", dpi=160, bbox_inches="tight")
-    plt.close(fig)
+    spec = importlib.util.spec_from_file_location("_e6_e7_gen", ROOT / "experiments" / "e7_generalization.py")
+    if spec is None or spec.loader is None:
+        raise RuntimeError("无法加载 experiments/e7_generalization.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    mod.write_e7_heatmap(data, FIG / "fig_generalization_heatmap.png", metric=metric)
 
 
-def fig_sim2real_gap(metric: str = "episode_return") -> None:
-    """E8-c 迁移落差图：FakeEngine 训练策略在真实引擎上的相对落差（含 95% CI）。"""
+def fig_sim2real_gap(metric: str = "task_completion_rate") -> None:
+    """E8-c 迁移落差图：FakeEngine 训练策略相对真实引擎训练策略的绝对差（含跨训练种子 95% CI）。
+
+    注：默认使用 task_completion_rate 的绝对差而非 episode_return 相对差，原因是相对差在
+    real 基线均值接近 0 或为负（如 merging 回报）时数值不稳定。
+    """
     data = _load("e8c_sim2real.json")
     if not data:
         return
@@ -274,21 +246,34 @@ def fig_sim2real_gap(metric: str = "episode_return") -> None:
     highs: list[float] = []
     for key in sorted(groups):
         entry = (groups[key] or {}).get(metric) or {}
-        if not entry:
+        ci = entry.get("abs_gap_ci")
+        if not entry or not ci:
             continue
+        val = float(entry["abs_gap_mean"])
         labels.append(key)
-        values.append(float(entry.get("rel_gap_mean", 0.0)) * 100.0)
-        lows.append(values[-1])
-        highs.append(values[-1])
+        values.append(val)
+        lows.append(max(0.0, val - float(ci["low"])))
+        highs.append(max(0.0, float(ci["high"]) - val))
     if not labels:
         return
-    fig, ax = plt.subplots(figsize=(max(6.0, 0.8 * len(labels)), 3.8))
+    fig, ax = plt.subplots(figsize=(max(6.4, 0.9 * len(labels)), 3.8))
     ax.bar(range(len(labels)), values, color="tab:blue", alpha=0.85)
+    ax.errorbar(
+        range(len(labels)),
+        values,
+        yerr=[lows, highs],
+        fmt="none",
+        ecolor="black",
+        elinewidth=1.2,
+        capsize=4,
+        label="95% CI (train seeds)",
+    )
     ax.axhline(0.0, color="black", linewidth=0.8)
     ax.set_xticks(range(len(labels)))
     ax.set_xticklabels(labels, rotation=30, ha="right", fontsize=7)
-    ax.set_ylabel(f"sim-to-real relative gap of {metric} (%)")
-    ax.set_title("E8-c: FakeEngine-trained policy evaluated on real BlueSky engine")
+    ax.set_ylabel(f"absolute gap of {metric} (sim-trained minus real-trained)")
+    ax.set_title("E8-c: Sim-to-real gap on real BlueSky (positive = Fake-trained better)")
+    ax.legend(fontsize=8)
     ax.grid(alpha=0.3, axis="y", linestyle=":")
     fig.tight_layout()
     fig.savefig(FIG / "fig_sim2real_gap.png", dpi=160, bbox_inches="tight")

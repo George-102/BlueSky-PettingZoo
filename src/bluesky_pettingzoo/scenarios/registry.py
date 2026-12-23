@@ -64,8 +64,9 @@ class ScenarioRegistry:
         if name not in self._generators:
             raise KeyError(f"unknown scenario {name!r}; available: {self.list_scenarios()}")
         gen = self._generators[name]
+        jitter_scale = float(overrides.pop("jitter_scale", 1.0))
         spec = gen.default_spec(int(seed), **overrides)
-        return gen.generate(spec)
+        return gen.generate(spec, jitter_scale=jitter_scale)
 
     def fingerprint(self, instance: ScenarioInstance) -> str:
         return instance.fingerprint

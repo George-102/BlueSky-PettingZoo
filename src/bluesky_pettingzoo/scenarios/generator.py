@@ -59,7 +59,10 @@ class ScenarioGenerator(ABC):
         """根据场景类型与覆盖参数构造基础 ScenarioSpec（未抖动）。"""
 
     # ------------------------------------------------------------------ 生成与校验
-    def generate(self, spec: ScenarioSpec) -> ScenarioInstance:
+    def generate(self, spec: ScenarioSpec, *, jitter_scale: float = 1.0) -> ScenarioInstance:
+        scale = float(jitter_scale)
+        if scale < 0.0 or not math.isfinite(scale):
+            raise ValueError(f"jitter_scale must be non-negative finite, got {jitter_scale!r}")
         rng = np.random.default_rng(spec.seed)
         flights: list[FlightPlanSpec] = []
         for _i, f in enumerate(spec.flights):
@@ -69,13 +72,17 @@ class ScenarioGenerator(ABC):
             if f.entry_time <= 1e-9:
                 entry = 0.0
             else:
-                entry = f.entry_time + float(rng.uniform(-0.4, 0.4))
+                u_entry = float(rng.uniform(-0.4, 0.4))
+                entry = f.entry_time + u_entry * scale
                 entry = max(self.dt_sim, round(entry / self.dt_sim) * self.dt_sim)
-            speed = f.cruise_speed * float(1.0 + rng.uniform(-0.02, 0.02))
-            alt = f.cruise_alt + float(rng.uniform(-10.0, 10.0))
+            u_speed = float(rng.uniform(-0.02, 0.02))
+            speed = f.cruise_speed * float(1.0 + u_speed * scale)
+            u_alt = float(rng.uniform(-10.0, 10.0))
+            alt = f.cruise_alt + u_alt * scale
             # 位置抖动：绕空域中心小角度旋转航路
             ref_lat, ref_lon = spec.bounds.center
-            ang = math.radians(float(rng.uniform(-2.0, 2.0)))
+            u_ang = float(rng.uniform(-2.0, 2.0))
+            ang = math.radians(u_ang * scale)
             wps: list[Waypoint] = []
             for wp in f.waypoints:
                 lx, ly = latlon_to_local(wp.lat, wp.lon, ref_lat, ref_lon)

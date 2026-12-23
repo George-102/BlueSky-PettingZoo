@@ -159,6 +159,10 @@ class ConfigSchema:
         if int(sim["id_pool_capacity"]) <= 0:
             raise ValueError("id_pool_capacity must be positive")
 
+        jitter_scale = float(cfg["scenario"].get("jitter_scale", 1.0))
+        if jitter_scale < 0 or jitter_scale != jitter_scale or jitter_scale == float("inf"):
+            raise ValueError("scenario.jitter_scale must be non-negative and finite")
+
         obs = cfg["observation"]
         if int(obs["k"]) <= 0:
             raise ValueError("observation.k must be positive")
