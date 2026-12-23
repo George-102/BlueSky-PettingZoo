@@ -305,3 +305,11 @@ E8-b 奖励与终止一致性：所有配置 `termination_agreement=1.0`（120/2
 
 - **复现口径说明**：本次隔离复跑证明附录命令与新机器目录隔离路径可执行且步数/协议哈希一致；由于跨进程 PPO/MAPPO 训练受 BLAS/OMP 浮点归约顺序影响，训练轨迹与归档 `results/tier_a.json` 不逐位一致（如 crossing/ippo/seed0 完成率 0.45 vs 归档 0.20），与论文附录 C.5 和 `docs/reproducibility.md` §7 的确定性边界一致。逐位一致性由 `mise run exp:determinism`（引擎状态与动作重放容差 0.0）与同机同 checkpoint 评估（`rtol=1e-6, atol=1e-9`）单独保证。
 
+## 18. 一键复现入口与确定性对比实跑（repro-001）
+
+- **入口**：`mise run reproduce` 依次执行 `mise run init`（依赖同步 + ruff/mypy/unit/api 验证）→ `mise run exp:smoke`（FakeEngine 6/6 步）→ `mise run exp:report`（84 行统计表、126 组显著性比较、11 张图）→ `mise run stats:verify`（959 宏、513 处正文引用、table 重算一致）→ `mise run paper:repro:check`（12 协议、15 命令三向一致）→ `uv run python scripts/reproduce.py --run-check`（真实引擎确定性复跑与归档基线逐项比对）。
+- **对比契约**：`scripts/reproduce.py` 以显式白名单 `DETERMINISTIC_METRICS`（16 项）逐项比对归档 `results/determinism.json` 与本次 `results/determinism_repro.json`；数值容差全部为 `0.0`（引擎状态推进与动作重放逐位一致），非数值字段要求精确相等；`wall_time_s` 与 `env` 明确排除并写入 `results/repro_report.json` 的 `excluded_metrics` 与原因。容差声明 `tolerances`、逐项 `comparisons` 与 `failed` 均写入该报告 JSON。
+- **干净 clone 实测**：在 `/tmp/bpz_clean_clone` 从 `origin/phase2-real-engine` 提交 `cf33613` 独立 `git clone`（CPU-only，无 CUDA），实跑 `mise run reproduce` 退出码 `0`（`CLEAN_REPRO_EXIT=0`，日志 `/tmp/bpz_clean_reproduce.log`）：`init` 148.36 s、`SMOKE_OK`、`报表完成 84 行 / 84 格一致`、`论文数字校验通过`、`复现清单同步校验通过`、`REPRODUCE_DETERMINISM_OK: 16 项确定性指标逐项一致`，clone 工作树 `git status --short` 为空。
+- **跨环境一致性**：归档基线来自 Windows Python 3.12.16，干净 clone 与本机复跑均为 Linux Python 3.15.3；三者在 `reset_same_env_max_abs_diff`、`two_run_max_abs_diff`、`two_run_returns_max_abs_diff`、`replay_max_abs_diff_xy`、`replay_sim_time_abs_diff` 上均为 `0.0`，场景指纹 `60dd248224347abe` 一致。墙钟 11.35 s（基线）vs 8.86 s（clone）按契约排除。
+
+

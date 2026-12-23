@@ -1,7 +1,7 @@
 # 会话交接（paper-003 刷新，2026-12-23 23:35）
 
-> **最新状态（2026-12-23 23:35，`paper-003` 提交后）**：`feature_list.json` 共 88 项，`passing` 84 项，`in_progress` 0 项。已完成含 `docs-003`（`378e852`）、`paper-002`（`91e5521`，论文真实引擎重写 + 959 宏 + 数学负号字体根因修复，13 页 PDF missing_chars=0）与 `paper-003`（复现清单脚本 + 论文附录 C，16 页 PDF missing_chars=0，12 个完整 64 位哈希 PDF 文本可提取，`mise run verify` 全绿）。
-> 剩余：`exp-012`（后台 `--workers 10` 运行中，日志 `/tmp/exp012_run.log`，4 个 real 点已完成，正在跑 fake 对照；为守 `single_active_feature` 暂保持 `not_started`，跑完验收后一次性置 `passing`）、`repro-001`（`mise run reproduce` + 独立干净 clone 实测，依赖 `exp-012`）、`release-003`（发布前检查清单与自评）、`release-002`（v0.2.0 GitHub 可自动发布；**无 `ZENODO_TOKEN` 前不得标 passing**）。
+> **最新状态（2026-12-23 23:55，`repro-001` 实现提交 `cf33613` 后）**：`feature_list.json` 共 88 项，`passing` 84 项，`in_progress` 1 项（`repro-001`）。已完成含 `docs-003`（`378e852`）、`paper-002`（`91e5521`，论文真实引擎重写 + 959 宏 + 数学负号字体根因修复，13 页 PDF missing_chars=0）与 `paper-003`（`381544a`，复现清单脚本 + 论文附录 C，16 页 PDF missing_chars=0，12 个完整 64 位哈希 PDF 文本可提取，`mise run verify` 全绿）。
+> 剩余：`exp-012`（后台 `--workers 10` 运行中，日志 `/tmp/exp012_run.log`，4 个 real 点已完成，正在跑 fake 对照；为守 `single_active_feature` 暂保持 `not_started`，跑完验收后一次性置 `passing`）、`repro-001`（`mise run reproduce` 已在当前工作区与 `/tmp/bpz_clean_clone` 干净 clone 实测通过，16 项确定性指标逐项 0.0 差异，证据见 `docs/experiment_log.md` §18；待 `exp-012` 收尾后在最终提交复核并置 `passing`）、`release-003`（发布前检查清单与自评）、`release-002`（v0.2.0 GitHub 可自动发布；**无 `ZENODO_TOKEN` 前不得标 passing**）。
 > 已验证复现链路：`mise run exp:smoke` 6/6 步 SMOKE_OK；按附录 C.3 命令在 `/tmp/bpz_tier_a_verify` 完整隔离复跑 Tier A 通过（`TIER_A_EXIT=0`，4 runs × 8192 步，协议哈希 `52f59086…` 一致，证据见 `docs/experiment_log.md` §17）。
 > 运行环境：沙箱内 `mise`/`uv`/`git` 需经 `/tmp/bpz-host.sh '<cmd>'` 在宿主根文件系统执行。严禁同时跑其他重型训练干扰 `exp-012`（E3 吞吐测量尤其需要空载）。
 

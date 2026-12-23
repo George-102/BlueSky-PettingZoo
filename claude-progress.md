@@ -8,9 +8,9 @@
 - 标准启动路径：`mise run init`
 - 标准验证路径：`mise run verify`（ruff + mypy + 232 项 unit/api 测试通过，1 skipped）
 - 真实引擎集成：`mise run test:integration`（13 项通过，仅有 BlueSky 弃用警告）
-- 当前阶段状态（paper-003 核对）：`feature_list.json` 共 88 项，84 项 `passing`、`in_progress` 0 项；`exp-006`（Tier B 36/36 done，协议哈希 `335ab982…`）、`stats-001~004`、`exp-007`、`exp-011`、`infra-004`、`docs-005`、`docs-003`、`paper-002`、`paper-003` 均已 passing 并推送 `origin/phase2-real-engine`
+- 当前阶段状态（repro-001 中间核对）：`feature_list.json` 共 88 项，84 项 `passing`、`in_progress` 1 项（`repro-001`）；`exp-006`（Tier B 36/36 done，协议哈希 `335ab982…`）、`stats-001~004`、`exp-007`、`exp-011`、`infra-004`、`docs-005`、`docs-003`、`paper-002`、`paper-003` 均已 passing 并推送 `origin/phase2-real-engine`；`repro-001` 实现已提交（`cf33613`），干净 clone 实测通过，待 `exp-012` 收尾后在最终提交上复核并置 `passing`
 - `release-001` 为 `passing`（与 `feature_list.json` 一致）：GitHub tag `v0.1.0`（`391cfce`）+ Release 附件 + Zenodo DOI `10.5281/zenodo.25473685`
-- 当前进行中：后台 exp-012 正式消融训练运行中（日志 `/tmp/exp012_run.log`，已完成 real 4 个点，正在进入 fake 对照）；其余未收尾项为 `exp-012`、`repro-001`、`release-003`、`release-002`
+- 当前进行中：后台 exp-012 正式消融训练运行中（日志 `/tmp/exp012_run.log`，已完成 real 4 个点，正在进入 fake 对照）；其余未收尾项为 `repro-001`（in_progress）、`exp-012`、`release-003`、`release-002`
 - 当前 blocker：v0.2.0 的 GitHub Release 可自动完成；Zenodo v0.2.0 归档需要 `ZENODO_TOKEN`（未拿到前 `release-002` 不得置 `passing`）。本地 Tier B `checkpoint.pt` 仅存 2/36（JSON 结果完整）
 
 ## 已完成模块
@@ -356,3 +356,10 @@ ot=` 冲突）修复，并在 `scripts/build_paper.py` 加入可选 `pdftotext` 
 - 修复与门禁：视觉 + `pdftotext -bbox` 发现表 8 哈希列 xMax 599.8 pt 超出页宽 595.28 pt 导致末尾字符裁切，改为路径文件名 + 表注声明前缀并缩小 tabcolsep 后 xMax 降至 523.1 pt；`scripts/build_paper.py` 新增 `check_pdf_repro_hashes` 用 `pdftotext -raw` 核验 12 个完整 64 位哈希均在 PDF 文本中提取，并新增回归测试；修复 `test_report_figures.py` 的全局 `_load_module` 替身。
 - 实测：`exp:smoke` 6/6 步 SMOKE_OK；按附录 C.3 命令在 `/tmp/bpz_tier_a_verify` 完整隔离复跑 Tier A（`TIER_A_EXIT=0`，4 runs × 8192 步，协议哈希 `52f59086…` 与归档一致，碰撞数均为 0，跨进程训练轨迹非逐位一致按 C.5 声明），证据写入 `docs/experiment_log.md` §17；`paper:repro:check`、`stats:verify`、`paper:build`（16 页，missing_chars=0）与 `verify` 全绿。
 - 后台：`exp-012` 已完成 4 个 real 点，正在训练 fake 对照（日志 `/tmp/exp012_run.log`）；`ZENODO_TOKEN` 仍是 `release-002` 的唯一外部 blocker。
+
+## Session 023 续（repro-001 一键复现入口实现与干净 clone 实测，2026-12-23 23:55）
+
+- `repro-001` 置 `in_progress`（唯一活跃特性），实现提交 `cf33613`：`scripts/reproduce.py` + `mise run reproduce` + `tests/unit/test_reproduce.py`（4 项 TDD 先红后绿）+ `.gitignore` 两条生成产物。
+- 确定性对比契约：显式白名单 16 项指标，数值容差全为 `0.0`、非数值精确相等；`wall_time_s`/`env` 排除并写入 `results/repro_report.json` 的 `tolerances`/`excluded_metrics`/`comparisons`/`failed`。
+- 实测：当前工作区与 `/tmp/bpz_clean_clone`（从 `cf33613` 干净 clone，CPU-only）均通过 `mise run reproduce`（clone `CLEAN_REPRO_EXIT=0`，init 148.36 s、`SMOKE_OK`、84 行报表/84 格一致、959 宏/513 引用、12 协议/15 命令、16 项确定性指标与 Windows Python 3.12.16 归档基线逐项 0.0 差异，clone `git status --short` 为空）；证据写入 `docs/experiment_log.md` §18。
+- 待办：`exp-012` 完成后在最终提交上再做一次干净 clone `mise run reproduce` 复核，将 `repro-001` 置 `passing` 并 commit+push。
