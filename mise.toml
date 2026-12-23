@@ -112,7 +112,7 @@ description = "运行 D1/D2 隔离与时间约束验证"
 run = "uv run pytest tests/integration/test_spike_contract.py -v"
 
 [tasks."release:archive"]
-description = "生成 v0.1.0 发布归档包（dist/bluesky-pettingzoo-0.1.0.tar.gz）"
+description = "生成当前版本发布归档包（默认取 pyproject.toml 版本，dist/bluesky-pettingzoo-<version>.tar.gz）"
 run = "uv run python scripts/make_release_archive.py"
 
 [tasks."paper:deps"]
@@ -132,13 +132,13 @@ description = "同步图表并用 XeLaTeX 构建 cas-dc 论文（paper/cas-dc/ma
 run = "uv run python scripts/build_paper.py"
 
 [tasks."release:github"]
-description = "发布 v0.1.0 到 GitHub（创建公开仓库、推送 main 与标签、创建 Release）"
+description = "发布当前版本到 GitHub（推送 main 与标签、创建 Release 并上传归档包）"
 run = "uv run python scripts/publish_github.py"
 
 [tasks."release:zenodo"]
-description = "归档 v0.1.0 到 Zenodo 并回填 DOI（需 ZENODO_TOKEN）"
+description = "归档当前版本到 Zenodo 并回填 DOI（需 ZENODO_TOKEN；一键命令）"
 run = "uv run python scripts/zenodo_release.py"
 
 [tasks."release:verify"]
-description = "校验 GitHub Release 与 Zenodo DOI，全部通过后把 release-001 置为 passing"
+description = "校验当前版本 GitHub Release 与 Zenodo DOI（并确认 v0.1.0 未改动），全部通过后把对应 feature 置为 passing"
 run = "uv run python scripts/verify_release.py"

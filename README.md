@@ -111,9 +111,9 @@ paper/               # 论文稿件
 
 - 发布清单与复现步骤：[docs/release_checklist.md](docs/release_checklist.md)
 - Zenodo DOI：[10.5281/zenodo.25473685](https://doi.org/10.5281/zenodo.25473685)
-- v0.1.0 发布说明：[docs/release_notes_v0.1.0.md](docs/release_notes_v0.1.0.md)
+- v0.2.0 发布说明：[docs/release_notes_v0.2.0.md](docs/release_notes_v0.2.0.md)；v0.1.0 发布说明：[docs/release_notes_v0.1.0.md](docs/release_notes_v0.1.0.md)
 - Zenodo 元数据：`.zenodo.json`；引用信息：`CITATION.bib`
-- 生成归档包：`mise run release:archive`（输出 `dist/bluesky-pettingzoo-0.1.0.tar.gz`）
+- 生成归档包：`mise run release:archive`（输出 `dist/bluesky-pettingzoo-0.2.0.tar.gz`）
 - 论文 PDF：`mise run paper:build`（输出 `paper/cas-dc/main.pdf`，需 XeLaTeX + cas-dc/ctex）
 - 发布到 GitHub：`mise run release:github`；归档到 Zenodo：`ZENODO_TOKEN=... mise run release:zenodo`
 

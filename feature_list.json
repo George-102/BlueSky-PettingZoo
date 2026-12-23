@@ -2050,7 +2050,7 @@
       "area": "release",
       "title": "v0.2.0 发布与归档",
       "user_visible_behavior": "真实引擎实验结果、报表与论文数字以 v0.2.0 发布并可引用。",
-      "status": "not_started",
+      "status": "in_progress",
       "depends_on": [
         "release-003",
         "paper-003"

@@ -1,24 +1,27 @@
-"""生成 v0.1.0 发布归档包：git archive HEAD -> dist/bluesky-pettingzoo-0.1.0.tar.gz。"""
+"""生成发布归档包：git archive HEAD -> dist/bluesky-pettingzoo-<version>.tar.gz。"""
 from __future__ import annotations
 
+import argparse
 import subprocess
 import sys
-from pathlib import Path
 
-VERSION = "0.1.0"
-ROOT = Path(__file__).resolve().parents[1]
+from release_common import ROOT, add_version_arg, archive_name
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser()
+    add_version_arg(parser)
+    args = parser.parse_args(argv)
+    version = args.version
     dist = ROOT / "dist"
     dist.mkdir(exist_ok=True)
-    out = dist / f"bluesky-pettingzoo-{VERSION}.tar.gz"
+    out = dist / archive_name(version)
     subprocess.check_call(
         [
             "git",
             "archive",
             "--format=tar.gz",
-            f"--prefix=bluesky-pettingzoo-{VERSION}/",
+            f"--prefix=bluesky-pettingzoo-{version}/",
             "-o",
             str(out),
             "HEAD",
