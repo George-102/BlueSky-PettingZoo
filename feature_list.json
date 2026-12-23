@@ -1869,7 +1869,7 @@
       "area": "docs",
       "title": "建模与设计文档回写",
       "user_visible_behavior": "实现完成后，建模与设计文档反映真实实现，决策记录包含 D11~D18 的落地结论与偏差。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "exp-006"
       ],
@@ -1879,7 +1879,12 @@
         "新增模块（协议、编排、采样、统计、报表）在设计文档中有对应说明。",
         "裁剪项与偏差被显式记录，而不是静默省略。"
       ],
-      "evidence": [],
+      "evidence": [
+        "00_detailed_design.md §9.1 全表回写（14 行，程序校验列分隔数一致）与实现逐项对齐两条硬约束：① 采样契约——TrajectorySampler worker 随机采样、回传 12 个 PPO 轨迹字段与末尾 V(s_next)，旧 ParallelRolloutSampler（wrappers/multiprocess.py）docstring 已明确标注“仅评估/诊断用，不可用于 PPO 训练”（相关 11 项单测通过）；② 状态维度——核实 parallel_env.state() 为 1(sim_time)+N(active)+12N(特征)=1+13N 且构造时固定，E7 主表 45 行仅 IPPO/Rule/Random、MAPPO 单列 15 行含 state_dim_mismatch/handling",
+        "docs/decisions.md 与 docs/architecture.md 记录 D11~D18 最终落地与偏差（两文件 D11~D18 编号程序化核验无缺失）：更新 D11（formal⇒bluesky 而非路径字符串硬拒绝）、D14（done 但缺 checkpoint.pt 时 --resume 重训补齐）、D16（删除已过时的 pairing_unit=run/无逐种子描述，改为 stats-001 已落地的 stage1 均值 train_seed 配对、n=3 Wilcoxon 最小 p=0.25、效应量与功效声明，并标注与计划原文按评估种子 Wilcoxon 表述的张力）、D17（mappo_norm 仅 fake A/B 未入 Tier B）、D18（MAPPO 纯 Actor 前向不做 padding/截断的论证及跨 dt 回报不可直接比较）",
+        "新增模块（协议 config/protocol.py 含 ScenarioEntry.overrides、编排 runner/run_store/guard/run_protocol、采样 trajectory_sampler 与 ppo.sampler_workers 分发、统计 stats/report、E7/E8-c/exp-012 脚本、latex_macros/check_paper_numbers、setup_tex_env/build_paper）在详细设计 §9.1 与 architecture.md §5 均有职责与路径说明",
+        "裁剪项与偏差显式汇总为 §9.1 末尾 8 条清单 + decisions.md §4.1：K 维度泛化裁剪（改变 Actor 观测维度需重训）、D17 真实引擎 norm 对照裁剪、MAPPO 不做 Critic padding 的有意偏差、D11 路径校验偏差、轨迹级采样默认关闭原因（加速比为负）、CUDA/GPU 未实测（CPU-only）、n=3 统计功效限制、跨机器/跨线程 RL 训练非逐位一致（E8-c 本地重建 checkpoint 差异如实披露，D19 边界明确）"
+      ],
       "notes": "对应计划 §10 与 AGENTS.md 文档纪律。"
     },
     {

@@ -1,4 +1,9 @@
-"""多进程采样：每个 worker 进程持有独立引擎实例，主进程同步策略参数并回收轨迹。"""
+"""多进程摘要采样（**仅评估/诊断用，不可用于 PPO 训练**）。
+
+计划 §4.1 / D12 约束：本类 worker 以 `argmax` 执行动作且只回传 episode 摘要，
+不满足 PPO 轨迹级随机采样与完整优势估计契约；训练轨迹采样请使用
+`marl/trajectory_sampler.py::TrajectorySampler`（`sampler_workers > 1`）。
+"""
 from __future__ import annotations
 
 import multiprocessing as mp

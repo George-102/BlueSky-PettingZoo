@@ -689,7 +689,7 @@ validate(spec):
 ## 9. 阶段二（真实引擎实验流水线）UML 清单
 
 **输入**：[阶段二计划](../../plans/2026-12-21-real-engine-validation-plan.md)（D11~D18）
-**范围**：只做建模，不含实现；对应 `feature_list.json` 中 `train-001~004`、`marl-005`、`exp-006~008`、`stats-001`、`docs-003`、`release-002`（均为 `not_started`）。
+**范围与状态**：本节图 34~45 对应建模阶段的设计产物（建模完成时各特性处于 `not_started`）；截至本轮文档回写（`docs-005`），训练基建、MARL 状态归一化、Tier B 基准、E7、E8-a/b/c、统计与报表均已落地并验证，当前精确状态以 `feature_list.json` 与下方 §9.1 为准。
 
 | 图 | 文件 | 内容 |
 | --- | --- | --- |
@@ -711,21 +711,32 @@ validate(spec):
 1. **采样契约**：`ParallelRolloutSampler` 现有 worker 只回传 episode 摘要且动作为 `argmax`，不能用于 PPO 训练；轨迹级采样必须回传 `obs_own / obs_neighbors / obs_neighbor_mask / state / actions / logp / values / rewards / terminations / truncations / valid` 与末尾 `V(s_next)`，并使用随机采样（见 D12、图 42）。
 2. **状态维度**：`env.state()` 维度为 `1 + 13N`，`N` 由构造时的 `n_aircraft` 决定且 `reset()` 不改变；密度泛化会改变 MAPPO 集中式 Critic 的输入维度，主表只报 IPPO / Rule / Random，MAPPO 单列并标注 `state_dim_mismatch`（见 D18、图 45）。
 
-### 9.1 阶段二实现落地对照（docs-005）
+### 9.1 阶段二实现落地对照（docs-005 最终回写）
 
-本节记录阶段二建模约束在代码中的落点。它描述实现路径，不替代正式实验结果；Tier B 的最终数字与偏差由 `docs/decisions.md`、`docs/experiment_log.md` 与 `results/tables` 回填。
+本节记录阶段二建模约束在代码中的真实落点、验证证据与对计划的显式偏差。实验数字以 `results/` 与 `results/tables/` 为准，运行结论见 `docs/experiment_log.md`，决策修订见 `docs/decisions.md`。
 
-| 建模对象 | 决策 / 图 | 实现落点 | 当前状态与偏差 |
+| 建模对象 | 决策 / 图 | 实现落点 | 已验证状态与偏差说明 |
 | --- | --- | --- | --- |
-| 声明式实验协议 | D15、图 41 | `src/bluesky_pettingzoo/config/protocol.py`；`experiments/protocols/*.yaml`；`experiments/run_protocol.py` | 已实现。协议哈希、未知字段拒绝、种子隔离、`formal ⇒ engine=bluesky` 校验通过；Tier A 协议哈希前缀 `52f5908687f6…` |
-| 单 run 生命周期与隔离 | D14、图 37、图 44 | `src/bluesky_pettingzoo/experiment/run_store.py`；`experiment/runner.py::execute_run` | 已实现。每 run 独立目录、原子写、checkpoint（含 RNG）、`--resume`、子进程隔离；非 done run 不进入汇总 |
-| run 级分片与并发 | D12、图 35、图 39 | `experiment/runner.py::shard_runs` / `validate_workers` / `run_protocol` | 已实现。`--shard i/n` 与 `--workers N`；正式长跑以 run 级并行为主 |
-| 轨迹级采样契约 | D12、图 38、图 42 | `src/bluesky_pettingzoo/marl/trajectory_sampler.py`；`PPOTrainer.collect_parallel` | 已实现。worker 回传完整 PPO 数组与末尾 `V(s_next)`，chunk 末尾强制 truncation，主进程统一 GAE；worker 崩溃按 `max_retries` 重建进程池 |
-| 长跑资源守护 | D25、图 37、图 40 | `src/bluesky_pettingzoo/experiment/guard.py`；`runner.execute_run(limits=...)` | 已实现。步数/墙钟熔断、RSS 采样、`run.log` 轮转；熔断写 `guard.json + resource.json`，保留现场且可续训 |
-| 设备与评估一致性 | D13、D22 | `runner.ensure_device_available`；`PPOTrainer.evaluate(engine=...)`；`scripts/check_eval_consistency.py` | 已实现。更新走 `--device`，采样/评估固定 CPU；CPU 一致性已核验，CUDA 跨设备比对待带 GPU 机器执行 |
-| MAPPO 状态归一化 | D17、D21、图 45 | `src/bluesky_pettingzoo/marl/norm.py`；`PPOTrainer._critic_state_tensor` | 已实现。训练期更新、评估冻结、checkpoint 持久化；`mappo` 与 `mappo_norm` 双路径保留 |
-| 统计与报表 | D16、图 36、图 43 | `experiments/stats.py`；`experiments/report.py`；`experiments/check_results.py`；`results/tables` | 代码与单测已实现。当前 `eval.json` 无逐评估种子值，配对单位为 run；论文必须声明统计功效限制 |
-| 保真度与迁移 | D11、E8 | `experiments/e8_fidelity.py`；`results/e8_fidelity.json` | E8-a/b 已完成；crossing 逐位近似一致，merging/parallel 存在 6~17 m 几何偏差；E8-c 待 Tier B 后执行 |
-| 状态维度规则 | D18、图 45 | `env.state()`；E7 泛化实验脚本（待实现） | 规则已确认；E7 未执行前不把 `state_dim_mismatch` 处理方式写成已验证结论 |
+| 声明式实验协议 | D15、图 41 | `src/bluesky_pettingzoo/config/protocol.py`；`experiments/protocols/*.yaml`；`experiments/run_protocol.py` | 已落地。协议内容 sha256（与 YAML 排版无关）、未知字段拒绝、训练/评估种子隔离、`formal ⇒ engine=bluesky`、`n_aircraft ≤ id_pool_capacity` 均校验；`ScenarioEntry.overrides` 支持声明 `reward.lambda` 与 `simulation.decision_interval` 并计入协议哈希（供 exp-012 消融）。偏差：D11 计划原文“拒绝 fake 协议写入 `results/` 字符串路径”未按路径硬编码实现，改为 `formal` 布尔约束 + 独立 `out_root` 与文件名隔离（见下） |
+| 单 run 生命周期与隔离 | D14、图 37、图 44 | `src/bluesky_pettingzoo/experiment/run_store.py`；`experiment/runner.py::execute_run` | 已落地。独立子进程 + 独立目录 6 核心文件、原子写、含 RNG 的 checkpoint、断点续训与重试。补充修复：`status==done` 但 `checkpoint.pt` 缺失时 `--resume` 不再直接跳过，而从 0 重训重建 checkpoint（解决跨机器回传丢失 `*.pt` 后无法评估的问题，单测 `test_done_run_with_missing_checkpoint_retrains` 覆盖） |
+| run 级分片与并发 | D12、D23、图 35、图 39 | `experiment/runner.py::shard_runs` / `run_protocol` | 已落地。`--shard i/n`（1-based 取模切片）与 `--workers N` 多进程池为正式长跑唯一主路径；Tier B 36/36 done |
+| 轨迹级采样契约（约束 1） | D12、图 38、图 42 | `src/bluesky_pettingzoo/marl/trajectory_sampler.py`；`marl/ppo.py`（`sampler_workers>1` 时走 `collect_parallel`） | 已落地并验证。worker 随机采样（非 argmax）并回传 `obs_own / obs_neighbors / obs_neighbor_mask / state / actions / logp / values / rewards / terminations / truncations / valid` 与末尾 `V(s_next)`，chunk 末尾强制 truncation 以统一 GAE。偏差：协议 `sampler_workers` 默认 1，正式 Tier B/E7/E8-c/exp-012 均未启用轨迹级采样（多进程采样实测加速比为负，见 `rollout_sampler_bench_real.json`）；旧 `ParallelRolloutSampler`（`wrappers/multiprocess.py`，argmax 摘要）已在 docstring 明确标注“仅评估/诊断用，不可用于 PPO 训练” |
+| 长跑资源守护 | D20、D25、图 37、图 40 | `src/bluesky_pettingzoo/experiment/guard.py`；`marl/guards.py` | 已落地。步数/墙钟/RSS 守护与数值熔断、日志轮转、现场保留；`MAX_GRAD_NORM_BEFORE_CLIP` 阈值经 Tier B 实测尖峰证据由 100 修订为 `1e4`（见 `docs/decisions.md` D20） |
+| 设备与评估一致性 | D13、D22 | `runner.ensure_device_available`；`PPOTrainer.evaluate(engine=...)` | 已落地。更新在 `--device`、环境采样与引擎评估在 CPU；评估从最终 checkpoint 重载参数并用确定性 argmax。偏差：本机纯 CPU 无 CUDA，GPU 更新耗时对比与 CUDA 跨设备一致性未实测（`skipped_devices=[cuda]` 如实记录），`--device cpu` 为本仓库默认 |
+| MAPPO 状态归一化 | D17、D21、图 45 | `src/bluesky_pettingzoo/marl/norm.py`；`PPOTrainer._critic_state_tensor` | 代码落地：`RunningMeanStd` 训练更新/评估冻结、checkpoint 持久化、输出裁剪 `[-10,10]`。偏差：Tier B 主协议按与 v0.1.0 超参一致的口径使用未归一化 `mappo`；`mappo_norm` 仅有 fake 引擎小预算 A/B 证据，未纳入 Tier B 真实引擎正式对照（显式遗留，不声称已在真实引擎验证其有效性） |
+| 统计与报表 | D16、图 36、图 43 | `experiments/stats.py`；`report.py`；`check_results.py`；`results/tables/` | 已落地并收紧。`eval.json` 已通过重评估回填 `per_seed` 字段；但为遵守“禁止把 3×10=30 个 episode 当独立样本”，显著性推断采用**两级聚合后在训练种子 stage1 均值上配对**（`pairing_unit="train_seed"`、`n_pairs=3`），bootstrap CI 固定种子可复现，Wilcoxon + Holm 校正 + Cliff's delta / Cohen's dz + 方向 `favors` 全部输出，不显著 126 组照报。计划 D16 原文“按评估种子配对 Wilcoxon（n=10~30）”与其“禁止伪重复”原则冲突，最终按训练种子配对，代价是 n=3 双侧最小 `p_raw=0.25`，功效限制在 `power_note` 与论文 Threats to Validity 声明 |
+| 报表图表与论文数字同源 | stats-002/003/004、R18 | `experiments/report.py`、`e6_figures.py`、`latex_macros.py`、`check_paper_numbers.py`、`scripts/build_paper.py` | 已落地。报表前强制执行协议/结果门禁；必需图严格重生成（未刷新/缺失即报错）并 SHA256 同步到 `paper/cas-dc/figures`；PNG 去除时间戳元数据逐字节可复现；生成 `e4_real_macros.tex`/`numbers.tex` 宏注入正文，`mise run stats:verify` 全链路重算比对，`paper:build` 内置门禁且要求 `missing_chars=0` |
+| 保真度与 sim-to-real | D11、E8 | `experiments/e8_fidelity.py`；`experiments/e8c_sim2real.py` | E8-a/b 已完成（crossing 位置 RMSE 约 `1e-9` m，merging/parallel 转弯插值偏差最大约 17.46 m，终止一致率 1.0）；E8-c 已完成 18/18 组真实引擎评估（绝对差/相对差 + run 级与组级 bootstrap CI，CSV 导出，结论写入 `docs/experiment_log.md` §16）。口径偏差：A 组原 Windows `checkpoint.pt` 未归档，本地 Linux CPU 按同一 `e8c_fake.yaml` 协议与种子重建 checkpoint，因 BLAS/线程浮点差异训练轨迹非逐位一致，E8-c 数字为本地自洽 A/B 口径 |
+| 泛化实验与状态维度规则（约束 2） | D18、图 45 | `core/parallel_env.py::state`；`experiments/e7_generalization.py`；`scenarios/generator.py`（`jitter_scale`） | 已落地并验证。`env.state()` 为 `1 + N(active) + 12N(特征) = 1+13N`（`N=len(possible_agents)`，构造时固定，`reset()` 不改 N）。E7 四维度（未见种子 `10..19`、密度 `{2,4,6,8,12}`、间隔 `{1,5,10}s`、几何扰动 `jitter_scale∈{2,3}`）已跑完并输出 CSV/JSON/热力图。两处与计划原文的有意偏差/裁剪：① MAPPO 密度泛化**不做 padding/截断**，因为评估只用 Actor 确定性 argmax（Actor 观测维度 `own13 + K*11` 不随 N 变化），不经过集中式 Critic，直接评估不改变网络输入分布，`handling` 字段明确说明原因并标注 `state_dim_mismatch`；② 邻机数 K 维度泛化按 `exp-007` notes 许可**显式裁剪**（改变 K 会改变 Actor 观测维度 `13+11K` 本身，超出纯推理泛化范围，需重训对应 K 模型）；③ 几何扰动通过新增可选 `jitter_scale` 实现（统一缩放进入时刻/速度/高度/航路旋转随机化幅度），默认 `1.0` 保持场景指纹 `60dd248224347abe` 逐位不变（`exp:determinism` 验证）；④ 跨决策间隔回报绝对值不可直接比较，36 行均带 `CROSS_INTERVAL_NOTE` |
+| 真实引擎消融复现 | exp-012（计划外补充实验） | `experiments/e12_ablation.py`；`experiments/protocols/exp012_*.yaml` | 按正式预算（crossing/dense 16384、merging 32768 步）与 3 训练种子执行，λ∈{0, 0.5, 1} 与 dt∈{1, 5, 10} s **两维度独立扫描**（非全交叉，参考点 λ=0/dt=5 复用 Tier B 与 E8-c fake 基线，避免重复训练）；real（bluesky）与 fake（FakeEngine）双口径对照，报告含两级聚合、配对差值 CI 与跨口径差异解释（执行状态以 `feature_list.json` 为准） |
 
-**未静默裁剪项**：GPU 跨设备逐位一致性、E7 泛化、E8-c 策略迁移、真实引擎消融复现均为显式待办；`pairing_unit=run` 为已知统计偏差，写入决策记录与论文威胁有效性分析。
+**显式裁剪与偏差汇总（不静默省略）**：
+
+1. 邻机数 K 泛化维度裁剪（理由：改变 Actor 观测维度本身，需独立重训而非冻结策略泛化；`exp-007` notes 允许）。
+2. MAPPO 密度泛化不做 Critic 输入 padding/截断，改为纯 Actor 前向评估并单列标注 `state_dim_mismatch`（计划 D18 建议 padding/截断，实现论证其非必要且会扭曲 Critic 分布）。
+3. D17 `mappo_norm` 未纳入 Tier B 真实引擎正式基准（保持与 v0.1.0 超参可比），仅有 fake 小预算 A/B。
+4. D11 未按字符串路径禁止 fake 写入 `results/` 目录，而以 `formal=true ⇒ engine=bluesky` + 独立 `out_root`（如 `results/exp012_fake/`）与独立文件名隔离正式与对照结果；冒烟输出到被 gitignore 的 `results/smoke/`。
+5. D12 轨迹级多进程采样契约已实现并有单测，但正式训练默认 `sampler_workers=1`（多进程采样实测加速比 <1），正式加速手段为 run 级并发（D23）。
+6. D13 GPU 更新对比与 CUDA 跨设备一致性未实测（本机 CPU-only），仅 CPU 实测，`--device cpu` 默认。
+7. 统计推断 n=3 训练种子下 Wilcoxon 双侧 `p_raw≥0.25`、Holm 后无 `p<0.05` 显著项，结论依赖效应量与 CI 方向而非显著性声明。
+8. 跨机器/跨线程数 RL 训练不保证逐位一致（D19 仅覆盖引擎状态推进、动作序列与重放确定性）；`done` 但缺 `checkpoint.pt` 时本地重训补齐，与原丢失 checkpoint 的差异已在 E8-c 显式披露。

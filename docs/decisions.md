@@ -75,14 +75,14 @@
 
 | 编号 | 决策 | 结论 | 依据与适用范围 |
 | --- | --- | --- | --- |
-| D11 | 正式实验统一真实 BlueSky 引擎 | 已落地：`engine: bluesky` 为正式唯一取值，fake 仅测试/冒烟 | `config/protocol.py`：formal=true ⇒ engine=bluesky；`results/e4_real.json`（新）与 v0.1.0 `results/e4_marl.json` 分开存放，不覆盖 |
+| D11 | 正式实验统一真实 BlueSky 引擎 | 已落地并记录偏差：`formal=true` 强制 `engine=bluesky`；FakeEngine 仅用于单测/冒烟及显式声明 `formal=false` 的对照实验（E8-c A 组、exp-012 fake 组） | `config/protocol.py` 强制 `formal ⇒ engine=bluesky`；`e4_real.json` 与 v0.1.0 `e4_marl.json` 分离不覆盖。**偏差**：计划“拒绝 fake 协议写入 `results/` 路径字符串”未硬编码实现，因 `formal=false` 的正式对照实验（如 `results/exp012_fake/`）合法需要写入 `results/` 子目录，实际通过 `formal` 标志 + 独立 `out_root` + 独立文件名隔离 |
 | D12 | 并行以 run 级为主、轨迹级为辅 | 已落地：run 子进程隔离 + 分片；轨迹级采样实现但正式路径不用 | `runner.run_protocol` 每 run 独立 spawn 子进程 + `--shard i/n`；Tier A 实测 2 workers 12m32s 跑完 4 runs；exp-010 真实引擎加速比复测为负，与 D12 一致 |
 | D13 | 更新在 `--device`、采样/评估在 CPU | 已落地：device 贯通 PPO 更新与评估前向；本机无 CUDA 如实记录 | `runner.ensure_device_available` 启动前检查；`run_meta.hardware` 记录 device/torch/cuda/gpu；`docs/perf_baseline.md` 记录 CPU 更新耗时与 GPU 预期无收益，实测待 CUDA 机器 |
-| D14 | checkpoint、续训与 run 隔离 | 已落地：6 文件 run 目录 + 原子写 + 状态机 + 子进程隔离 | `experiment/run_store.py` 原子写 + checkpoint（含 RNG）；`--resume` 跳过 done、失败重试、超限 abandoned；Tier A 每 run 目录 7 文件完整 |
+| D14 | checkpoint、续训与 run 隔离 | 已落地：6 文件 run 目录 + 原子写 + 状态机 + 子进程隔离；补充缺 checkpoint 重训规则 | `experiment/run_store.py` 原子写 + checkpoint（含 RNG）；`--resume` 仅在 `status=done` 且 `checkpoint.pt` 存在时跳过（`runner.py` 修复），done 但 `*.pt` 缺失时从 0 重训重建 checkpoint（应对跨机器结果回传不含 `*.pt` 的情况），失败重试、超限 abandoned |
 | D15 | 实验协议声明式（YAML） | 已落地：协议哈希、种子隔离断言、formal 约束 | `config/protocol.py` 校验未知字段/非法值/种子重叠/容量；内容 sha256 与 YAML 排版无关；`run_meta.protocol.sha256` 可追溯 |
-| D16 | 两级聚合 + 配对检验 + 效应量 | 已落地：统计模块实现；当前结果配对单位为 run（非 eval_seed） | `experiments/stats.py`：两级聚合、配对 bootstrap CI（固定种子）、Wilcoxon+Holm、Cliff's delta/Cohen's d；当前 eval.json 只存 mean/std，无逐评估种子值，故 `pairing_unit=run`（按训练种子配对），统计功效有限需在论文声明；接入 per_seed 后自动切换 eval_seed |
+| D16 | 两级聚合 + 配对检验 + 效应量 | 已落地并收紧（stats-001）：`pairing_unit=train_seed` 的 stage1 均值配对，效应量与方向完整 | `experiments/stats.py` + `report.py`：先对每个训练种子内评估种子取均值（stage1），再跨训练种子聚合与配对（`n_pairs=训练种子数=3`），**不把 3×10=30 个 episode 当独立样本**。固定种子配对 bootstrap 95% CI、Wilcoxon+Holm、Cliff's delta、Cohen's dz、方向调整差与 `favors` 全部输出，不显著照报。计划原文“按评估种子配对 Wilcoxon（n=10~30）”若跨训练种子池化 30 个差值会违反伪重复禁令，故最终锁定按训练种子配对；n=3 双侧最小 `p_raw=0.25`，Holm 后不会 `<0.05`，功效限制在 `power_note` 与论文 Threats to Validity 显式声明 |
 | D17 | MAPPO 集中式 Critic 状态归一化 | 已落地：mappo_norm 开关 + 训练期更新/评估冻结 | 见 D21；Tier B 协议按 exp-006 的"与 v0.1.0 超参一致"要求沿用未归一化的 `mappo`，`mappo_norm` 目前只有 fake 引擎 A/B（marl-005），真实引擎对照列为遗留项 |
-| D18 | 泛化实验的状态维度规则 | 已落地规则，待 exp-007 验证 | `env.state()` 维度 1+13N 由构造时 n_aircraft 决定；密度泛化主表只报 IPPO/Rule/Random，MAPPO 单列标注 state_dim_mismatch；决策间隔维度四方法均可报但回报绝对值不可跨间隔比较 |
+| D18 | 泛化实验的状态维度规则 | 已落地并由 exp-007 真实引擎验证（E7 完成）；MAPPO 处理方式对计划 padding 建议作有意调整 | `env.state()` 维度 `1 + 13N`（sim_time + N active + 12N 特征）由构造时 `n_aircraft` 决定。密度主表仅 IPPO/Rule/Random（45 行），MAPPO 单列（15 行）含 `state_dim_mismatch` 与 `handling`：**不做 padding/截断**，因评估只用 Actor 确定性 argmax 而 Actor 观测维度 `13+11K` 不随 N 变化，无需也不应经过 Critic。间隔维度 `{1,5,10}s`（36 行）每行附 `CROSS_INTERVAL_NOTE`（回报绝对值不可跨间隔比较）；另补几何扰动 `jitter_scale∈{2,3}` 与未见种子 `10..19`；邻机数 K 维度泛化显式裁剪 |
 | D19 | 真实 BlueSky 引擎在同一场景指纹与同一种子下可复现 | 成立；当前核验未发现不可消除的随机性来源 | `scripts/check_determinism.py` 对 `crossing` / 2 架 / seed=0 / 20 步 / `RuleBasedPolicy` 核验：同环境两次 reset、关闭后重建 reset、两次独立运行的逐步快照与动作、回报，以及 `Replayer` 重放轨迹与仿真时间，差异均为 0.0；证据见 `results/determinism.json` |
 | D20 | 训练出现数值异常时熔断并保留现场 | 采用默认阈值，不静默产出无效 run | `src/bluesky_pettingzoo/marl/guards.py` 对 loss/value/advantages/returns/entropy/logp 做有限性与量级检查；默认 `MAX_ABS_VALUE=1e6`、`MAX_GRAD_NORM_BEFORE_CLIP=1e4`（原 100，2026-12-21 修订，见下）、`OBS_BOUND=10`（仅统计，不熔断）；触发后 runner 将 run 标为 `failed` 并写 `guard.json`，保留已有 checkpoint 与 history |
 | D21 | MAPPO 集中式 Critic 使用归一化全局状态 | 新增 `mappo_norm`，保留旧 `mappo` 路径 | `RunningMeanStd` 仅在训练期 `collect()` 更新，评估/推理冻结；mean/var/count 随 checkpoint 保存与加载；输出裁剪到 `[-10,10]`；`critic_state_norm=False` 与 v0.1.0 行为一致 |
@@ -100,5 +100,14 @@
 - D22 的跨设备一致性在 CPU-only 环境中无法实测 CUDA；`scripts/check_eval_consistency.py` 会记录 `skipped_devices=[cuda]`，在带 CUDA 的机器上去掉跳过即可产出 `results/eval_consistency.json`。
 - D23 的分片汇总文件默认带 `.shard{i}of{n}` 后缀，需由后续统计任务合并；每个 run 目录仍按 `RunSpec.key()` 唯一，重跑单个 shard 可复用 `--resume`。
 - D24 的 fake 引擎 256 步基准显示 1/2/4/8 workers 吞吐为 279.74/20.73/19.23/17.75 steps/s，spawn 开销使短预算下加速比为负；exp-010 真实引擎复测 1/2/4/8 workers 为 253.56/3.38/1.94/0.95 steps/s（1 为同进程 fast path，2+ 为 spawn 独立引擎，加速比为负），结论一致：正式长跑用 run 级并行。
-- D16 的偏差：当前 `run` 级结果只保存跨评估种子的 mean/std，未保存逐评估种子值，配对 bootstrap 只能按训练种子（n=2~3）进行，功效有限。修复路径是 runner 在 eval.json 增写 `per_seed[metric]` 列表，stats.py 已支持自动检测并切换到 `eval_seed` 配对（n=5~20）；该修复作为后续任务，不阻塞当前结论，但论文必须声明统计功效限制。
+- D16 历史偏差（已闭环）：早期 `eval.json` 仅保存跨评估种子的 mean/std，后经 checkpoint 重评估回填了 `per_seed`（`eval.json` 含 `per_seed` / `per_seed_eval_seeds` 与 `results/e4_real_eval_perseed.json`）。`stats-001` 最终选择即使有了 `per_seed` 也**不**切换到 `eval_seed` 池化配对（那会把 3 个训练种子的 30 个 episode 当独立样本），而是固定 `pairing_unit=train_seed` 的 stage1 均值配对；`paired_method_differences` 保留仅供探索诊断并在 docstring 声明不用于显著性结论。
 - D25（train-008）：长跑资源守护默认关闭，正式实验按需开启 `--max-steps/--max-wall-seconds/--memory-sample-every/--log-max-bytes/--log-backups`；熔断写 guard.json + resource.json，保留 checkpoint/history/run.log，可 --resume；worker 崩溃按 max_retries 上限重建进程池重试。Tier A 内存采样显示初始化峰值 ~514MB、稳态 ~230~250MB，无随步数单调增长。
+
+### 4.1 后续落地修订（docs-005 回写，2026-12-23）
+
+- **D11 对照实验定位**：FakeEngine 不用于正式结论主表，但 E8-c（A 组 Fake 训练）与 exp-012 fake 口径对照属于明确声明 `formal=false` 的科学对照组，协议哈希独立记录，不与 `e4_real.json` 混淆。
+- **D14 断点补齐**：跨机器同步 `results/` 时 `.gitignore` 排除 `*.pt`，因此 `done` 记录与本地 checkpoint 存在性分离；`--resume` 现以“`done` 且 `checkpoint.pt` 存在”为跳过条件，保证新机器能补齐可评估 checkpoint。
+- **D17 / D21 裁剪声明**：Tier B 主协议方法列表为 `random, rule, ippo, mappo`（与 v0.1.0 保持超参对齐），`mappo_norm` 未进入真实引擎 Tier B 正式基准；目前仅有 fake 引擎小预算 A/B（回报 -47.23 vs -28.72），不将其外推为真实引擎结论。
+- **D18 K 维度与 `jitter_scale`**：E7 覆盖未见评估种子、密度、决策间隔与几何扰动四个维度；K 泛化裁剪原因是 Actor 观测维度随 K 改变（`own13 + 11K`），不属于冻结权重可直接评估的维度不变扰动。几何扰动用 `ScenarioRegistry`/`ParallelEnv` 可选参数 `jitter_scale` 实现，默认 `1.0` 时场景指纹与 v0.1.0/Tier B 完全一致（`exp:determinism` 指纹 `60dd248224347abe` 不变）。
+- **D19 边界扩展说明**：D19 只保证同机同配置下引擎状态推进与重放确定性。E8-c 重建实验证实跨机器/跨线程（Windows vs Linux CPU、`OMP_NUM_THREADS` 差异改变 BLAS 归约顺序）下 PPO 混沌训练轨迹会显著发散（同协议同种子重训回报可相差数百）：科研复现承诺的是“协议 + 种子 + 超参 + 评估流程可重跑且本地自洽”，不承诺跨硬件 checkpoint 权重或回报逐位一致；论文 Threats to Validity 必须包含此条。
+
