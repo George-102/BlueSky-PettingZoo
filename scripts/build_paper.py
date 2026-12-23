@@ -108,6 +108,20 @@ def main() -> int:
         except Exception as exc:  # noqa: BLE001 - 图表/报表任一失败都必须使论文构建失败
             print(f"report/figure generation failed: {exc}", file=sys.stderr)
             return 1
+        # stats-004：report.run 刚完成 table vs results JSON 校验；此处核验宏定义、numbers.tex 同步与正文引用
+        checker = _load_module("_bpz_check_paper_numbers", ROOT / "experiments" / "check_paper_numbers.py")
+        try:
+            checker.run_checks(
+                result_path=real_result,
+                table_path=ROOT / "results" / "tables" / "stats_table.json",
+                macros_path=ROOT / "results" / "tables" / "e4_real_macros.tex",
+                tex_paths=[PAPER_DIR / "main.tex"],
+                min_macros=10,
+                skip_table_consistency=True,
+            )
+        except (ValueError, FileNotFoundError) as exc:
+            print(f"paper number consistency check failed: {exc}", file=sys.stderr)
+            return 1
 
     FIG_DST.mkdir(parents=True, exist_ok=True)
     for png in sorted(FIG_SRC.glob("*.png")):
@@ -120,11 +134,15 @@ def main() -> int:
         return 1
 
     print(f"paper built: {pdf} ({pdf.stat().st_size} bytes, {pages} pages, missing_chars={missing})")
-    for suffix in AUX_SUFFIXES:
-        (PAPER_DIR / f"main{suffix}").unlink(missing_ok=True)
     if missing != 0:
+        log_text = (PAPER_DIR / "main.log").read_text(encoding="utf-8", errors="replace")
+        uniq = sorted({ln for ln in log_text.splitlines() if "Missing character" in ln})
+        for ln in uniq[:10]:
+            print("  " + ln, file=sys.stderr)
         print(f"missing_chars={missing} != 0: refuse to pass paper build", file=sys.stderr)
         return 1
+    for suffix in AUX_SUFFIXES:
+        (PAPER_DIR / f"main{suffix}").unlink(missing_ok=True)
     return 0
 
 

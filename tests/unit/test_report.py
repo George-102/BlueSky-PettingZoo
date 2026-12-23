@@ -63,6 +63,7 @@ def test_mise_has_report_task() -> None:
 def test_report_aborts_before_tables_and_figures_on_invalid_protocol(tmp_path: Path, monkeypatch) -> None:
     """stats-002：结果/协议校验失败时，报表流程不得生成任何表或图。"""
     import json
+
     import pytest
 
     m = _load_report()

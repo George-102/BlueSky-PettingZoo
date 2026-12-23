@@ -55,6 +55,10 @@ def build_tables(result_path: str | Path, out_dir: str | Path) -> dict[str, Any]
     table["significance_rows"] = len(significance.get("rows", []))
     _write_csv(out / "main_table.csv", table["rows"])
     _write_csv(out / "significance_table.csv", significance.get("rows", []))
+    latex_macros = _load_module("experiments/latex_macros.py", "_report_latex_macros")
+    (out / "e4_real_macros.tex").write_text(
+        latex_macros.render_macros_tex(table), encoding="utf-8"
+    )
     return table
 
 
@@ -160,6 +164,12 @@ def run(
         checker.validate(protocol_path, result, meta_path, run_root)
     out = Path(tmp_out) if tmp_out is not None else result.parent / "tables"
     table = build_tables(result, out)
+    numbers_tex = ""
+    if tmp_out is None:
+        paper_numbers = ROOT / "paper" / "cas-dc" / "numbers.tex"
+        paper_numbers.parent.mkdir(parents=True, exist_ok=True)
+        paper_numbers.write_text((out / "e4_real_macros.tex").read_text(encoding="utf-8"), encoding="utf-8")
+        numbers_tex = str(paper_numbers)
     stats = _load_module("experiments/stats.py", "_report_stats_check")
     consistency = stats.verify_consistency(result, out / "stats_table.json", strict=True)
     figures = generate_figures()
@@ -185,6 +195,8 @@ def run(
         "consistency": consistency,
         "figures": figures,
         "figures_manifest": str(manifest_path),
+        "macros_tex": str(out / "e4_real_macros.tex"),
+        "numbers_tex": numbers_tex,
     }
 
 

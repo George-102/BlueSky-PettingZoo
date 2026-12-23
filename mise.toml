@@ -55,8 +55,8 @@ description = "结果完整性与协议一致性校验（stats-002；通过后�
 run = "uv run python experiments/check_results.py experiments/protocols/e4_real.yaml results/e4_real.json results/e4_real_run_meta.json"
 
 [tasks."stats:verify"]
-description = "论文数字一致性校验（stats-004）：\bpznumber 宏逐格比对 results/tables"
-run = "uv run python experiments/check_paper_numbers.py paper/cas-dc/main.tex results/tables/e4_real_stats.json"
+description = "论文数字一致性校验（stats-004）：results JSON 重算表、宏定义与 main.tex 引用全链路比对"
+run = "uv run python experiments/check_paper_numbers.py"
 
 [tasks."exp:backfill"]
 description = "回填 eval.json 的逐评估种子指标（stats-001 前置；不重训，只用 checkpoint 重评估）"

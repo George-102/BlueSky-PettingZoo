@@ -1819,7 +1819,7 @@
       "area": "stats",
       "title": "报表与论文数字一致性校验",
       "user_visible_behavior": "报表、图表与论文正文中的数字可逐格追溯与比对，不一致时构建失败。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "stats-003"
       ],
@@ -1829,7 +1829,14 @@
         "不一致时列出位置并以非零码退出。",
         "校验可通过 mise 任务一键运行。"
       ],
-      "evidence": [],
+      "evidence": [
+        "新增单一来源模块 experiments/latex_macros.py：report.build_tables 从 results/tables/stats_table.json 自动生成 results/tables/e4_real_macros.tex（421 个 \\newcommand{\\Bpz...} 宏，命名/小数位数集中映射：完成率/冲突率 3 位小数、其余均值标准差 2 位、n 为整数，另含 \\BpzNTrainSeeds），report.run 同步写入 paper/cas-dc/numbers.tex（字节一致）",
+        "main.tex 引入 \\input{numbers.tex}，E4 主结果表已改为 12 行真实引擎宏表格（置于 % BPZ_TABLE_BEGIN/% BPZ_TABLE_END 块内，mean±std 全为 \\Bpz 宏，含 n、mean、std、ci_low、ci_high 字段宏可引用），正文宏引用共 110 处；剩余实验章节宏化将在 paper-002 继续全量展开",
+        "升级 experiments/check_paper_numbers.py：保留旧 \\bpznumber 兼容接口与测试，新增 verify_macro_definitions（字符串级精确比对、拒绝重复定义与旧稿残留多余宏、报错带文件:行号）、verify_tex_macro_usage（检查未定义 \\Bpz 宏、BPZ_TABLE 块内手写小数、未闭合标记块与最少宏使用数），run_checks 串联 stats.verify_consistency(strict=True)（从 results JSON 重算全部 84 行含 CI）、numbers.tex 同步校验与正文引用校验",
+        "mise run stats:verify 实测通过：输出“宏定义 421 个，正文宏引用 110 处，table 重算一致性=通过”；篡改 tex（未定义宏、块内手写 0.99）与篡改宏定义文件（0.842→0.123）三种场景 CLI 均返回 rc=1 并打印如 '/tmp/macros_bad.tex:10: 宏 \\BpzCrossingIppoCompMean 定义值=0.123 与表重算期望=0.842 不一致'",
+        "build_paper.py 在 report.run 后内置 run_checks（skip_table_consistency=True 避免重复跑刚完成的 bootstrap 重算，min_macros=10），不一致即非零退出；同时保留 missing_chars!=0 非零门禁并在失败时打印 Missing character 明细（修掉新表 $\\times$ 映射 lmroman 缺字 0x9D 导致的 missing_chars=3）",
+        "tests/unit/test_check_paper_numbers.py 6 项新测试 + 旧 test_paper_consistency.py 4 项兼容测试全过；修复 test_report.py 遗留 import 排序后完整 mise run verify 全绿（ruff、mypy 71 文件、unit+api 测试全过）"
+      ],
       "notes": "对应计划 R18。论文数字只允许来自 results/tables。"
     },
     {
