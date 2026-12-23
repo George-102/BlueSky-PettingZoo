@@ -64,7 +64,11 @@ run = "uv run python experiments/backfill_eval_per_seed.py --protocol experiment
 
 [tasks."exp:e8c"]
 description = "E8-c sim-to-real 迁移对比：FakeEngine 训练策略 vs 真实引擎训练策略"
-run = "uv run python experiments/e8c_sim2real.py --real-protocol experiments/protocols/e4_real.yaml --fake-protocol experiments/protocols/e8c_fake.yaml --run-root results --workers 8 --out results/e8c_sim2real.json"
+run = "uv run python experiments/e8c_sim2real.py --real-protocol experiments/protocols/e4_real.yaml --fake-protocol experiments/protocols/e8c_fake.yaml --run-root results --workers 8 --out results/e8c_sim2real.json --csv results/tables/e8c_sim2real.csv"
+
+[tasks."exp:e8c:reaggregate"]
+description = "E8-c 免重跑再聚合：从已有 e8c_sim2real.json 重算组级 CI 并导出 CSV"
+run = "uv run python experiments/e8c_sim2real.py --reaggregate --out results/e8c_sim2real.json --csv results/tables/e8c_sim2real.csv"
 
 [tasks."exp:e8c:train"]
 description = "E8-c 训练侧：FakeEngine 上按 Tier B 同预算训练策略"

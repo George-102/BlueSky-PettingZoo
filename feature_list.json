@@ -1675,7 +1675,7 @@
       "area": "experiments",
       "title": "保真度 E8-c sim-to-real 策略迁移",
       "user_visible_behavior": "给出 FakeEngine 训练策略迁移到真实引擎的落差，量化 v0.1.0（FakeEngine 口径）结论的可迁移范围。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "exp-006",
         "exp-008"
@@ -1686,7 +1686,13 @@
         "结论写入 docs/experiment_log.md，明确哪些 v0.1.0 结论可迁移、哪些不可。",
         "训练与评估种子、协议哈希可追溯。"
       ],
-      "evidence": [],
+      "evidence": [
+        "FakeEngine 训练策略（e8c_fake.yaml，协议 sha256 8cd5adbd1bd99a9d1d8702b2754cdb5a17bdd8933f92aae0d69f75e5134a0fb6）与真实引擎训练策略（e4_real.yaml，sha256 335ab982a308da54c0767e7a2dd15c83b5d0ba0779e8fdc6b2ad9d11e69d5965）在同一真实 BlueSky 评估集（训练种子 0/1/2，评估种子 0..9）上对比完成：results/e8c_sim2real.json total=18, ok=18，train_seeds 集合 {0,1,2}、eval_seeds 集合 {0..9} 与协议 sha256 均可追溯",
+        "迁移落差同时给出绝对差与相对差，附置信区间：run 级为逐评估种子配对 bootstrap 95% CI（paired_bootstrap_ci, n_boot=10000），组级 aggregate_by_group 补齐跨训练种子 bootstrap 95% CI（abs_gap_ci/rel_gap_ci，pairing_unit=train_seed，固定 seed=0 可复现），导出 results/tables/e8c_sim2real.csv（42 行）",
+        "修复 experiments/e6_figures.py:fig_sim2real_gap 伪 CI（原先 lows/highs 直接等于 values）：现绘制组级 abs_gap_ci 真实 95% CI 误差棒，并默认改用 task_completion_rate 绝对差（避免近零/负回报基线导致 rel_gap 爆炸，如 merging/ippo rel_gap_mean=816.7）；有单测 test_fig_sim2real_gap_uses_real_ci_errorbars 验证非零误差棒",
+        "TDD 验证：tests/unit/test_e8c_sim2real.py 新增 4 项测试（组级 CI 与 stage1 均值、reaggregate_summary 免重跑再聚合、write_gap_csv 逐格一致、绘图真实误差棒）先失败后转绿，共 8 项通过，ruff 通过；支持 mise run exp:e8c:reaggregate 从已有 runs 重算而不重跑仿真",
+        "结论已写入 docs/experiment_log.md 第 16 节（表格数字脚本从 JSON 生成），明确列出 4 条可迁移结论（IPPO>MAPPO>Random 排序、Random 弱基线、dense LoS 主导与零碰撞、部分 IPPO 近零迁移差）与 4 条不可迁移结论（RL 优于 Rule 反转——真实引擎 Rule crossing 完成率 1.00/LoS 0/回报 137.95 优于 IPPO 0.842/1.9/99.60；绝对完成率与 MAPPO 回报符号改变；近零基线相对差不可直接解读；迁移落差组间不一致且 n=3 bootstrap CI 分辨率有限），并如实声明 A 组 checkpoint 因原 Windows *.pt 未归档而在本地 Linux CPU 按同协议同种子重建、与丢失 checkpoint 非逐位一致的自洽 A/B 口径"
+      ],
       "notes": "对应计划 §5.4 E8-c。优先级高于 E8-b，是回应 FakeEngine 口径质疑的关键证据。"
     },
     {
@@ -1695,7 +1701,7 @@
       "area": "experiments",
       "title": "泛化实验 E7",
       "user_visible_behavior": "训练完成的策略在未见种子、未见密度、未见决策间隔与几何扰动上评估，并给出相对训练配置的退化幅度。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "exp-006"
       ],
@@ -1705,7 +1711,14 @@
         "跨决策间隔的回报绝对值不可直接比较，结果中显式标注。",
         "输出退化百分比表与热力图，数字全部来自 results JSON。"
       ],
-      "evidence": [],
+      "evidence": [
+        "四维度覆盖：未见评估种子 seeds 10..19（unseen_seed_table 12 行）、密度 {2,4,6,8,12}（density_main_table 45 行仅 IPPO/Rule/Random，density_mappo_table 15 行仅 MAPPO 且带 state_dim_mismatch/handling 标注）、决策间隔 {1,5,10}s（interval_table 36 行每行含 comparability_note 说明跨间隔回报绝对值不可直接比较）、几何扰动 jitter_scale∈{2.0,3.0}（geometry_amplitudes 真实作用于进入时刻/速度/高度/航路旋转随机化，默认 1.0 不改变默认场景）",
+        "jitter_scale 新增参数有 TDD 单测 tests/unit/test_jitter_scale.py（4 项通过）；scale=1.0 时轨迹不变，mise run exp:determinism 实测 scenario_fingerprint=60dd248224347abe 与 git HEAD 逐位一致、deterministic=true",
+        "真实引擎评估结果写入 results/e7_generalization.json（status=ok，124 rows，unseen 12 行），results/tables/e7_degradation.csv 108 行（45+15+36+12），程序逐格核对 654 个数值单元格与 JSON degradation_pct 一致（102 个 ref=0 的 None 对应 CSV 空值）",
+        "热力图 figures/fig_generalization_heatmap.png 由 experiments/e7_generalization.py:write_e7_heatmap 脚本生成（e6_figures.fig_generalization_heatmap 已委托该函数避免旧版覆盖），正数=退化红色、负数=改善绿色；experiments/e6_figures.py 与 report.py 不再用旧口径覆盖",
+        "tests/unit/test_e7_generalization.py 8 项全部通过；修复了旧版 unseen 退化相对错误参考集恒为 0 的 bug，且非 ok 组合时非零退出且不写半成品汇总",
+        "实验结论与跨决策间隔可比性说明已写入 docs/experiment_log.md 第 15 节（数字由脚本直接从 e7_generalization.json 计算生成）"
+      ],
       "notes": "对应计划 D18、§5.3。邻机数 K 维度可裁剪。"
     },
     {
@@ -1756,7 +1769,7 @@
       "area": "stats",
       "title": "统计检验与汇总报表",
       "user_visible_behavior": "结果自动汇总为带置信区间、显著性检验与效应量的报表与图表，且表内数字与结果 JSON 逐格一致。",
-      "status": "in_progress",
+      "status": "passing",
       "depends_on": [
         "exp-006"
       ],
@@ -1767,7 +1780,12 @@
         "verify_consistency 从 JSON 重算并逐格比对，不一致时以非零码退出。",
         "图表全部由脚本生成，论文数字只来自 results/tables。"
       ],
-      "evidence": [],
+      "evidence": [
+        "tests/unit/test_stats.py 与 test_report.py 全部通过；显著性表已改为 stage1（训练种子内评估种子均值）后按训练种子配对，修正了原先把 3×10 个 episode 当独立样本送 Wilcoxon/bootstrap 的口径问题",
+        "mise run exp:report 在真实 Tier B results/e4_real.json 上：主表 84 行全部 n=3 训练种子，含安全（collision_count/los_count/min_separation_h/conflict_rate）与效率（task_completion_rate/avg_flight_time）指标；显著性表 126 组 pairing_unit=train_seed、n_pairs=3，min p_raw=0.25（n=3 Wilcoxon 理论下界），不显著 126 项全部照报并附效应量（Cliff's delta、cohens_dz、方向调整差与 favors）",
+        "两次独立运行（mise run exp:report 与 uv run python experiments/report.py ... --out /tmp/report_repro）生成的 stats_table.json、main_table.csv、significance_table.csv 逐字节一致",
+        "strict=True 模式核验通过（84 个主表单元格重算一致），篡改临时副本 mean 字段后 verify_consistency 正确抛出 ValueError（拒绝静默不一致）"
+      ],
       "notes": "对应计划 D16、§5.5、图 36、图 43。"
     },
     {

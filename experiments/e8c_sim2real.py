@@ -156,40 +156,147 @@ def evaluate_pair(payload: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def bootstrap_mean_ci(
+    values: list[float], *, seed: int = 0, n_boot: int = 10000
+) -> dict[str, Any]:
+    """跨训练种子均值的 bootstrap 95% CI（固定重采样种子，可复现）。"""
+    if not values:
+        raise ValueError("聚合样本为空")
+    rng = np.random.default_rng(seed)
+    arr = np.asarray(values, dtype=float)
+    n = arr.size
+    indices = rng.integers(0, n, size=(n_boot, n))
+    means = arr[indices].mean(axis=1)
+    return {
+        "point": float(arr.mean()),
+        "low": float(np.percentile(means, 2.5)),
+        "high": float(np.percentile(means, 97.5)),
+        "n": int(n),
+        "n_boot": int(n_boot),
+        "seed": int(seed),
+        "pairing_unit": "train_seed",
+    }
+
+
 def aggregate_by_group(
     runs: list[dict[str, Any]], metric: str
 ) -> dict[str, Any]:
-    """两级聚合：run 内对评估种子取均值 → 跨训练种子聚合。"""
+    """两级聚合：run 内对评估种子取均值 → 跨训练种子聚合，附组级 bootstrap 95% CI。"""
     stage1: list[float] = []
     rel: list[float] = []
+    sim_means: list[float] = []
+    real_means: list[float] = []
     for run in runs:
         item = run.get("metrics", {}).get(metric)
         if not item:
             continue
         stage1.append(float(item["abs_gap"]))
         rel.append(float(item["rel_gap"]))
+        sim_means.append(float(item["sim_trained_mean"]))
+        real_means.append(float(item["real_trained_mean"]))
     if not stage1:
         return {}
     arr = np.asarray(stage1, dtype=float)
+    abs_ci = bootstrap_mean_ci(stage1)
+    rel_ci = bootstrap_mean_ci(rel)
     return {
         "metric": metric,
         "n_seeds": int(arr.size),
+        "sim_trained_mean": float(np.mean(sim_means)),
+        "real_trained_mean": float(np.mean(real_means)),
         "abs_gap_mean": float(np.mean(arr)),
         "abs_gap_std": float(np.std(arr, ddof=1)) if arr.size > 1 else 0.0,
         "abs_gap_min": float(np.min(arr)),
         "abs_gap_max": float(np.max(arr)),
+        "abs_gap_ci": abs_ci,
         "rel_gap_mean": float(np.mean(rel)),
+        "rel_gap_ci": rel_ci,
         "seed_abs_gaps": stage1,
         "pairing_unit": "train_seed",
     }
 
 
+def reaggregate_summary(summary: dict[str, Any]) -> dict[str, Any]:
+    """从已存储的 runs 重新计算 groups（幂等、不重跑仿真）。"""
+    runs = summary.get("runs", [])
+    groups: dict[str, Any] = {}
+    for scenario, method in sorted({(r["scenario"], r["method"]) for r in runs}):
+        subset = [r for r in runs if r["scenario"] == scenario and r["method"] == method]
+        groups[f"{scenario}/{method}"] = {
+            metric: aggregate_by_group(subset, metric) for metric in REPORT_METRICS
+        }
+    updated = dict(summary)
+    updated["groups"] = groups
+    updated["total"] = len(runs)
+    updated["ok"] = sum(1 for r in runs if r.get("status") == "ok")
+    return updated
+
+
+def write_gap_csv(summary: dict[str, Any], csv_path: str | Path) -> None:
+    """导出组级迁移落差表，单元格数值来自 summary['groups']（保留 6 位小数）。"""
+    import csv
+
+    path = Path(csv_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fields = [
+        "group",
+        "scenario",
+        "method",
+        "metric",
+        "n_seeds",
+        "sim_trained_mean",
+        "real_trained_mean",
+        "abs_gap_mean",
+        "abs_gap_ci_low",
+        "abs_gap_ci_high",
+        "rel_gap_mean",
+        "rel_gap_ci_low",
+        "rel_gap_ci_high",
+        "pairing_unit",
+        "real_protocol_sha256",
+        "fake_protocol_sha256",
+    ]
+    real_sha = str(summary.get("real_protocol_sha256", ""))
+    fake_sha = str(summary.get("fake_protocol_sha256", ""))
+    with path.open("w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=fields)
+        writer.writeheader()
+        for group_key in sorted(summary.get("groups", {})):
+            scenario, method = group_key.split("/", 1)
+            for metric in REPORT_METRICS:
+                entry = summary["groups"][group_key].get(metric) or {}
+                if not entry:
+                    continue
+                writer.writerow(
+                    {
+                        "group": group_key,
+                        "scenario": scenario,
+                        "method": method,
+                        "metric": metric,
+                        "n_seeds": entry["n_seeds"],
+                        "sim_trained_mean": f"{entry['sim_trained_mean']:.6f}",
+                        "real_trained_mean": f"{entry['real_trained_mean']:.6f}",
+                        "abs_gap_mean": f"{entry['abs_gap_mean']:.6f}",
+                        "abs_gap_ci_low": f"{entry['abs_gap_ci']['low']:.6f}",
+                        "abs_gap_ci_high": f"{entry['abs_gap_ci']['high']:.6f}",
+                        "rel_gap_mean": f"{entry['rel_gap_mean']:.6f}",
+                        "rel_gap_ci_low": f"{entry['rel_gap_ci']['low']:.6f}",
+                        "rel_gap_ci_high": f"{entry['rel_gap_ci']['high']:.6f}",
+                        "pairing_unit": entry["pairing_unit"],
+                        "real_protocol_sha256": real_sha,
+                        "fake_protocol_sha256": fake_sha,
+                    }
+                )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="E8-c sim-to-real 策略迁移对比")
-    parser.add_argument("--real-protocol", required=True, help="真实引擎训练协议 YAML")
-    parser.add_argument("--fake-protocol", required=True, help="FakeEngine 训练协议 YAML")
+    parser.add_argument("--real-protocol", default="experiments/protocols/e4_real.yaml", help="真实引擎训练协议 YAML")
+    parser.add_argument("--fake-protocol", default="experiments/protocols/e8c_fake.yaml", help="FakeEngine 训练协议 YAML")
     parser.add_argument("--run-root", default="results", help="运行根目录（含 runs/ 子目录）")
     parser.add_argument("--out", default="results/e8c_sim2real.json", help="结果 JSON 路径")
+    parser.add_argument("--csv", default="results/tables/e8c_sim2real.csv", help="组级落差 CSV 输出路径（空字符串则不写）")
+    parser.add_argument("--reaggregate", action="store_true", help="仅从已有 --out JSON 重新聚合 groups 并导出 CSV，不重跑评估")
     parser.add_argument("--device", default="cpu", help="评估前向设备")
     parser.add_argument("--workers", type=int, default=2, help="并发评估进程数")
     parser.add_argument("--scenarios", default="", help="逗号分隔的场景过滤")
@@ -199,6 +306,15 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.reaggregate:
+        existing = json.loads(Path(args.out).read_text(encoding="utf-8"))
+        summary = reaggregate_summary(existing)
+        atomic_write_json(Path(args.out), summary)
+        if args.csv:
+            write_gap_csv(summary, args.csv)
+        print(json.dumps({"out": args.out, "csv": args.csv, "total": summary["total"], "ok": summary["ok"], "mode": "reaggregate"}, ensure_ascii=False))
+        return 0 if summary["ok"] == summary["total"] else 1
+
     real_protocol = load_protocol(args.real_protocol)
     fake_protocol = load_protocol(args.fake_protocol)
     scenarios = {s for s in args.scenarios.split(",") if s}
@@ -228,35 +344,30 @@ def main(argv: list[str] | None = None) -> int:
     else:
         runs = [evaluate_pair(task) for task in tasks]
 
-    groups: dict[str, Any] = {}
-    for scenario, method in sorted({(r["scenario"], r["method"]) for r in runs}):
-        subset = [r for r in runs if r["scenario"] == scenario and r["method"] == method]
-        groups[f"{scenario}/{method}"] = {
-            metric: aggregate_by_group(subset, metric)
-            for metric in REPORT_METRICS
-        }
-
     ok = [r for r in runs if r.get("status") == "ok"]
-    summary = {
-        "real_protocol": args.real_protocol,
-        "real_protocol_sha256": real_protocol.sha256(),
-        "fake_protocol": args.fake_protocol,
-        "fake_protocol_sha256": fake_protocol.sha256(),
-        "eval_seeds": list(real_protocol.eval_seeds),
-        "eval_engine": "bluesky",
-        "total": len(runs),
-        "ok": len(ok),
-        "runs": runs,
-        "groups": groups,
-    }
+    summary = reaggregate_summary(
+        {
+            "real_protocol": args.real_protocol,
+            "real_protocol_sha256": real_protocol.sha256(),
+            "fake_protocol": args.fake_protocol,
+            "fake_protocol_sha256": fake_protocol.sha256(),
+            "eval_seeds": list(real_protocol.eval_seeds),
+            "eval_engine": "bluesky",
+            "total": len(runs),
+            "ok": len(ok),
+            "runs": runs,
+        }
+    )
     atomic_write_json(Path(args.out), summary)
+    if args.csv:
+        write_gap_csv(summary, args.csv)
     print(
         json.dumps(
             {
                 "out": args.out,
                 "total": len(runs),
                 "ok": len(ok),
-                "groups": sorted(groups),
+                "groups": sorted(summary["groups"]),
             },
             ensure_ascii=False,
         )

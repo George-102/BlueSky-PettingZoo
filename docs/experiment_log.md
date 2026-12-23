@@ -195,3 +195,91 @@ E8-b 奖励与终止一致性：所有配置 `termination_agreement=1.0`（120/2
 说明：E8 用 2 架固定几何聚焦运动学差异；dense 的 10 架密度不影响单机运动学保真度（E2 已验证平台与原生 BlueSky 轨迹误差为 0）。
 
 证据：`results/e8_fidelity.json`、`tests/unit/test_e8_fidelity.py`、`experiments/e8_fidelity.py`。
+
+## 14. Tier B 真实引擎基准摘要（exp-006）
+
+协议：`experiments/protocols/e4_real.yaml`，协议 sha256 `335ab982a308da54c0767e7a2dd15c83b5d0ba0779e8fdc6b2ad9d11e69d5965`，训练种子 `[0, 1, 2]`，评估种子 `0..9`（共 36 个完成 run）。训练预算：crossing 16384、merging 32768、dense 16384 环境步。完整统计表（两级聚合 + Holm 校正 + 效应量）由 `mise run exp:report` 生成于 `results/tables/stats_table.json`、`main_table.csv`。
+
+各方法在真实引擎评估集上的跨训练种子均值：
+
+| 场景 | 方法 | 平均回报 | 任务完成率 | LoS 数 | 碰撞数 | 平均飞行时间 (s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| crossing | ippo | 99.60 | 0.842 | 1.90 | 0.00 | 279.8 |
+| crossing | mappo | -16.27 | 0.533 | 2.00 | 0.00 | 307.9 |
+| crossing | rule | 137.95 | 1.000 | 0.00 | 0.00 | 384.1 |
+| crossing | random | -262.76 | 0.092 | 1.93 | 0.00 | 115.7 |
+| merging | ippo | 73.24 | 0.683 | 2.63 | 0.00 | 182.2 |
+| merging | mappo | -32.39 | 0.358 | 3.50 | 0.00 | 153.6 |
+| merging | rule | 161.51 | 0.950 | 2.10 | 0.00 | 336.1 |
+| merging | random | -228.54 | 0.133 | 3.10 | 0.00 | 101.2 |
+| dense | ippo | 374.09 | 0.940 | 7.90 | 0.00 | 183.9 |
+| dense | mappo | -91.91 | 0.510 | 8.97 | 0.00 | 325.6 |
+| dense | rule | 66.53 | 0.730 | 3.50 | 0.00 | 474.2 |
+| dense | random | -577.06 | 0.150 | 9.43 | 0.00 | 154.1 |
+
+统计功效说明：训练种子数 n=3 时配对 Wilcoxon 双侧最小理论 `p_raw=0.25`，Holm 校正后不可能 <0.05，因此显著性表中不显著结果全部如实照报，并附 Cliff's delta、Cohen's dz 与配对 bootstrap 95% CI 供判断效应方向与幅度。
+
+## 15. E7 泛化实验（exp-007）
+
+协议 sha256 `335ab982a308da54c0767e7a2dd15c83b5d0ba0779e8fdc6b2ad9d11e69d5965`；评估引擎 `bluesky`，训练策略为 seed 0（`results/e7_policies`），评估种子 `0..9`，未见评估种子 `10..19`。退化约定：`degradation_pct 正数=性能退化、负数=性能改善（按各指标方向换算）；change_pct 为指标数值 (v-ref)/|ref|*100 的原始带符号变化；ref=0 时两者均为 null`。结果 JSON：`results/e7_generalization.json`，退化百分比表：`results/tables/e7_degradation.csv`，热力图：`figures/fig_generalization_heatmap.png`。
+
+密度维度（n=2/8/12 相对训练密度 n=4）IPPO/Rule/Random 的完成率退化（%）摘要：
+
+| 场景 | 方法 | n=2 | n=8 | n=12 |
+| --- | --- | --- | --- | --- |
+| crossing | ippo | -17.6% | 52.9% | 84.3% |
+| crossing | rule | 10.0% | 28.7% | 68.3% |
+| crossing | random | -300.0% | -150.0% | -50.0% |
+| merging | ippo | -29.0% | 53.2% | 84.9% |
+| merging | rule | 15.8% | 31.6% | 47.4% |
+| merging | random | 50.0% | 43.8% | 54.2% |
+| dense | ippo | -8.7% | -0.5% | 2.2% |
+| dense | rule | -37.0% | -18.2% | -3.9% |
+| dense | random | -81.8% | -70.5% | -74.2% |
+
+- **MAPPO 密度泛化单列说明**：MAPPO 集中式 Critic 输入维度依赖 N（1+13·N），而评估仅使用 Actor 的确定性 argmax 动作（Actor 观测维度固定，不随 N 变化），无需 padding/截断；表中已显式标注 `state_dim_mismatch` 与 `handling`，单列于 `density_mappo_table`。
+- **未见评估种子（10..19）**：12 个 (scenario, method) 组合全部完成评估，未出现未见种子上失效。以任务完成率计，IPPO 退化百分比分别为 -5.88%（crossing）、-9.68%（merging）、0.0%（dense），MAPPO 为 -15.62%、-10.0%、-84.85%，Rule 为 0.0%、0.0%、+2.74%（负退化代表未见种子上的完成率不低于参考评估种子 0..9 的表现）；Random 因基线完成率极低，相对百分比波动大（如 crossing -300% 对应完成率从约 0.05 升至约 0.20 的绝对变化），不宜按相对值解读。
+- **跨决策间隔可比性限制**：`interval_table` 覆盖 dt∈{1, 5, 10} s，每行均带 `comparability_note`（CROSS_INTERVAL_NOTE）明确标注：不同决策间隔下回报累计步数与折扣步数不同，跨间隔回报的绝对值不可直接比较，仅作参考，泛化主结论以任务完成率/LoS 为准。
+- **几何扰动**：通过 `jitter_scale`（2.0、3.0 倍放大进入时刻、速度、高度与航路旋转随机化幅度，默认 1.0 时场景指纹与原版逐位一致，`exp:determinism` 已验证 `60dd248224347abe` 不变）实现真实的几何扰动维度。
+
+## 16. E8-c sim-to-real 策略迁移（exp-011）
+
+- 对照：A 组在 FakeEngine 上按 Tier B 同预算/同超参训练（`experiments/protocols/e8c_fake.yaml`，sha256 `8cd5adbd1bd99a9d1d8702b2754cdb5a17bdd8933f92aae0d69f75e5134a0fb6`）；B 组在真实引擎上训练（`experiments/protocols/e4_real.yaml`，sha256 `335ab982a308da54c0767e7a2dd15c83b5d0ba0779e8fdc6b2ad9d11e69d5965`）。两组在**同一个真实 BlueSky 引擎评估集**（训练种子 0/1/2，评估种子 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]）上比较。
+- 落差定义：`abs_gap = mean(A组在真实引擎指标) - mean(B组在真实引擎指标)`（正号表示 Fake 训练策略在该指标上高于真实训练策略；对完成率/回报为正向差，对 LoS 则需结合方向理解），`rel_gap = abs_gap / |real_mean|`；95% CI 为跨 3 个训练种子 stage1 差值的固定种子（seed=0, n_boot=10000）bootstrap 百分位区间，配对单位为 `train_seed`。
+- **A 组 checkpoint 重建口径（重要）**：v0.1.0 的 Windows `checkpoint.pt` 未随仓库归档（仅结果 JSON 在库），本实验 A 组策略是在本地 Linux CPU 上按同一 `e8c_fake.yaml` 协议、同一训练种子（`mise run exp:e8c:train`，18/18 done）重新训练的 checkpoint。由于 BLAS/OMP 线程浮点归约顺序差异会被 PPO 混沌训练轨迹放大，本地重建 checkpoint 与丢失的原 Windows checkpoint 不逐位一致（`results/e8c_fake.json` 重训前后均值存在差异），因此 E8-c 数字代表的是**本地自洽 A/B 口径**（两组同机、同评估种子、同真实引擎评估），而非与丢失的 v0.1.0 checkpoint 的逐位对照。
+- 完成情况：`18/18` 组评估成功（`results/e8c_sim2real.json`、`results/tables/e8c_sim2real.csv`、图 `figures/fig_sim2real_gap.png`）。
+
+| 组 (场景/方法) | 指标 | A组均值 (Fake训练) | B组均值 (真实训练) | 绝对差 abs_gap [95% CI] |
+| --- | --- | --- | --- | --- |
+| crossing/ippo | 完成率 | 0.9583 | 0.8417 | +0.1167 [-0.0250, +0.3250] |
+| crossing/ippo | LoS | 1.8667 | 1.9000 | -0.0333 [-0.9000, +0.4000] |
+| crossing/ippo | 回报 | 165.9235 | 99.5955 | +66.3280 [-4.8956, +163.7152] |
+| crossing/mappo | 完成率 | 0.8500 | 0.5333 | +0.3167 [+0.0000, +0.6000] |
+| crossing/mappo | LoS | 2.4667 | 2.0000 | +0.4667 [-1.0000, +1.3000] |
+| crossing/mappo | 回报 | 100.0462 | -16.2704 | +116.3165 [-18.6820, +251.0984] |
+| dense/ippo | 完成率 | 0.9567 | 0.9400 | +0.0167 [-0.0100, +0.0400] |
+| dense/ippo | LoS | 7.7333 | 7.9000 | -0.1667 [-1.4000, +2.1000] |
+| dense/ippo | 回报 | 387.2847 | 374.0883 | +13.1964 [-14.1807, +51.9222] |
+| dense/mappo | 完成率 | 0.6800 | 0.5100 | +0.1700 [-0.0800, +0.5200] |
+| dense/mappo | LoS | 7.7000 | 8.9667 | -1.2667 [-3.5000, +1.3000] |
+| dense/mappo | 回报 | 82.7823 | -91.9124 | +174.6946 [-99.0133, +551.9708] |
+| merging/ippo | 完成率 | 0.9250 | 0.6833 | +0.2417 [+0.1500, +0.3250] |
+| merging/ippo | LoS | 2.4333 | 2.6333 | -0.2000 [-0.9000, +0.7000] |
+| merging/ippo | 回报 | 159.1442 | 73.2367 | +85.9075 [+11.9538, +138.2353] |
+| merging/mappo | 完成率 | 0.3417 | 0.3583 | -0.0167 [-0.4250, +0.2000] |
+| merging/mappo | LoS | 3.0667 | 3.5000 | -0.4333 [-2.2000, +0.6000] |
+| merging/mappo | 回报 | -54.7699 | -32.3928 | -22.3770 [-129.1949, +59.2051] |
+
+### 16.1 哪些 v0.1.0（FakeEngine 口径，`results/e4_marl.json`）结论可迁移到真实引擎
+
+1. **方法排序的主格局可迁移**：在真实引擎与 FakeEngine 中，IPPO 在三个场景的任务完成率与平均回报上均稳定高于 MAPPO，且二者均稳定高于 Random（例如真实引擎完成率：crossing IPPO 0.842 / MAPPO 0.533 / Random 0.092；dense 0.940 / 0.510 / 0.150；merging 0.683 / 0.358 / 0.133）。“IPPO 在固定预算下样本效率优于 MAPPO”的定性结论可迁移。
+2. **Random 基线弱基线性质可迁移**：Random 完成率均仅约 0.09~0.15、回报强负（-228 ~ -577），RL 策略（至少 IPPO）显著优于 Random 的结论稳健。
+3. **LoS 密度场景主导性与零碰撞可迁移**：dense 场景 LoS 数在两口径下均为每回合约 7.6~9.4 次，显著高于 crossing（约 1.4~1.9）与 merging（约 2.1~3.5）；两种引擎下各方法碰撞数均为 0（LoS 未升级为碰撞）。
+4. **部分策略的 sim-to-real 直接迁移性可迁移**：FakeEngine 训练的 IPPO 直接在真实引擎评估时，在 dense 上完成率差仅 +0.0167（CI [-0.01, 0.04] 跨 0）、LoS 差 -0.167、回报差 +13.2（CI 跨 0），几乎无迁移损失；crossing/merging 的 IPPO LoS 差也都很小（-0.033 / -0.200，CI 均跨 0）。
+
+### 16.2 哪些 v0.1.0 结论不可迁移（必须改用真实引擎结论）
+
+1. **RL 相对 Rule 基线的优势结论不可迁移（发生反转）**：FakeEngine v0.1.0 中 IPPO 在 crossing 的完成率（0.99 vs 0.875）与回报（181.6 vs 1.87）大幅优于 Rule；但在真实引擎上 Rule 在 crossing 取得完成率 1.00、LoS 0.0、回报 137.95，全面优于 IPPO（完成率 0.842、LoS 1.9、回报 99.60）；merging 中 Rule 完成率 0.95 也高于 IPPO 0.683（dense 中 IPPO 0.94 高于 Rule 0.73）。这是仿真口径到真实引擎最实质的结论差异。
+2. **绝对完成率、回报水平与 MAPPO 回报符号不可迁移**：真实训练 IPPO 完成率低于 v0.1.0 FakeEngine IPPO（crossing 0.99→0.842，merging 0.893→0.683）；真实训练 MAPPO 三场景平均回报全部转为负值（-16.27 / -91.91 / -32.39），而 v0.1.0 中 MAPPO 回报全为正（121.2 / 184.9 / 40.8）。
+3. **跨决策间隔回报绝对值与近零基线的相对落差不可迁移/不可直接解读**：当 real 基线均值接近 0 或为负（如 merging 回报、LoS 数）时，`rel_gap` 出现数值爆炸或符号翻转（如 merging/ippo 回报 `rel_gap_mean=816.7`）。论文与结论中跨策略/跨引擎比较应以**绝对差（尤其完成率百分点差）为主、相对差为辅并附基线均值**，Fig. `fig_sim2real_gap` 因此默认绘制完成率绝对差。
+4. **Sim-to-real 落差的一致性（统一“有损失”或“无损失”）不可一概而论**：完成率绝对差在 6 个组中有 4 组的 95% CI 跨过 0，但 crossing/mappo（+0.317，CI 下界触及 0.0）与 merging/ippo（+0.242，CI [0.15, 0.325]）提示 Fake 训练策略在部分场景/方法上确有正向迁移落差；同时 n=3 下百分位 bootstrap CI 分位数粗糙、分辨率有限，不能据此做强统计显著性断言，需结合效应方向与更多种子验证。

@@ -126,18 +126,19 @@
         "device": "cpu",
         "scenarios": [],
         "methods": [],
+        "train_seeds": [],
         "max_runs": null,
         "resume": true
       }
     }
   },
   "engine_version": "bluesky-simulator==1.1.1",
-  "platform_version": "bluesky-pettingzoo==0.1.0 python==3.12.16",
-  "git_commit": "00d5a42f4e9e061a25a2195714e7ce192872ecfb",
+  "platform_version": "bluesky-pettingzoo==0.1.0 python==3.15.3",
+  "git_commit": "6759622c56e6d551b3c302ac928441166b26cd2d",
   "protocol": {
     "name": "e8c_fake",
     "file": "e8c_fake.yaml",
-    "path": "experiments\\protocols\\e8c_fake.yaml",
+    "path": "experiments/protocols/e8c_fake.yaml",
     "sha256": "8cd5adbd1bd99a9d1d8702b2754cdb5a17bdd8933f92aae0d69f75e5134a0fb6",
     "engine": "fake",
     "formal": false
@@ -214,6 +215,7 @@
     "device": "cpu",
     "scenarios": [],
     "methods": [],
+    "train_seeds": [],
     "max_runs": null,
     "resume": true
   }

@@ -33,3 +33,40 @@
 2026-12-21 23:03:23 rollout 32 done_steps=32768
 2026-12-21 23:03:23 训练完成，从最终 checkpoint 重载策略后开始评估
 2026-12-21 23:03:24 done wall=927.3s episode_return=146.73
+2026-12-23 20:31:48 status=done 但 checkpoint 缺失，从 0 重训以重建 checkpoint
+2026-12-23 20:31:48 checkpoint 缺失或无效，忽略旧进度并从 0 开始
+2026-12-23 20:31:48 start attempt=2 resume=False done_steps=0/32768 device=cpu
+2026-12-23 20:31:56 rollout 1 done_steps=1024
+2026-12-23 20:32:04 rollout 2 done_steps=2048
+2026-12-23 20:32:11 rollout 3 done_steps=3072
+2026-12-23 20:32:18 rollout 4 done_steps=4096
+2026-12-23 20:32:25 rollout 5 done_steps=5120
+2026-12-23 20:32:31 rollout 6 done_steps=6144
+2026-12-23 20:32:38 rollout 7 done_steps=7168
+2026-12-23 20:32:44 rollout 8 done_steps=8192
+2026-12-23 20:32:52 rollout 9 done_steps=9216
+2026-12-23 20:33:00 rollout 10 done_steps=10240
+2026-12-23 20:33:06 rollout 11 done_steps=11264
+2026-12-23 20:33:12 rollout 12 done_steps=12288
+2026-12-23 20:33:18 rollout 13 done_steps=13312
+2026-12-23 20:33:25 rollout 14 done_steps=14336
+2026-12-23 20:33:31 rollout 15 done_steps=15360
+2026-12-23 20:33:38 rollout 16 done_steps=16384
+2026-12-23 20:33:43 rollout 17 done_steps=17408
+2026-12-23 20:33:48 rollout 18 done_steps=18432
+2026-12-23 20:33:54 rollout 19 done_steps=19456
+2026-12-23 20:34:00 rollout 20 done_steps=20480
+2026-12-23 20:34:07 rollout 21 done_steps=21504
+2026-12-23 20:34:13 rollout 22 done_steps=22528
+2026-12-23 20:34:18 rollout 23 done_steps=23552
+2026-12-23 20:34:24 rollout 24 done_steps=24576
+2026-12-23 20:34:32 rollout 25 done_steps=25600
+2026-12-23 20:34:37 rollout 26 done_steps=26624
+2026-12-23 20:34:43 rollout 27 done_steps=27648
+2026-12-23 20:34:50 rollout 28 done_steps=28672
+2026-12-23 20:34:57 rollout 29 done_steps=29696
+2026-12-23 20:35:04 rollout 30 done_steps=30720
+2026-12-23 20:35:10 rollout 31 done_steps=31744
+2026-12-23 20:35:16 rollout 32 done_steps=32768
+2026-12-23 20:35:16 训练完成，从最终 checkpoint 重载策略后开始评估
+2026-12-23 20:35:17 done wall=209.4s episode_return=187.23
