@@ -14,6 +14,8 @@ htmlcov/
 *.pt
 *.jsonl
 results/smoke/
+results/determinism_repro.json
+results/repro_report.json
 results/e7_policies/
 results/exp012_real/runs/
 results/exp012_fake/runs/

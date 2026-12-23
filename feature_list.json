@@ -1995,7 +1995,7 @@
       "area": "infra",
       "title": "一键端到端复现入口与指标一致性核验（mise reproduce）",
       "user_visible_behavior": "在干净 CPU-only 克隆中执行 mise run reproduce，可按文档声明的步骤复跑冒烟/抽样基准、重生成统计表与论文，并核验确定性指标在容差内一致、表与论文数字精确一致。",
-      "status": "not_started",
+      "status": "in_progress",
       "depends_on": [
         "stats-004",
         "exp-007",

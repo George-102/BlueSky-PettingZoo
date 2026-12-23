@@ -58,6 +58,10 @@ run = "uv run python experiments/check_results.py experiments/protocols/e4_real.
 description = "论文数字一致性校验（stats-004）：results JSON 重算表、宏定义与 main.tex 引用全链路比对"
 run = "uv run python experiments/check_paper_numbers.py"
 
+[tasks."reproduce"]
+description = "一键端到端复现：init + 冒烟 + 结果/论文数字一致性 + 两次确定性指标逐项比对（CPU-only）"
+run = "mise run init && mise run exp:smoke && mise run exp:report && mise run stats:verify && mise run paper:repro:check && uv run python scripts/reproduce.py --run-check"
+
 [tasks."exp:backfill"]
 description = "回填 eval.json 的逐评估种子指标（stats-001 前置；不重训，只用 checkpoint 重评估）"
 run = "uv run python experiments/backfill_eval_per_seed.py --protocol experiments/protocols/e4_real.yaml --run-root results --out results/e4_real_eval_perseed.json"
