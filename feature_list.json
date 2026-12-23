@@ -1732,7 +1732,7 @@
       "area": "stats",
       "title": "结果完整性与协议一致性校验器",
       "user_visible_behavior": "汇总与报表前自动核对 run 数量、状态、种子、预算与协议哈希，缺失或不一致时拒绝出报表。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "train-006",
         "exp-006"
@@ -1743,7 +1743,11 @@
         "所有 run 的协议哈希与当前协议一致，不一致时列出差异 run。",
         "校验失败以非零码退出，不生成任何表与图。"
       ],
-      "evidence": [],
+      "evidence": [
+        "uv run pytest tests/unit/test_results_validator.py tests/unit/test_report.py -q：13 项全部通过（含校验失败时不写任何表与图的端到端门禁测试 test_report_aborts_before_tables_and_figures_on_invalid_protocol）",
+        "mise run exp:validate：36/36 run 校验通过，协议哈希 335ab982a308…",
+        "mise run exp:report 已接入 stats-002 前置门禁（--protocol/--meta/--run-root），通过校验后输出 84 行统计表并逐格一致性校验通过；scripts/build_paper.py 同步接入门禁"
+      ],
       "notes": "对应计划 §5.5 与 R16/R18。防止半成品结果进入论文。"
     },
     {
@@ -1752,7 +1756,7 @@
       "area": "stats",
       "title": "统计检验与汇总报表",
       "user_visible_behavior": "结果自动汇总为带置信区间、显著性检验与效应量的报表与图表，且表内数字与结果 JSON 逐格一致。",
-      "status": "not_started",
+      "status": "in_progress",
       "depends_on": [
         "exp-006"
       ],
@@ -1869,8 +1873,24 @@
       "notes": "包含计划 §12 的遗留一致性问题（release-001 状态、AGENTS.md 目录笔误、compare extra 归属）。"
     },
     {
-      "id": "paper-002",
+      "id": "infra-004",
       "priority": 83,
+      "area": "infra",
+      "title": "论文用户态 LaTeX 环境一键准备（mise paper:deps）",
+      "user_visible_behavior": "无 root 权限的干净 Linux 环境可通过 mise run paper:deps 安装用户态 TinyTeX 与 els-cas-templates，随后 mise run paper:build 可直接构建 cas-dc 论文 PDF。",
+      "status": "not_started",
+      "depends_on": [],
+      "verification": [
+        "scripts/setup_tex_env.py 幂等：已存在可用 xelatex 与 cas-dc.cls 时不重复下载。",
+        "mise.toml 提供 paper:deps 任务，且 paper:build 在 PATH 中找不到 xelatex 时可定位 ~/.TinyTeX/bin/x86_64-linux/xelatex。",
+        "实际执行 mise run paper:deps 后 kpsewhich cas-dc.cls 返回有效路径，xelatex 可运行。"
+      ],
+      "evidence": [],
+      "notes": "新增任务：满足 paper-002/003 与 release-002 的 missing_chars=0 DoD，不依赖系统 root 包管理器。"
+    },
+    {
+      "id": "paper-002",
+      "priority": 84,
       "area": "paper",
       "title": "论文实验章节按真实引擎结果重写",
       "user_visible_behavior": "论文实验与基准章节基于真实引擎结果重写，并明确与 v0.1.0（FakeEngine 口径）的关系。",
@@ -1893,7 +1913,7 @@
     },
     {
       "id": "paper-003",
-      "priority": 84,
+      "priority": 85,
       "area": "paper",
       "title": "论文复现清单与附录更新",
       "user_visible_behavior": "论文附录给出可执行的复现清单：协议文件、命令、种子表、硬件与版本。",
@@ -1910,8 +1930,29 @@
       "notes": "依赖 paper-002。"
     },
     {
+      "id": "repro-001",
+      "priority": 86,
+      "area": "infra",
+      "title": "一键端到端复现入口与指标一致性核验（mise reproduce）",
+      "user_visible_behavior": "在干净 CPU-only 克隆中执行 mise run reproduce，可按文档声明的步骤复跑冒烟/抽样基准、重生成统计表与论文，并核验确定性指标在容差内一致、表与论文数字精确一致。",
+      "status": "not_started",
+      "depends_on": [
+        "stats-004",
+        "exp-007",
+        "exp-011",
+        "exp-012"
+      ],
+      "verification": [
+        "mise.toml 提供 reproduce 任务，自动调用 init、exp:smoke、结果/论文数字一致性校验与确定性复现对比脚本。",
+        "复现对比脚本将两次运行的确定性指标逐项比对（排除墙钟与吞吐量指标），容差显式声明并写入复现报告 JSON。",
+        "在独立干净目录的 git clone 中实际执行并通过，证据记录到 feature_list 与 claude-progress.md。"
+      ],
+      "evidence": [],
+      "notes": "新增任务：落实用户对“完美复现科研代码仓库”的要求；不引入 CUDA 依赖。"
+    },
+    {
       "id": "release-003",
-      "priority": 85,
+      "priority": 87,
       "area": "release",
       "title": "发布前干净状态检查与自评",
       "user_visible_behavior": "发布前按清单核对仓库处于干净可交接状态，并完成一次评审自评。",
@@ -1930,7 +1971,7 @@
     },
     {
       "id": "release-002",
-      "priority": 86,
+      "priority": 88,
       "area": "release",
       "title": "v0.2.0 发布与归档",
       "user_visible_behavior": "真实引擎实验结果、报表与论文数字以 v0.2.0 发布并可引用。",

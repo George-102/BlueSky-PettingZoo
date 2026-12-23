@@ -1,0 +1,57 @@
+# 阶段二 exp-012 消融协议（两维度独立扫描，非全交叉）
+# 维度=decision_interval，取值=1.0；训练预算/超参/种子与 Tier B（e4_real.yaml）完全一致。
+# engine=bluesky；结果与运行目录独立在 results/exp012_real，不覆盖 Tier B。
+engine: bluesky
+formal: true
+device: cpu
+workers: 10
+out_root: results/exp012_real
+scenarios:
+- name: crossing
+  n_aircraft: 4
+  overrides:
+    simulation:
+      decision_interval: 1.0
+- name: merging
+  n_aircraft: 4
+  overrides:
+    simulation:
+      decision_interval: 1.0
+- name: dense
+  n_aircraft: 10
+  overrides:
+    simulation:
+      decision_interval: 1.0
+methods:
+- ippo
+- mappo
+train_seeds:
+- 0
+- 1
+- 2
+eval_seeds:
+- 0
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+train_seed_offset: 1000
+train_steps_by_scenario:
+  crossing: 16384
+  merging: 32768
+  dense: 16384
+rollout_steps: 1024
+trainer:
+  hidden:
+  - 64
+  - 64
+  epochs: 10
+  minibatch_size: 64
+  lr: 0.002
+  reward_scale: 0.02
+name: exp012_interval_1

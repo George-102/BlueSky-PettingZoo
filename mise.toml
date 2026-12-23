@@ -48,7 +48,7 @@ run = "uv run python scripts/check_tier_b_replay.py --protocol experiments/proto
 
 [tasks."exp:report"]
 description = "从结果 JSON 生成统计表与全部图表并做一致性校验（stats-003）"
-run = "uv run python experiments/report.py results/e4_real.json"
+run = "uv run python experiments/report.py results/e4_real.json --protocol experiments/protocols/e4_real.yaml --meta results/e4_real_run_meta.json --run-root results"
 
 [tasks."exp:validate"]
 description = "结果完整性与协议一致性校验（stats-002；通过后才能出报表）"
@@ -64,11 +64,11 @@ run = "uv run python experiments/backfill_eval_per_seed.py --protocol experiment
 
 [tasks."exp:e8c"]
 description = "E8-c sim-to-real 迁移对比：FakeEngine 训练策略 vs 真实引擎训练策略"
-run = "uv run python experiments/e8c_sim2real.py --real-protocol experiments/protocols/e4_real.yaml --fake-protocol experiments/protocols/e8c_fake.yaml --run-root results --out results/e8c_sim2real.json"
+run = "uv run python experiments/e8c_sim2real.py --real-protocol experiments/protocols/e4_real.yaml --fake-protocol experiments/protocols/e8c_fake.yaml --run-root results --workers 8 --out results/e8c_sim2real.json"
 
 [tasks."exp:e8c:train"]
 description = "E8-c 训练侧：FakeEngine 上按 Tier B 同预算训练策略"
-run = "uv run python experiments/run_protocol.py experiments/protocols/e8c_fake.yaml --workers 4 --max-retries 2 --out results/e8c_fake.json"
+run = "uv run python experiments/run_protocol.py experiments/protocols/e8c_fake.yaml --workers 6 --resume --max-retries 2 --out results/e8c_fake.json"
 
 [tasks."exp:e7:policies"]
 description = "训练 E7 泛化扫描所需的 seed0 IPPO/MAPPO 策略到独立目录（不覆盖 Tier B）"
@@ -76,7 +76,15 @@ run = "uv run python experiments/run_protocol.py experiments/protocols/e4_real.y
 
 [tasks."exp:e7"]
 description = "E7 泛化实验：跨种子/密度/决策间隔/几何扰动的退化扫描"
-run = "uv run python experiments/e7_generalization.py --protocol experiments/protocols/e4_real.yaml --run-root results/e7_policies --out results/e7_generalization.json --workers 8"
+run = "uv run python experiments/e7_generalization.py --protocol experiments/protocols/e4_real.yaml --run-root results/e7_policies --out results/e7_generalization.json --tables-dir results/tables --figures-dir figures --workers 8"
+
+[tasks."exp:exp012"]
+description = "exp-012 真实引擎消融：训练非参考点（real 与 fake 对照，可断点续训）并生成报告/表/图"
+run = "uv run python experiments/e12_ablation.py --train-real --train-fake --report --workers 10"
+
+[tasks."exp:exp012:report"]
+description = "仅基于已完成 run 重新生成 exp-012 报告、表与图（不完整即非零退出）"
+run = "uv run python experiments/e12_ablation.py --report"
 
 [tasks.verify]
 description = "运行基础验证：lint + typecheck + 单元测试 + API 合规"

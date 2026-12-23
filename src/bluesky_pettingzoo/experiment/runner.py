@@ -236,9 +236,11 @@ def execute_run(
             f"{spec.key()}: progress.json 的协议哈希 {previous.protocol_sha256[:12]}… "
             f"与当前协议 {sha[:12]}… 不一致，拒绝续训"
         )
-    if previous is not None and previous.status == STATUS_DONE:
-        _log("status=done，跳过")
+    if previous is not None and previous.status == STATUS_DONE and ckpt_path.exists():
+        _log("status=done 且 checkpoint 存在，跳过")
         return _load_run_result(target, spec)
+    if previous is not None and previous.status == STATUS_DONE and not ckpt_path.exists():
+        _log("status=done 但 checkpoint 缺失，从 0 重训以重建 checkpoint")
 
     cfg = run_config(protocol, spec)
     atomic_write_json(

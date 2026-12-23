@@ -365,3 +365,18 @@ def test_isolated_subprocess_run_completes(tmp_path: Path) -> None:
     prog = ProgressRecord.load(run_dir / "progress.json")
     assert prog is not None and prog.status == "done"
     assert out.exists()
+
+
+def test_done_run_with_missing_checkpoint_retrains(tmp_path: Path) -> None:
+    """跨机器迁移丢失 *.pt 后，--resume 不能把无 checkpoint 的 done run 当成可恢复现场跳过。"""
+    proto = load_protocol(_write(tmp_path, _protocol_dict()))
+    spec = proto.expand_runs()[0]
+    run_dir = tmp_path / "seed0"
+    first = runner.execute_run(proto, spec, run_dir=run_dir, log=None)
+    assert (run_dir / "checkpoint.pt").exists()
+    (run_dir / "checkpoint.pt").unlink()
+
+    second = runner.execute_run(proto, spec, run_dir=run_dir, resume=True, log=None)
+    assert (run_dir / "checkpoint.pt").exists(), "done 但 checkpoint 缺失时必须重训补齐"
+    assert ProgressRecord.load(run_dir / "progress.json").status == "done"  # type: ignore[union-attr]
+    _assert_metrics_close(first["metrics"], second["metrics"])

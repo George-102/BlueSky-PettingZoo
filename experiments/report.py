@@ -63,11 +63,27 @@ def generate_figures() -> list[str]:
     return sorted(after)
 
 
-def run(result_path: str | Path, *, tmp_out: str | Path | None = None) -> dict[str, Any]:
-    """完整流程：结果存在性 → 表 → 图 → 一致性校验。"""
+def run(
+    result_path: str | Path,
+    *,
+    tmp_out: str | Path | None = None,
+    protocol_path: str | Path | None = None,
+    meta_path: str | Path | None = None,
+    run_root: str | Path | None = None,
+) -> dict[str, Any]:
+    """完整流程：协议/结果完整性校验 → 表 → 图 → 一致性校验。
+
+    提供 ``protocol_path`` / ``meta_path`` 时先执行 stats-002 校验；校验失败直接抛 ValueError，
+    在创建表目录、写任何表或生成任何图之前终止。
+    """
     result = Path(result_path)
     if not result.exists():
         raise FileNotFoundError(f"结果文件不存在: {result}")
+    if protocol_path is not None or meta_path is not None:
+        if protocol_path is None or meta_path is None:
+            raise ValueError("protocol_path 与 meta_path 必须同时提供（或都不提供）")
+        checker = _load_module("experiments/check_results.py", "_report_check_results")
+        checker.validate(protocol_path, result, meta_path, run_root)
     out = Path(tmp_out) if tmp_out is not None else result.parent / "tables"
     table = build_tables(result, out)
     stats = _load_module("experiments/stats.py", "_report_stats_check")
@@ -88,9 +104,18 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="报表与图表统一生成（stats-003）")
     parser.add_argument("result", help="结果 JSON 路径")
     parser.add_argument("--out", default="", help="统计表输出目录")
+    parser.add_argument("--protocol", default="", help="协议 YAML（提供则先做 stats-002 校验）")
+    parser.add_argument("--meta", default="", help="run_meta JSON")
+    parser.add_argument("--run-root", default="", help="run 目录根")
     args = parser.parse_args(argv)
     try:
-        report = run(args.result, tmp_out=args.out or None)
+        report = run(
+            args.result,
+            tmp_out=args.out or None,
+            protocol_path=args.protocol or None,
+            meta_path=args.meta or None,
+            run_root=args.run_root or None,
+        )
     except (FileNotFoundError, ValueError, RuntimeError) as exc:
         print(f"报表生成失败: {exc}")
         return 1

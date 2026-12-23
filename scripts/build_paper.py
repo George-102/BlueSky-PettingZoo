@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import sys
@@ -20,6 +21,10 @@ AUX_SUFFIXES = (".aux", ".log", ".abs", ".out")
 def main() -> int:
     xelatex = shutil.which("xelatex")
     if xelatex is None:
+        fallback = Path.home() / ".TinyTeX" / "bin" / "x86_64-linux" / "xelatex"
+        if fallback.exists():
+            xelatex = str(fallback)
+            os.environ["PATH"] = str(fallback.parent) + os.pathsep + os.environ.get("PATH", "")
         print("xelatex not found: install a TeX distribution with cas-dc (els-cas-templates)", file=sys.stderr)
         return 1
     FIG_DST.mkdir(parents=True, exist_ok=True)
@@ -37,7 +42,12 @@ def main() -> int:
         report = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(report)
         try:
-            report.run(real_result)
+            report.run(
+            real_result,
+            protocol_path=ROOT / "experiments" / "protocols" / "e4_real.yaml",
+            meta_path=ROOT / "results" / "e4_real_run_meta.json",
+            run_root=ROOT / "results",
+        )
         except (FileNotFoundError, ValueError, RuntimeError) as exc:
             print(f"report generation failed: {exc}", file=sys.stderr)
             return 1
