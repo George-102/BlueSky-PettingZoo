@@ -1,0 +1,594 @@
+{
+  "schema": "bpz-repro-manifest/1",
+  "protocol_files": [
+    "smoke.yaml",
+    "tier_a.yaml",
+    "e4_real.yaml",
+    "e8c_fake.yaml",
+    "exp012_lambda_0p5.yaml",
+    "exp012_lambda_1p0.yaml",
+    "exp012_interval_1.yaml",
+    "exp012_interval_10.yaml",
+    "exp012_lambda_0p5_fake.yaml",
+    "exp012_lambda_1p0_fake.yaml",
+    "exp012_interval_1_fake.yaml",
+    "exp012_interval_10_fake.yaml"
+  ],
+  "key_protocol_files": [
+    "smoke.yaml",
+    "tier_a.yaml",
+    "e4_real.yaml",
+    "e8c_fake.yaml"
+  ],
+  "protocols": [
+    {
+      "file": "smoke.yaml",
+      "path": "experiments/protocols/smoke.yaml",
+      "name": "smoke",
+      "engine": "fake",
+      "formal": false,
+      "device": "cpu",
+      "sha256": "302fdb18d4317ed0a524f5b7fece128e6fbe1b94e7f0dd085459e0dbaa0d20fe",
+      "file_sha256": "a3364251ef5cc5cce7b3f54b43acc70431fe894851ad60ba43319e1aa940bdf4",
+      "scenario_summary": "crossing(N=2)",
+      "methods": [
+        "rule",
+        "ippo"
+      ],
+      "train_seeds": [
+        0
+      ],
+      "eval_seeds": [
+        10,
+        11
+      ],
+      "train_seed_offset": 1000,
+      "train_steps_by_scenario": {
+        "crossing": 64
+      },
+      "rollout_steps": 32,
+      "n_runs": 2
+    },
+    {
+      "file": "tier_a.yaml",
+      "path": "experiments/protocols/tier_a.yaml",
+      "name": "tier_a",
+      "engine": "bluesky",
+      "formal": true,
+      "device": "cpu",
+      "sha256": "52f5908687f6af231263874ca784df70bc28a0325ca81bd989f67577f3540a64",
+      "file_sha256": "92a92cb50dead693f3fe2890befa72f6bc6a076e7987e31a3d0636961453bf7a",
+      "scenario_summary": "crossing(N=4)",
+      "methods": [
+        "ippo",
+        "mappo"
+      ],
+      "train_seeds": [
+        0,
+        1
+      ],
+      "eval_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "train_seed_offset": 1000,
+      "train_steps_by_scenario": {
+        "crossing": 8192
+      },
+      "rollout_steps": 1024,
+      "n_runs": 4
+    },
+    {
+      "file": "e4_real.yaml",
+      "path": "experiments/protocols/e4_real.yaml",
+      "name": "e4_real",
+      "engine": "bluesky",
+      "formal": true,
+      "device": "cpu",
+      "sha256": "335ab982a308da54c0767e7a2dd15c83b5d0ba0779e8fdc6b2ad9d11e69d5965",
+      "file_sha256": "64282185921da71202ef45ba3d769aa0ba36f4a36d29a610a4f6b86521902718",
+      "scenario_summary": "crossing(N=4); merging(N=4); dense(N=10)",
+      "methods": [
+        "random",
+        "rule",
+        "ippo",
+        "mappo"
+      ],
+      "train_seeds": [
+        0,
+        1,
+        2
+      ],
+      "eval_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "train_seed_offset": 1000,
+      "train_steps_by_scenario": {
+        "crossing": 16384,
+        "dense": 16384,
+        "merging": 32768
+      },
+      "rollout_steps": 1024,
+      "n_runs": 36
+    },
+    {
+      "file": "e8c_fake.yaml",
+      "path": "experiments/protocols/e8c_fake.yaml",
+      "name": "e8c_fake",
+      "engine": "fake",
+      "formal": false,
+      "device": "cpu",
+      "sha256": "8cd5adbd1bd99a9d1d8702b2754cdb5a17bdd8933f92aae0d69f75e5134a0fb6",
+      "file_sha256": "8efd47bca40d8a24342046128d8bd3d8c2a8dd142ec92a710ae442ab94b2534b",
+      "scenario_summary": "crossing(N=4); merging(N=4); dense(N=10)",
+      "methods": [
+        "ippo",
+        "mappo"
+      ],
+      "train_seeds": [
+        0,
+        1,
+        2
+      ],
+      "eval_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "train_seed_offset": 1000,
+      "train_steps_by_scenario": {
+        "crossing": 16384,
+        "dense": 16384,
+        "merging": 32768
+      },
+      "rollout_steps": 1024,
+      "n_runs": 18
+    },
+    {
+      "file": "exp012_lambda_0p5.yaml",
+      "path": "experiments/protocols/exp012_lambda_0p5.yaml",
+      "name": "exp012_lambda_0p5",
+      "engine": "bluesky",
+      "formal": true,
+      "device": "cpu",
+      "sha256": "ff9adcfa36cc4a18a615d34ab16a5e8c1987b95041a3aec482cb2245ccc20ef0",
+      "file_sha256": "32a6ef0cc8a203e7d8031ae338dd77231737606d3682243c79e331e7bac26cdd",
+      "scenario_summary": "crossing(N=4); merging(N=4); dense(N=10)",
+      "methods": [
+        "ippo",
+        "mappo"
+      ],
+      "train_seeds": [
+        0,
+        1,
+        2
+      ],
+      "eval_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "train_seed_offset": 1000,
+      "train_steps_by_scenario": {
+        "crossing": 16384,
+        "dense": 16384,
+        "merging": 32768
+      },
+      "rollout_steps": 1024,
+      "n_runs": 18
+    },
+    {
+      "file": "exp012_lambda_1p0.yaml",
+      "path": "experiments/protocols/exp012_lambda_1p0.yaml",
+      "name": "exp012_lambda_1p0",
+      "engine": "bluesky",
+      "formal": true,
+      "device": "cpu",
+      "sha256": "628c284a6f8aae15f896511307cba6e06df113189d3eb03c6192b8347de6b14c",
+      "file_sha256": "ff2fc343ccf27b2fd7712e53ab6e363289564905a3cc90883140cc85772ff3f8",
+      "scenario_summary": "crossing(N=4); merging(N=4); dense(N=10)",
+      "methods": [
+        "ippo",
+        "mappo"
+      ],
+      "train_seeds": [
+        0,
+        1,
+        2
+      ],
+      "eval_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "train_seed_offset": 1000,
+      "train_steps_by_scenario": {
+        "crossing": 16384,
+        "dense": 16384,
+        "merging": 32768
+      },
+      "rollout_steps": 1024,
+      "n_runs": 18
+    },
+    {
+      "file": "exp012_interval_1.yaml",
+      "path": "experiments/protocols/exp012_interval_1.yaml",
+      "name": "exp012_interval_1",
+      "engine": "bluesky",
+      "formal": true,
+      "device": "cpu",
+      "sha256": "48955dce8f141fc52ad7ab6fdd64d867dac2b64e58ce9cf44094b8995d5779de",
+      "file_sha256": "771fa4005084c1a18622cc0861895e0b6a38bce758af48bfe220ba37823e95a6",
+      "scenario_summary": "crossing(N=4); merging(N=4); dense(N=10)",
+      "methods": [
+        "ippo",
+        "mappo"
+      ],
+      "train_seeds": [
+        0,
+        1,
+        2
+      ],
+      "eval_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "train_seed_offset": 1000,
+      "train_steps_by_scenario": {
+        "crossing": 16384,
+        "dense": 16384,
+        "merging": 32768
+      },
+      "rollout_steps": 1024,
+      "n_runs": 18
+    },
+    {
+      "file": "exp012_interval_10.yaml",
+      "path": "experiments/protocols/exp012_interval_10.yaml",
+      "name": "exp012_interval_10",
+      "engine": "bluesky",
+      "formal": true,
+      "device": "cpu",
+      "sha256": "0108b52862ce01e9bc588f08b357ad20fd6c24a820c7c596706649bc25fb0f34",
+      "file_sha256": "888dc48fbe67048754f5c7d99526ea231e02fe11cfa19fca4a83606b8b3d1047",
+      "scenario_summary": "crossing(N=4); merging(N=4); dense(N=10)",
+      "methods": [
+        "ippo",
+        "mappo"
+      ],
+      "train_seeds": [
+        0,
+        1,
+        2
+      ],
+      "eval_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "train_seed_offset": 1000,
+      "train_steps_by_scenario": {
+        "crossing": 16384,
+        "dense": 16384,
+        "merging": 32768
+      },
+      "rollout_steps": 1024,
+      "n_runs": 18
+    },
+    {
+      "file": "exp012_lambda_0p5_fake.yaml",
+      "path": "experiments/protocols/exp012_lambda_0p5_fake.yaml",
+      "name": "exp012_lambda_0p5_fake",
+      "engine": "fake",
+      "formal": false,
+      "device": "cpu",
+      "sha256": "bb982a8dedd01e7c2927035ce3480d0cf4230fbbd93d29a1f2658696df37469c",
+      "file_sha256": "a13b5766be295689dda53e18c8d7b2d939f8a29cf12704302d7d10ba6ccdb2d1",
+      "scenario_summary": "crossing(N=4); merging(N=4); dense(N=10)",
+      "methods": [
+        "ippo",
+        "mappo"
+      ],
+      "train_seeds": [
+        0,
+        1,
+        2
+      ],
+      "eval_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "train_seed_offset": 1000,
+      "train_steps_by_scenario": {
+        "crossing": 16384,
+        "dense": 16384,
+        "merging": 32768
+      },
+      "rollout_steps": 1024,
+      "n_runs": 18
+    },
+    {
+      "file": "exp012_lambda_1p0_fake.yaml",
+      "path": "experiments/protocols/exp012_lambda_1p0_fake.yaml",
+      "name": "exp012_lambda_1p0_fake",
+      "engine": "fake",
+      "formal": false,
+      "device": "cpu",
+      "sha256": "c084a0d7651a537c632ee6d4b7a789c6005ed9fc88c242b39d3fb66d6a1eca39",
+      "file_sha256": "7a392017fda9346c3c5edee1a8e80ec2c4715d5b2aa38f4b99435a762ca68e4b",
+      "scenario_summary": "crossing(N=4); merging(N=4); dense(N=10)",
+      "methods": [
+        "ippo",
+        "mappo"
+      ],
+      "train_seeds": [
+        0,
+        1,
+        2
+      ],
+      "eval_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "train_seed_offset": 1000,
+      "train_steps_by_scenario": {
+        "crossing": 16384,
+        "dense": 16384,
+        "merging": 32768
+      },
+      "rollout_steps": 1024,
+      "n_runs": 18
+    },
+    {
+      "file": "exp012_interval_1_fake.yaml",
+      "path": "experiments/protocols/exp012_interval_1_fake.yaml",
+      "name": "exp012_interval_1_fake",
+      "engine": "fake",
+      "formal": false,
+      "device": "cpu",
+      "sha256": "ddc588a2693149ba469381be103b81038d504cf6b9ae3f6ab624d92aff537d22",
+      "file_sha256": "a659f60db2e0510556430504c20ed15f0626955dedbf5a670e6ee5613ca78d51",
+      "scenario_summary": "crossing(N=4); merging(N=4); dense(N=10)",
+      "methods": [
+        "ippo",
+        "mappo"
+      ],
+      "train_seeds": [
+        0,
+        1,
+        2
+      ],
+      "eval_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "train_seed_offset": 1000,
+      "train_steps_by_scenario": {
+        "crossing": 16384,
+        "dense": 16384,
+        "merging": 32768
+      },
+      "rollout_steps": 1024,
+      "n_runs": 18
+    },
+    {
+      "file": "exp012_interval_10_fake.yaml",
+      "path": "experiments/protocols/exp012_interval_10_fake.yaml",
+      "name": "exp012_interval_10_fake",
+      "engine": "fake",
+      "formal": false,
+      "device": "cpu",
+      "sha256": "54fc921f6556f73211e6dab503dfcef0981cfb27505836cc14e46fc2871d0ff0",
+      "file_sha256": "441ee878e485839068a41c4f66e8ff8230447b4dd5d19f7a2a065bd46788fb2e",
+      "scenario_summary": "crossing(N=4); merging(N=4); dense(N=10)",
+      "methods": [
+        "ippo",
+        "mappo"
+      ],
+      "train_seeds": [
+        0,
+        1,
+        2
+      ],
+      "eval_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "train_seed_offset": 1000,
+      "train_steps_by_scenario": {
+        "crossing": 16384,
+        "dense": 16384,
+        "merging": 32768
+      },
+      "rollout_steps": 1024,
+      "n_runs": 18
+    }
+  ],
+  "key_protocols": [
+    "smoke.yaml",
+    "tier_a.yaml",
+    "e4_real.yaml",
+    "e8c_fake.yaml"
+  ],
+  "commands": [
+    {
+      "stage": "环境安装与全量测试门禁",
+      "run": "mise run init",
+      "note": "执行 uv sync --extra dev --extra train --extra plot，随后自动跑 ruff、mypy 与单元/API 测试。"
+    },
+    {
+      "stage": "不重复同步依赖的快速验证",
+      "run": "mise run verify",
+      "note": "已装好依赖时运行 lint、mypy、tests/unit 与 tests/api。"
+    },
+    {
+      "stage": "协议端到端冒烟（FakeEngine）",
+      "run": "mise run exp:smoke",
+      "note": "覆盖协议校验、训练、模拟中断、续训、评估与 run_meta 共 6 步；产物写 results/smoke/（已被 gitignore 忽略）。"
+    },
+    {
+      "stage": "真实引擎确定性核验",
+      "run": "mise run exp:determinism",
+      "note": "真实 BlueSky 状态推进与动作重放，容差 0.0；场景指纹须与 60dd248224347abe 一致。"
+    },
+    {
+      "stage": "Tier A 真实引擎链路验证（标准命令）",
+      "run": "uv run python experiments/run_protocol.py experiments/protocols/tier_a.yaml --device cpu --workers 2 --resume",
+      "note": "完整 4 runs、8192 环境步/训练 run、2 训练种子、5 评估种子；默认写 results/tier_a.json 与 results/runs/tier_a/。"
+    },
+    {
+      "stage": "Tier A 隔离目录复跑（不覆盖已归档结果）",
+      "run": "uv run python experiments/run_protocol.py experiments/protocols/tier_a.yaml --device cpu --workers 2 --out /tmp/bpz_tier_a_verify/tier_a.json --run-root /tmp/bpz_tier_a_verify --max-steps 9000 --max-wall-seconds 14400",
+      "note": "在独立目录实跑完整 Tier A 预算；max-steps=9000 高于 8192 训练步，仅作防挂死守护熔断，不改变协议预算或哈希。"
+    },
+    {
+      "stage": "Tier B 正式基准与结果门禁",
+      "run": "mise run exp:real && mise run exp:validate",
+      "note": "36 runs（3 场景与 4 方法组合，3 训练种子）；--resume 在缺 checkpoint 时会重训补齐对应 run。"
+    },
+    {
+      "stage": "Tier B run 级分片示例（4 分片之第 1 片）",
+      "run": "uv run python experiments/run_protocol.py experiments/protocols/e4_real.yaml --shard 1/4 --workers 4 --device cpu --resume",
+      "note": "run 级 1-based 分片，自动写独立 shard 汇总文件；多分片可在不同机器并行后回传合并。"
+    },
+    {
+      "stage": "E7 泛化（seed 0 策略准备与四维扫描）",
+      "run": "mise run exp:e7:policies && mise run exp:e7",
+      "note": "策略写入 results/e7_policies（单训练种子描述性口径），随后扫描密度、决策间隔、未见种子与几何扰动。"
+    },
+    {
+      "stage": "E8-a/b 保真度与 E8-c sim-to-real 迁移",
+      "run": "uv run python experiments/e8_fidelity.py && mise run exp:e8c:train && mise run exp:e8c",
+      "note": "先算两引擎运动学/奖励一致性，再训练 A 组 Fake 策略并在真实引擎上配对评估 A/B 组。"
+    },
+    {
+      "stage": "正式双维消融（奖励共享与决策间隔独立扫描）",
+      "run": "mise run exp:exp012",
+      "note": "e12_ablation.py --train-real --train-fake --report，Tier B 预算与 3 训练种子；已训完时仅重出报告用 mise run exp:exp012:report。"
+    },
+    {
+      "stage": "统计表、宏、图表与论文数字一致性",
+      "run": "mise run exp:report && mise run stats:verify",
+      "note": "生成 results/tables/ 下统计表、paper_extra_tables.json、合并 numbers.tex 及 11 张图并逐格重算核验。"
+    },
+    {
+      "stage": "首次准备用户态 LaTeX 环境",
+      "run": "mise run paper:deps",
+      "note": "无需 root，安装固定版本 TinyTeX 与 els-cas-templates、unicode-math 等宏包，并生成静态 Noto CJK bpz-fonts.tex。"
+    },
+    {
+      "stage": "生成并核验附录复现清单",
+      "run": "mise run paper:repro && mise run paper:repro:check",
+      "note": "同步刷新 results/tables/repro_manifest.json、paper/cas-dc/repro_appendix.tex 与本文件标记块。"
+    },
+    {
+      "stage": "构建论文 PDF",
+      "run": "mise run paper:build",
+      "note": "自动重算报表与图、校验数字宏和复现清单同步、XeLaTeX 编译两遍且 missing_chars=0 并检查 PDF 负号字形。"
+    }
+  ],
+  "environment": {
+    "python_version": "3.15.3",
+    "python_requires": ">=3.11",
+    "os": "Linux (7.3.10-300.fc45.x86_64)",
+    "cpu_model": "Intel(R) Core(TM) Ultra 5 125H",
+    "physical_cores": 14,
+    "logical_threads": 18,
+    "memory_gib": 30.8,
+    "device": "cpu",
+    "cuda_available": false,
+    "torch_version": "2.16.0+cpu",
+    "bluesky_version": "1.1.1",
+    "pettingzoo_version": "1.26.1",
+    "gymnasium_version": "1.4.0",
+    "numpy_version": "2.5.5",
+    "tinytex_version": "v2026.12.04"
+  },
+  "tolerance_notes": [
+    "引擎状态推进与动作重放确定性：同一 BlueSky 版本、同一配置与种子下最大绝对误差为 0.0（证据：results/determinism.json 与 results/tier_b_replay.json）。",
+    "同一机器、相同线程环境下同一 checkpoint 两次评估：确定性指标容差取 rtol=1e-6, atol=1e-9；墙钟 wall_time、吞吐 env_steps_per_sec、内存峰值与硬件元数据不参与逐位一致性比较。",
+    "跨机器或跨 OMP/BLAS 线程数的 PPO/MAPPO 从零训练不保证权重与回报逐位一致：应核对协议 SHA-256、训练与评估种子、预算步数与超参一致，并对照两级聚合的统计分布与效应方向。",
+    "Tier A 默认路径的断点续训说明：--resume 仅在 progress.json 为 done 且 checkpoint.pt 存在时跳过；若克隆仓库中 Tier A 仅有结果 JSON 而缺 .pt，直接对默认目录加 --resume 会重训并覆盖本地结果，因此在已有归档仓库上做验证请使用上方隔离目录命令。",
+    "统计功效声明：正式 Tier B 为 3 个独立训练种子，配对单位 train_seed（n_pairs=3），Wilcoxon 双侧最小未校正 p 值为 0.25，Holm 校正后不显著结果须全部如实报告并结合 CI 与效应量解读；E7 为单训练种子描述性结果。"
+  ]
+}

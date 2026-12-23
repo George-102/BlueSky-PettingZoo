@@ -105,7 +105,8 @@ def test_paper_build_fails_when_figure_generation_raises(tmp_path: Path, monkeyp
     if not real.exists():
         pytest.skip("e4_real.json 不存在")
     fake_report = type("R", (), {"run": staticmethod(lambda *a, **k: (_ for _ in ()).throw(RuntimeError("figure boom")))})
-    monkeypatch.setattr(bp, "_load_module", lambda name, path: fake_report)
+    real_load = bp._load_module
+    monkeypatch.setattr(bp, "_load_module", lambda name, path: fake_report if name == "_bpz_report" else real_load(name, path))
     monkeypatch.setattr(bp, "resolve_xelatex", lambda home=None: str(tmp_path / "fake_xelatex"))
     monkeypatch.setattr(bp, "_ensure_fonts", lambda: None)
     assert bp.main() != 0

@@ -283,3 +283,25 @@ E8-b 奖励与终止一致性：所有配置 `termination_agreement=1.0`（120/2
 2. **绝对完成率、回报水平与 MAPPO 回报符号不可迁移**：真实训练 IPPO 完成率低于 v0.1.0 FakeEngine IPPO（crossing 0.99→0.842，merging 0.893→0.683）；真实训练 MAPPO 三场景平均回报全部转为负值（-16.27 / -91.91 / -32.39），而 v0.1.0 中 MAPPO 回报全为正（121.2 / 184.9 / 40.8）。
 3. **跨决策间隔回报绝对值与近零基线的相对落差不可迁移/不可直接解读**：当 real 基线均值接近 0 或为负（如 merging 回报、LoS 数）时，`rel_gap` 出现数值爆炸或符号翻转（如 merging/ippo 回报 `rel_gap_mean=816.7`）。论文与结论中跨策略/跨引擎比较应以**绝对差（尤其完成率百分点差）为主、相对差为辅并附基线均值**，Fig. `fig_sim2real_gap` 因此默认绘制完成率绝对差。
 4. **Sim-to-real 落差的一致性（统一“有损失”或“无损失”）不可一概而论**：完成率绝对差在 6 个组中有 4 组的 95% CI 跨过 0，但 crossing/mappo（+0.317，CI 下界触及 0.0）与 merging/ippo（+0.242，CI [0.15, 0.325]）提示 Fake 训练策略在部分场景/方法上确有正向迁移落差；同时 n=3 下百分位 bootstrap CI 分位数粗糙、分辨率有限，不能据此做强统计显著性断言，需结合效应方向与更多种子验证。
+
+## 17. 论文附录复现清单实跑验证（paper-003）
+
+- **冒烟链路**：`mise run exp:smoke`（FakeEngine 6/6 步，`SMOKE_OK`；覆盖协议校验、训练、模拟中断、续训、评估与 `run_meta`，产物写入 gitignored `results/smoke/`）。
+- **隔离目录完整 Tier A 复跑**：按论文附录 C.3 命令与 `docs/reproducibility.md` §6.2 清单，在独立目录 `/tmp/bpz_tier_a_verify` 执行：
+  ```bash
+  uv run python experiments/run_protocol.py experiments/protocols/tier_a.yaml \
+    --device cpu --workers 2 --resume --out /tmp/bpz_tier_a_verify/tier_a.json \
+    --run-root /tmp/bpz_tier_a_verify --memory-sample-every 1 \
+    --max-steps 9000 --max-wall-seconds 14400
+  ```
+  退出码 `0`（`TIER_A_EXIT=0`），汇总 `protocol_sha256=52f5908687f6af231263874ca784df70bc28a0325ca81bd989f67577f3540a64` 与归档 `results/tier_a.json` 完全一致；4 个 run 均完成 8192 环境步，碰撞数均为 0。
+
+| 场景 / 方法 / 种子 | 墙钟 (s) | 完成率 | 平均回报 |
+| --- | ---: | ---: | ---: |
+| crossing / ippo / 0 | 1443.2 | 0.45 | -38.03 |
+| crossing / ippo / 1 | 1450.7 | 0.60 | -19.42 |
+| crossing / mappo / 0 | 1501.7 | 0.25 | -112.92 |
+| crossing / mappo / 1 | 1542.3 | 0.60 | 4.68 |
+
+- **复现口径说明**：本次隔离复跑证明附录命令与新机器目录隔离路径可执行且步数/协议哈希一致；由于跨进程 PPO/MAPPO 训练受 BLAS/OMP 浮点归约顺序影响，训练轨迹与归档 `results/tier_a.json` 不逐位一致（如 crossing/ippo/seed0 完成率 0.45 vs 归档 0.20），与论文附录 C.5 和 `docs/reproducibility.md` §7 的确定性边界一致。逐位一致性由 `mise run exp:determinism`（引擎状态与动作重放容差 0.0）与同机同 checkpoint 评估（`rtol=1e-6, atol=1e-9`）单独保证。
+

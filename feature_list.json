@@ -1972,7 +1972,7 @@
       "area": "paper",
       "title": "论文复现清单与附录更新",
       "user_visible_behavior": "论文附录给出可执行的复现清单：协议文件、命令、种子表、硬件与版本。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "paper-002"
       ],
@@ -1981,7 +1981,12 @@
         "复现清单与 docs/reproducibility.md 一致。",
         "按清单可在新机器上重跑至少冒烟与 Tier A。"
       ],
-      "evidence": [],
+      "evidence": [
+        "新增 scripts/build_repro_checklist.py 与 mise run paper:repro / paper:repro:check：由 12 个协议 YAML（含 4 个核心 + 8 个 exp-012 非基准点）的 load_protocol(...).sha256() 生成确定性 results/tables/repro_manifest.json（64 位完整语义哈希、15 条可执行命令、训练/评估种子与预算表、CPU/依赖版本环境表、5 条容差与统计限制声明），并同步生成 paper/cas-dc/repro_appendix.tex 与 docs/reproducibility.md §6.2 标记块；verify_sync 三向逐字校验且被 paper:build 编译前强制调用。",
+        "paper/cas-dc/main.tex 末尾 \\input{repro_appendix.tex}；paper:build 输出 16 页 PDF（1207333 字节，missing_chars=0）。视觉与 pdftotext -raw 双重核验修复表 8 哈希列越界裁切（xMax 599.8>页宽 595.28 → 523.1 pt，路径列改为文件名并在表注声明 experiments/protocols/ 前缀），12 个完整 64 位哈希与负号/科学计数法均在 PDF 文本中正确可提取；新增 check_pdf_repro_hashes 自动门禁与回归测试防止复发。",
+        "docs/reproducibility.md 清理 §7 重复条目并修正 e3_perf_real.json 的 Python 3.12.16/run_meta 溯源与 §8 数字来源说明；docs/experiment_log.md §17 记录按附录命令的实跑证据：mise run exp:smoke（FakeEngine 6/6 步 SMOKE_OK）与隔离目录 /tmp/bpz_tier_a_verify 完整 Tier A 复跑（TIER_A_EXIT=0，4 runs × 8192 步，protocol_sha256=52f59086… 与归档一致，碰撞数均为 0；跨进程 PPO 训练轨迹非逐位一致并已按 C.5 声明）。",
+        "TDD 新增 tests/unit/test_repro_checklist.py（3 项：渲染/同步/篡改检测、仓库三向一致、附录要素）与 test_build_paper_math.py 哈希门禁测试，修复 test_report_figures.py 全局 _load_module 替身兼容问题；mise run paper:repro:check、mise run stats:verify（959 宏 / 513 处引用 / table 重算一致）、mise run paper:build 与 mise run verify（ruff All checks passed、mypy 71 源文件、unit+api 全部通过）全绿。"
+      ],
       "notes": "依赖 paper-002。"
     },
     {

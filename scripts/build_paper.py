@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
 import shutil
 import subprocess
@@ -83,6 +84,14 @@ def check_pdf_math_text(extracted_text: str) -> None:
         raise ValueError(f"PDF 负号字形映射异常（负号被渲染为 * 形符号）: 示例 {bad[:8]}")
 
 
+def check_pdf_repro_hashes(extracted_text: str, manifest: dict[str, Any]) -> None:
+    """核验附录协议表中每个完整 64 位 SHA-256 都可在 PDF 文本中提取（防止表格越界裁切）。"""
+    compact = "".join(extracted_text.split())
+    missing = [p["file"] for p in manifest["protocols"] if p["sha256"] not in compact]
+    if missing:
+        raise ValueError(f"PDF 附录协议 SHA-256 不完整或被裁切: {missing}")
+
+
 def _ensure_fonts() -> None:
     setup_tex = _load_module("_bpz_setup_tex", ROOT / "scripts" / "setup_tex_env.py")
     setup_tex.ensure_fonts_tex(PAPER_DIR)
@@ -102,6 +111,13 @@ def main() -> int:
         _ensure_fonts()
     except (OSError, ValueError) as exc:
         print(f"font config generation failed: {exc}", file=sys.stderr)
+        return 1
+
+    repro_check = _load_module("_bpz_repro_check", ROOT / "scripts" / "build_repro_checklist.py")
+    try:
+        repro_check.verify_sync(ROOT)
+    except (ValueError, FileNotFoundError) as exc:
+        print(f"repro checklist sync check failed: {exc}", file=sys.stderr)
         return 1
 
     real_result = ROOT / "results" / "e4_real.json"
@@ -124,7 +140,7 @@ def main() -> int:
                 result_path=real_result,
                 table_path=ROOT / "results" / "tables" / "stats_table.json",
                 macros_path=ROOT / "results" / "tables" / "e4_real_macros.tex",
-                tex_paths=[PAPER_DIR / "main.tex"],
+                tex_paths=[PAPER_DIR / "repro_appendix.tex", PAPER_DIR / "main.tex"],
                 min_macros=10,
                 skip_table_consistency=True,
                 extra_tables_path=ROOT / "results" / "tables" / "paper_extra_tables.json",
@@ -148,11 +164,13 @@ def main() -> int:
     pdftotext = shutil.which("pdftotext")
     if pdftotext:
         extracted = subprocess.run(
-            [pdftotext, str(pdf), "-"], capture_output=True, text=True, encoding="utf-8", errors="replace"
+            [pdftotext, "-raw", str(pdf), "-"], capture_output=True, text=True, encoding="utf-8", errors="replace"
         ).stdout
         try:
             check_pdf_math_text(extracted)
-        except ValueError as exc:
+            manifest = json.loads((ROOT / "results" / "tables" / "repro_manifest.json").read_text(encoding="utf-8"))
+            check_pdf_repro_hashes(extracted, manifest)
+        except (ValueError, FileNotFoundError) as exc:
             print(str(exc), file=sys.stderr)
             return 1
     if missing != 0:

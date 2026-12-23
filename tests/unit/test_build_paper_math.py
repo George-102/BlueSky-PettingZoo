@@ -28,6 +28,15 @@ def test_check_pdf_math_text_rejects_asterisk_minus_corruption() -> None:
         bp.check_pdf_math_text("跨种子均值 *262.76 ± 9.60，负差 *0.2636")
 
 
+def test_check_pdf_repro_hashes_accepts_full_and_rejects_clipped() -> None:
+    bp = _load_bp()
+    sha = "a" * 64
+    manifest = {"protocols": [{"file": "smoke.yaml", "sha256": sha}]}
+    bp.check_pdf_repro_hashes("表8\n" + sha[:32] + "\n" + sha[32:] + "\n", manifest)
+    with pytest.raises(ValueError, match="SHA-256 不完整或被裁切"):
+        bp.check_pdf_repro_hashes(sha[:32] + "\n" + sha[32:-5], manifest)
+
+
 def test_paper_preamble_pins_unicode_math_and_package_dep() -> None:
     tex = (ROOT / "paper" / "cas-dc" / "main.tex").read_text(encoding="utf-8")
     assert r"\usepackage{unicode-math}" in tex

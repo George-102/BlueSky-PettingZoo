@@ -8,9 +8,9 @@
 - 标准启动路径：`mise run init`
 - 标准验证路径：`mise run verify`（ruff + mypy + 232 项 unit/api 测试通过，1 skipped）
 - 真实引擎集成：`mise run test:integration`（13 项通过，仅有 BlueSky 弃用警告）
-- 当前阶段状态（docs-003 核对）：`feature_list.json` 共 88 项；`exp-006`（Tier B 36/36 done，协议哈希 `335ab982…`）、`stats-001~004`、`exp-007`、`exp-011`、`infra-004`、`docs-005` 等均已 passing 并推送 `origin/phase2-real-engine`
+- 当前阶段状态（paper-003 核对）：`feature_list.json` 共 88 项，84 项 `passing`、`in_progress` 0 项；`exp-006`（Tier B 36/36 done，协议哈希 `335ab982…`）、`stats-001~004`、`exp-007`、`exp-011`、`infra-004`、`docs-005`、`docs-003`、`paper-002`、`paper-003` 均已 passing 并推送 `origin/phase2-real-engine`
 - `release-001` 为 `passing`（与 `feature_list.json` 一致）：GitHub tag `v0.1.0`（`391cfce`）+ Release 附件 + Zenodo DOI `10.5281/zenodo.25473685`
-- 当前进行中：后台 exp-012 正式消融训练运行中（日志 `/tmp/exp012_run.log`）；其余未收尾项为 `paper-002`、`paper-003`、`repro-001`、`release-003`、`release-002` 与 `docs-003`（本轮收尾）
+- 当前进行中：后台 exp-012 正式消融训练运行中（日志 `/tmp/exp012_run.log`，已完成 real 4 个点，正在进入 fake 对照）；其余未收尾项为 `exp-012`、`repro-001`、`release-003`、`release-002`
 - 当前 blocker：v0.2.0 的 GitHub Release 可自动完成；Zenodo v0.2.0 归档需要 `ZENODO_TOKEN`（未拿到前 `release-002` 不得置 `passing`）。本地 Tier B `checkpoint.pt` 仅存 2/36（JSON 结果完整）
 
 ## 已完成模块
@@ -348,3 +348,11 @@
 ot=` 冲突）修复，并在 `scripts/build_paper.py` 加入可选 `pdftotext` 负号映射检查（`*<digits>` 即失败）。
 - 验证：`mise run stats:verify`、`mise run paper:build`（missing_chars=0，13 页）与 `mise run verify`（ruff/mypy/unit+api）全部通过。
 - 注意：E5 仍为 FakeEngine 短预算口径并在文中显式标注（正式 λ/dt 消融由后台 `exp-012` 产出后再补入或于发布前同步）；exp-012 后台 PID 与日志 `/tmp/exp012_run.log` 未受影响。
+
+## Session 023（paper-003 论文复现清单与附录，2026-12-23 23:35）
+
+- `paper-003` 置 `passing`（证据写入 `feature_list.json`；`in_progress` 为 0，passing 84 / 88；剩余 `exp-012`、`repro-001`、`release-003`、`release-002`）。
+- 交付：`scripts/build_repro_checklist.py`（`mise run paper:repro` / `paper:repro:check`）从 12 个协议语义哈希生成 `results/tables/repro_manifest.json`、`paper/cas-dc/repro_appendix.tex` 与 `docs/reproducibility.md` §6.2 同步标记块；`main.tex` 引入附录，`paper:build` 编译前强制三向同步校验。
+- 修复与门禁：视觉 + `pdftotext -bbox` 发现表 8 哈希列 xMax 599.8 pt 超出页宽 595.28 pt 导致末尾字符裁切，改为路径文件名 + 表注声明前缀并缩小 tabcolsep 后 xMax 降至 523.1 pt；`scripts/build_paper.py` 新增 `check_pdf_repro_hashes` 用 `pdftotext -raw` 核验 12 个完整 64 位哈希均在 PDF 文本中提取，并新增回归测试；修复 `test_report_figures.py` 的全局 `_load_module` 替身。
+- 实测：`exp:smoke` 6/6 步 SMOKE_OK；按附录 C.3 命令在 `/tmp/bpz_tier_a_verify` 完整隔离复跑 Tier A（`TIER_A_EXIT=0`，4 runs × 8192 步，协议哈希 `52f59086…` 与归档一致，碰撞数均为 0，跨进程训练轨迹非逐位一致按 C.5 声明），证据写入 `docs/experiment_log.md` §17；`paper:repro:check`、`stats:verify`、`paper:build`（16 页，missing_chars=0）与 `verify` 全绿。
+- 后台：`exp-012` 已完成 4 个 real 点，正在训练 fake 对照（日志 `/tmp/exp012_run.log`）；`ZENODO_TOKEN` 仍是 `release-002` 的唯一外部 blocker。
