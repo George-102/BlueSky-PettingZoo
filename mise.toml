@@ -38,6 +38,10 @@ run = "uv run python scripts/run_smoke.py"
 description = "真实 BlueSky 引擎确定性核验：reset、两次独立运行与 Replayer 重放"
 run = "uv run python scripts/check_determinism.py --engine bluesky --steps 20"
 
+[tasks."exp:real"]
+description = "Tier B 真实 BlueSky 正式基准（CPU）：跳过 done，未完成 run 从 checkpoint 续训；checkpoint 缺失时从 0 重跑"
+run = "uv run python experiments/run_protocol.py experiments/protocols/e4_real.yaml --device cpu --resume --workers 4 --max-retries 2"
+
 [tasks."exp:report"]
 description = "从结果 JSON 生成统计表与全部图表并做一致性校验（stats-003）"
 run = "uv run python experiments/report.py results/e4_real.json"

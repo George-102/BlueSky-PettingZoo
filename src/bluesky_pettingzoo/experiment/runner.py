@@ -257,6 +257,7 @@ def execute_run(
         },
     )
 
+    resume_training = previous is not None and ckpt_path.exists() and previous.done_steps > 0
     progress = ProgressRecord(
         status=STATUS_RUNNING,
         attempts=(previous.attempts if previous is not None else 0) + 1,
@@ -264,12 +265,13 @@ def execute_run(
         protocol_sha256=sha,
         run_key=spec.key(),
     )
-    if previous is not None:
+    if resume_training and previous is not None:
         progress.done_rollouts = previous.done_rollouts
         progress.done_steps = previous.done_steps
         progress.history = list(previous.history)
         progress.wall_time = previous.wall_time
-    resume_training = previous is not None and ckpt_path.exists() and previous.done_steps > 0
+    elif previous is not None:
+        _log("checkpoint 缺失或无效，忽略旧进度并从 0 开始")
     progress.save(progress_path)
     _log(
         f"start attempt={progress.attempts} resume={resume_training} "

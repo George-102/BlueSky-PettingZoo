@@ -174,6 +174,41 @@ def test_interrupt_then_resume_matches_uninterrupted(
     assert "checkpoint" in log_text
 
 
+def test_resume_without_checkpoint_restarts_from_zero(tmp_path: Path) -> None:
+    proto = load_protocol(_write(tmp_path, _protocol_dict()))
+    spec = proto.expand_runs()[0]
+    run_dir = tmp_path / "missing_checkpoint"
+
+    real_save = runner.save_checkpoint
+    calls = 0
+
+    def interrupt_after_first(*args: Any, **kwargs: Any) -> None:
+        nonlocal calls
+        real_save(*args, **kwargs)
+        calls += 1
+        if calls == 1:
+            raise KeyboardInterrupt("simulated interruption")
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(runner, "save_checkpoint", interrupt_after_first)
+        with pytest.raises(KeyboardInterrupt):
+            runner.execute_run(proto, spec, run_dir=run_dir, log=None)
+
+    (run_dir / "checkpoint.pt").unlink()
+    resumed = runner.execute_run(proto, spec, run_dir=run_dir, resume=True, log=None)
+
+    prog = ProgressRecord.load(run_dir / "progress.json")
+    assert prog is not None
+    assert prog.status == "done"
+    assert prog.done_steps == 96
+    assert prog.done_rollouts == 3
+    assert prog.attempts == 2
+    assert len(resumed["training_history"]) == 3
+    log_text = (run_dir / "run.log").read_text(encoding="utf-8")
+    assert "start attempt=2 resume=False done_steps=0/96" in log_text
+    assert "checkpoint" in log_text
+
+
 def test_resume_skips_done_run(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     proto = load_protocol(_write(tmp_path, _protocol_dict(methods=["rule"])))
     spec = proto.expand_runs()[0]

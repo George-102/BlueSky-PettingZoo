@@ -35,6 +35,16 @@ def test_init_dry_run_installs_before_verify() -> None:
     assert not any(line.startswith("[verify] $") for line in lines), output
 
 
+def test_real_engine_mise_task_is_cpu_resumable() -> None:
+    data = tomllib.loads((ROOT / "mise.toml").read_text(encoding="utf-8"))
+    task = data["tasks"]["exp:real"]
+    command = task["run"]
+    assert "run_protocol.py" in command
+    assert "experiments/protocols/e4_real.yaml" in command
+    assert "--resume" in command
+    assert "--device cpu" in command
+
+
 def test_torch_lock_is_cpu_only() -> None:
     with (ROOT / "uv.lock").open("rb") as handle:
         lock = tomllib.load(handle)
