@@ -19,7 +19,7 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from bluesky_pettingzoo.experiment.run_store import atomic_write_json
 
@@ -94,8 +94,9 @@ def _rss_bytes_windows() -> int:
             ("PeakPagefileUsage", ctypes.c_size_t),
         ]
 
-    psapi = ctypes.WinDLL("psapi")
-    kernel32 = ctypes.WinDLL("kernel32")
+    windows_ctypes = cast(Any, ctypes)
+    psapi = windows_ctypes.WinDLL("psapi")
+    kernel32 = windows_ctypes.WinDLL("kernel32")
     # 必须显式声明签名：默认 restype=c_int 会把 64 位进程句柄截断为 -1，
     # 导致 GetProcessMemoryInfo 静默失败、采样恒为 0。
     kernel32.GetCurrentProcess.restype = wintypes.HANDLE

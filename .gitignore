@@ -28,6 +28,9 @@ Thumbs.db
 .workbuddy/
 .workbuddy-ai/
 
+# Pi goal state (local harness data)
+.pi/
+
 # Release archives
 dist/
 

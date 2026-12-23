@@ -72,8 +72,8 @@ run = "mkdir -p .pytest_tmp && uv run ruff check src tests && uv run mypy && uv 
 
 [tasks.init]
 description = "标准启动路径：安装依赖 + 基础验证"
-depends = ["install", "verify"]
-run = "echo BlueSky-PettingZoo init OK. Verify with mise run verify"
+depends = ["install"]
+run = "mise run verify && echo BlueSky-PettingZoo init OK. Verify with mise run verify"
 
 [tasks."spike:headless"]
 description = "运行 BlueSky 无界面 API 探针"

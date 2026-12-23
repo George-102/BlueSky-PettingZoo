@@ -4,13 +4,13 @@
 
 ## 当前已验证状态
 
-- 仓库根目录：`C:/Users/Chris/Code/Bluesky-PettingZoo`
+- 仓库根目录：`/home/chris/code/BlueSky-PettingZoo`
 - 标准启动路径：`mise run init`
-- 标准验证路径：`mise run verify`（ruff + mypy + 66 项 unit/api 测试通过）
-- 完整测试：`uv run pytest tests -q`（78 项通过，含真实 BlueSky 集成测试）
-- 当前最高优先级未完成功能：`release-001`（优先级 56，in_progress；本地发布物/论文 LaTeX/发布脚本已就绪，剩余外部发布命令需用户在终端执行）；阶段二已完成 `train-001`、`train-002`、`train-006`、`train-003`、`train-007`、`train-009`、`marl-006`、`marl-005`、`marl-007`、`train-005`、`train-004`，下一项为 `train-008`（优先级 68）
-- 当前 blocker：工具层安全策略拦截外部发布（`gh repo create`、含 token 的命令），需用户终端执行 `mise run release:github` 与 `ZENODO_TOKEN=... mise run release:zenodo`；pytest 临时目录与 `results/smoke` 清理偶发触发 safe-delete，未重试
-- 阶段二状态：`train-001`（协议）、`train-002`（训练入口与设备）、`train-006`（run_meta 与硬件指纹）、`train-003`（checkpoint/续训/run 隔离）、`train-007`（端到端冒烟）、`train-009`（真实引擎确定性）、`marl-006`（数值护栏）、`marl-005`（MAPPO 状态归一化）、`marl-007`（评估一致性）、`train-005`（分片与并发）、`train-004`（轨迹级采样）passing；其余 19 项 `not_started`
+- 标准验证路径：`mise run verify`（ruff + mypy + 232 项 unit/api 测试通过，1 skipped）
+- 真实引擎集成：`mise run test:integration`（13 项通过，仅有 BlueSky 弃用警告）
+- 当前最高优先级未完成功能：`exp-006`（优先级 71，in_progress；Tier B 36 个 run 中 34 个 done，`dense/mappo/seed2` 待评估，`merging/mappo/seed0` 待续训）
+- 当前 blocker：基线无 blocker；Tier B 剩余两个 run 需补完，v0.2.0 外部发布凭据在发布阶段再核对
+- 阶段二状态：16 项 passing、1 项 in_progress、13 项 not_started；`release-001` 已复核为 passing（GitHub Release + Zenodo DOI 四项 PASS）
 
 ## 已完成模块
 
@@ -307,3 +307,18 @@
   - 推送 `phase2-real-engine` 分支（新分支，跟踪 origin）与 `main`（快进 2 个 release 提交到 9154719）
 - 已知风险：`main` 与 `phase2-real-engine` 在 391cfce 分叉，尚未合并；Linux 上继续工作需 `git checkout phase2-real-engine`；真实引擎实验需在 Linux 机器上按 `docs/reproducibility.md` 安装 BlueSky 依赖
 - 下一步：在 Linux clone 后执行 `mise run init`，继续 Tier B `merging/mappo` 补跑（修订 D20 阈值）与 E7/E8-c/stats-003/004 收尾
+
+### Session 021
+
+- 日期：2026-12-23
+- 本轮目标：建立 CPU-only mise 可复现基线，核对 v0.1.0 发布状态，并启动剩余阶段二任务
+- 已完成：
+  - 用户确认总目标：完成全部剩余任务（含可选 `exp-012`），CPU 上跑完整正式实验，干净环境一键复现，必须完成 v0.2.0 GitHub Release 与 Zenodo DOI
+  - 审查并保留现有 CPU 适配改动：`pyproject.toml`/`uv.lock` 锁定 CPU torch，`mise.toml` 修复 init 顺序，`guard.py` 修复 Linux mypy 类型，新增 CPU 复现配置契约测试，`.pi/` 加入忽略
+  - `mise run init` 通过：依赖同步、ruff、mypy、unit/api 全绿；`uv.lock` 无 NVIDIA/CUDA 包，torch 来源为 PyTorch CPU index
+  - `uv run pytest tests/unit tests/api -o addopts='' -q`：232 passed / 1 skipped
+  - `mise run test:integration`：13 项真实 BlueSky 集成测试通过（仅有弃用警告）
+  - `mise run release:verify`：remote / tag / Release 附件 / Zenodo DOI 四项 PASS，`release-001` 已置为 passing
+- 已记录证据：`feature_list.json`、`results/zenodo_release.json`、`docs/release_checklist.md`、本轮命令输出
+- 已知风险：Tier B 仍有 `dense/mappo/seed2`（evaluating）与 `merging/mappo/seed0`（checkpointed 25600/32768）两个 run 未完成；部分交接文档仍滞后，待在 `docs-003` 统一刷新
+- 下一步：`exp-006` 补完两个 Tier B run，生成正式汇总与 run_meta，并通过结果完整性校验

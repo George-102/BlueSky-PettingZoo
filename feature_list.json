@@ -1,6 +1,6 @@
 {
   "project": "BlueSky-PettingZoo",
-  "last_updated": "2026-12-21",
+  "last_updated": "2026-12-23",
   "rules": {
     "single_active_feature": true,
     "passing_requires_evidence": true,
@@ -1222,7 +1222,7 @@
       "area": "release",
       "title": "开源发布与归档",
       "user_visible_behavior": "代码、文档与实验材料可被他人获取、引用与复现。",
-      "status": "blocked",
+      "status": "passing",
       "depends_on": [
         "paper-001",
         "docs-001"
@@ -1234,14 +1234,12 @@
         "附复现清单。"
       ],
       "evidence": [
-        "LICENSE（GPL-3.0）、CITATION.bib、README、.zenodo.json、docs/release_checklist.md、docs/release_notes_v0.1.0.md",
-        "paper/cas-dc/main.tex + main.pdf（7 页，missing_chars=0，mise run paper:build 可重建）",
-        "mise run release:archive 生成 dist/bluesky-pettingzoo-0.1.0.tar.gz（206 文件，含论文 LaTeX/PDF 与图表）",
-        "本地已打标签 v0.1.0（指向最终提交）；全量验证通过（mise run verify、uv run pytest tests -q 78 项）",
-        "发布脚本就绪：scripts/publish_github.py（release:github）、scripts/zenodo_release.py（release:zenodo，自动回填 DOI）",
-        "scripts/verify_release.py + mise run release:verify：校验 remote/标签/Release 附件/DOI，通过后自动置 passing"
+        "GitHub 仓库与 Release：https://github.com/George-102/BlueSky-PettingZoo/releases/tag/v0.1.0（附件 bluesky-pettingzoo-0.1.0.tar.gz）",
+        "标签 v0.1.0 已推送远端",
+        "Zenodo DOI：10.5281/zenodo.25473685（https://doi.org/10.5281/zenodo.25473685）",
+        "mise run release:verify 全部检查通过"
       ],
-      "notes": "本地发布物、论文 LaTeX/PDF、发布说明、归档包、标签与发布脚本均已就绪；`mise run release:verify` 可一键校验并收尾。外部发布命令（release:github / release:zenodo）被工具层安全策略拦截，需用户在终端执行。"
+      "notes": "v0.1.0 已发布到 GitHub 并归档到 Zenodo，DOI 已回填 CITATION.bib / README / 发布清单。"
     },
     {
       "id": "train-001",
