@@ -2026,7 +2026,7 @@
       "area": "release",
       "title": "发布前干净状态检查与自评",
       "user_visible_behavior": "发布前按清单核对仓库处于干净可交接状态，并完成一次评审自评。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "docs-003"
       ],
@@ -2036,7 +2036,12 @@
         "v0.1.0 结果与归档包未被覆盖或改动。",
         "feature_list.json 状态与实际证据一致。"
       ],
-      "evidence": [],
+      "evidence": [
+        "clean-state-checklist.md 6 项逐项勾选并附实测证据：mise run init 退出码 0（依赖同步 58 包、mise run verify 全绿：ruff All checks passed、mypy 71 源文件、unit/api 232 项通过 / 1 skipped，46.85 s）；mise run stats:verify（987 宏、540 处引用）、paper:repro:check（12 协议/15 命令）、paper:build（17 页 missing_chars=0）、mise run reproduce 与 exp:exp012:report 全通过。",
+        "evaluator-rubric.md 完成 6 维自评（12/12，结论 Accept），明确唯一外部阻塞为 release-002 的 Zenodo v0.2.0 token，并列出已知边界（本地 Tier B checkpoint.pt 2/36、n=3 功效、无 GPU、E3 run_meta 溯源 Python 3.12.16）与下次复审触发条件。",
+        "v0.1.0 发布物完整性复核未改动：tag v0.1.0（附注对象 7e64f560… → commit 391cfce）远端一致；GitHub Release v0.1.0 附件 bluesky-pettingzoo-0.1.0.tar.gz（1747420 字节，sha256 0538f1ab293a82733976ae035161b9015f78624d85e29dd661a08ce95508533b）未覆盖；Zenodo DOI 10.5281/zenodo.25473685 在 CITATION.bib / results/zenodo_release.json / docs/zenodo_doi.txt 中保留。",
+        "feature_list.json 状态与实际一致：共 88 项，87 项 passing、in_progress 0 项、1 项 not_started（release-002 待 ZENODO_TOKEN）；claude-progress.md 与 session-handoff.md 已刷新至 769962a，分支 origin/phase2-real-engine 同步，无后台半成品。"
+      ],
       "notes": "对应 AGENTS.md 收尾要求与计划 §12 遗留项。"
     },
     {

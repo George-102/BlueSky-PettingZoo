@@ -8,9 +8,9 @@
 - 标准启动路径：`mise run init`
 - 标准验证路径：`mise run verify`（ruff + mypy + 232 项 unit/api 测试通过，1 skipped）
 - 真实引擎集成：`mise run test:integration`（13 项通过，仅有 BlueSky 弃用警告）
-- 当前阶段状态（repro-001 核对）：`feature_list.json` 共 88 项，86 项 `passing`、`in_progress` 0 项；`exp-006`（Tier B 36/36 done，协议哈希 `335ab982…`）、`stats-001~004`、`exp-007`、`exp-011`、`infra-004`、`docs-005`、`docs-003`、`paper-002`、`paper-003`、`exp-012`、`repro-001` 均已 passing 并推送 `origin/phase2-real-engine`
-- `release-001` 为 `passing`（与 `feature_list.json` 一致）：GitHub tag `v0.1.0`（commit `391cfce`）+ Release 附件（sha256 `0538f1ab…`）+ Zenodo DOI `10.5281/zenodo.25473685`
-- 当前进行中：无后台训练；剩余未收尾项为 `release-003`、`release-002`（需 `ZENODO_TOKEN`）
+- 当前阶段状态（release-003 核对）：`feature_list.json` 共 88 项，87 项 `passing`、`in_progress` 0 项；仅 `release-002` 为 `not_started`（待 `ZENODO_TOKEN`）；其余全部功能已 passing 并推送 `origin/phase2-real-engine`
+- `release-001` 为 `passing`（与 `feature_list.json` 一致）：GitHub tag `v0.1.0`（commit `391cfce`）+ Release 附件（sha256 `0538f1ab…`）+ Zenodo DOI `10.5281/zenodo.25473685`，本轮复核未改动
+- 当前进行中：无后台训练；唯一剩余项为 `release-002`（v0.2.0 GitHub 可自动发布；Zenodo 归档与 DOI 回填需 `ZENODO_TOKEN`）
 - 当前 blocker：v0.2.0 的 GitHub Release 可自动完成；Zenodo v0.2.0 归档需要 `ZENODO_TOKEN`（未拿到前 `release-002` 不得置 `passing`）。本地 Tier B `checkpoint.pt` 仅存 2/36（JSON 结果完整）
 
 ## 已完成模块
@@ -374,3 +374,9 @@ ot=` 冲突）修复，并在 `scripts/build_paper.py` 加入可选 `pdftotext` 
 
 - 最终提交 `b683976` 上独立干净 clone（`/tmp/bpz_clean_clone`）通过 `mise run reproduce && mise run paper:build`（`FINAL_CLEAN_EXIT=0`，`/tmp/bpz_final_clean.log`）：init 84.78 s、SMOKE_OK、84 行/84 格、987 宏/540 引用、12 协议/15 命令、16 项确定性指标逐项 0.0 差异、PDF 17 页 missing_chars=0，`pdftotext -raw` 文本与仓库 PDF 逐字一致（34370 字符）。
 - `repro-001` 置 `passing`（证据写入 `feature_list.json` 与 `docs/experiment_log.md` §18）；`in_progress` 为 0，passing 86 / 88；剩余 `release-003`、`release-002`。
+
+## Session 025（release-003 发布前干净状态检查与自评，2026-12-24 02:00）
+
+- `clean-state-checklist.md` 6 项逐项勾选并附实测证据（`mise run init` 46.85 s 全绿、`verify`/`stats:verify`/`paper:repro:check`/`paper:build`/`reproduce`/`exp:exp012:report` 全通过）；`evaluator-rubric.md` 完成 6 维自评 12/12、结论 Accept，并明确唯一外部阻塞为 `ZENODO_TOKEN`。
+- 复核 v0.1.0 发布物未改动：tag `v0.1.0` → `391cfce`、GitHub Release 附件 sha256 `0538f1ab…`、Zenodo DOI `10.5281/zenodo.25473685` 均保留。
+- `release-003` 置 `passing`（共 87/88 passing、`in_progress` 0）；仅剩 `release-002`。
