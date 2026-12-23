@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import importlib.util
 import json
 from pathlib import Path
@@ -52,7 +53,21 @@ def build_tables(result_path: str | Path, out_dir: str | Path) -> dict[str, Any]
         json.dumps(significance, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     table["significance_rows"] = len(significance.get("rows", []))
+    _write_csv(out / "main_table.csv", table["rows"])
+    _write_csv(out / "significance_table.csv", significance.get("rows", []))
     return table
+
+
+def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
+    if not rows:
+        path.write_text("", encoding="utf-8")
+        return
+    cols = list(rows[0].keys())
+    with path.open("w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=cols, extrasaction="ignore")
+        w.writeheader()
+        for r in rows:
+            w.writerow({k: r.get(k, "") for k in cols})
 
 
 def generate_figures() -> list[str]:
@@ -87,7 +102,7 @@ def run(
     out = Path(tmp_out) if tmp_out is not None else result.parent / "tables"
     table = build_tables(result, out)
     stats = _load_module("experiments/stats.py", "_report_stats_check")
-    consistency = stats.verify_consistency(result, out / "stats_table.json")
+    consistency = stats.verify_consistency(result, out / "stats_table.json", strict=True)
     figures = generate_figures()
     return {
         "result": str(result),

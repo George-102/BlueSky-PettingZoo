@@ -208,10 +208,17 @@ def test_build_significance_table_reports_holm_and_effect_size() -> None:
     assert len(table["rows"]) == 1
     row = table["rows"][0]
     assert row["a"] == "ippo" and row["b"] == "rule"
-    assert row["n_pairs"] == 6
-    assert row["mean_diff"] == pytest.approx((6.0 + 7.0 + 8.0 + 7.0 + 8.0 + 9.0) / 6)
+    # 独立样本单位是训练种子（3 个），不能把 3×2 个评估 episode 当独立样本
+    assert row["n_pairs"] == 3
+    assert row["pairing_unit"] == "train_seed"
+    # stage1: ippo=[11,12,13], rule=[4.5,4.5,4.5] → 配对差=[6.5,7.5,8.5]
+    assert row["mean_diff"] == pytest.approx(7.5)
     assert row["p_holm"] >= row["p_raw"]
     assert row["cohens_dz"] > 0
+    assert row["cliffs_delta"] == pytest.approx(1.0)
+    assert row["metric_direction"] == "higher_better"
+    assert row["favors"] == "a"
+    assert row["direction_adjusted_mean_diff"] == pytest.approx(7.5)
 
 
 def test_holm_adjust_matches_manual() -> None:
@@ -220,3 +227,46 @@ def test_holm_adjust_matches_manual() -> None:
     assert out[0] == pytest.approx(0.03)
     assert out[2] == pytest.approx(0.06)
     assert out[1] == pytest.approx(0.06)
+
+
+def test_significance_direction_for_lower_better_metrics() -> None:
+    s = _load_stats()
+    runs = []
+    for seed in range(3):
+        runs.append(_per_seed_run("crossing", "m1", seed, [0.0, 0.2]))
+        runs.append(_per_seed_run("crossing", "m2", seed, [1.0, 1.2]))
+    rows = runs
+    for r in rows:
+        r["per_seed"]["collision_count"] = r["per_seed"]["episode_return"]
+        r["metrics"]["collision_count"] = r["metrics"]["episode_return"]
+    table = s.build_significance_table({"runs": rows}, ["collision_count"], n_boot=200)  # type: ignore[attr-defined]
+    row = table["rows"][0]
+    assert row["a"] == "m1" and row["b"] == "m2"
+    assert row["metric_direction"] == "lower_better"
+    assert row["mean_diff"] < 0
+    assert row["direction_adjusted_mean_diff"] > 0
+    assert row["favors"] == "a"
+    assert table["n_train_seeds_max"] == 3
+
+
+def test_verify_consistency_strict_detects_missing_rows(tmp_path: Path) -> None:
+    s = _load_stats()
+    import json
+
+    result = {
+        "runs": [
+            _per_seed_run("crossing", "ippo", 0, [10.0, 12.0]),
+            _per_seed_run("crossing", "ippo", 1, [20.0, 22.0]),
+        ]
+    }
+    table = s.build_table(result, ["episode_return"])  # type: ignore[attr-defined]
+    rp = tmp_path / "r.json"
+    tp = tmp_path / "t.json"
+    rp.write_text(json.dumps(result), encoding="utf-8")
+    tp.write_text(json.dumps(table), encoding="utf-8")
+    assert s.verify_consistency(rp, tp, strict=True)["ok"] is True  # type: ignore[attr-defined]
+    # 删除一行后：非 strict 兼容部分表，strict 拒绝
+    tp.write_text(json.dumps({"rows": table["rows"][:0]}), encoding="utf-8")
+    s.verify_consistency(rp, tp)  # type: ignore[attr-defined]
+    with pytest.raises(ValueError, match="行集合"):
+        s.verify_consistency(rp, tp, strict=True)  # type: ignore[attr-defined]
