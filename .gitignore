@@ -14,6 +14,7 @@ htmlcov/
 *.pt
 *.jsonl
 results/smoke/
+results/e7_policies/
 results/mappo_norm_ablation/runs/
 results/*_run.log
 

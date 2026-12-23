@@ -207,6 +207,34 @@ def test_cli_run_protocol(tmp_path: Path) -> None:
     assert (tmp_path / "unit_runner_run_meta.json").exists()
 
 
+def test_cli_filters_train_seeds_and_run_root(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    module = _load_script("run_protocol")
+    proto_path = _write(tmp_path, _protocol_dict(methods=["rule"], train_seeds=[0, 1, 2]))
+    captured: dict[str, Any] = {}
+
+    def fake_run_protocol(protocol: Any, **kwargs: Any) -> dict[str, Any]:
+        captured["protocol"] = protocol
+        captured.update(kwargs)
+        return {}
+
+    monkeypatch.setattr(module, "run_protocol", fake_run_protocol)
+    run_root = tmp_path / "custom_runs"
+    module.main(
+        [
+            str(proto_path),
+            "--train-seeds",
+            "0,2",
+            "--run-root",
+            str(run_root),
+            "--methods",
+            "rule",
+        ]
+    )
+    assert captured["train_seeds"] == [0, 2]
+    assert captured["run_root"] == str(run_root)
+    assert captured["methods"] == ["rule"]
+
+
 def test_cli_rejects_unknown_device(tmp_path: Path) -> None:
     module = _load_script("run_protocol")
     proto_path = _write(tmp_path, _protocol_dict(methods=["rule"]))

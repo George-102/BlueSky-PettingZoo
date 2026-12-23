@@ -52,6 +52,15 @@ def test_tier_b_replay_mise_task_is_wired() -> None:
     assert "experiments/protocols/e4_real.yaml" in command
 
 
+def test_e7_mise_tasks_use_isolated_policy_root() -> None:
+    data = tomllib.loads((ROOT / "mise.toml").read_text(encoding="utf-8"))
+    train = data["tasks"]["exp:e7:policies"]["run"]
+    scan = data["tasks"]["exp:e7"]["run"]
+    assert "--train-seeds 0" in train
+    assert "--run-root results/e7_policies" in train
+    assert "--run-root results/e7_policies" in scan
+
+
 def test_torch_lock_is_cpu_only() -> None:
     with (ROOT / "uv.lock").open("rb") as handle:
         lock = tomllib.load(handle)

@@ -53,8 +53,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--scenarios", default="", help="只跑指定场景（逗号分隔）")
     parser.add_argument("--methods", default="", help="只跑指定方法（逗号分隔）")
+    parser.add_argument("--train-seeds", default="", help="只跑指定训练种子（逗号分隔）")
     parser.add_argument("--max-runs", type=int, default=0, help="最多执行前 N 个 run（0 表示全部）")
     parser.add_argument("--out", default="", help="结果 JSON 路径（默认 <out_root>/<name>.json）")
+    parser.add_argument("--run-root", default="", help="run 目录根（默认结果 JSON 所在目录）")
     parser.add_argument(
         "--resume", action="store_true",
         help="续训：跳过 status=done 的 run，未完成的 run 从 checkpoint 继续",
@@ -121,9 +123,11 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
         device=device,
         scenarios=_csv(args.scenarios) or None,
         methods=_csv(args.methods) or None,
+        train_seeds=[int(s) for s in _csv(args.train_seeds)] or None,
         max_runs=args.max_runs or None,
         out_path=out,
         meta_path=meta,
+        run_root=args.run_root or None,
         resume=args.resume,
         isolated=not args.in_process,
         max_retries=args.max_retries,

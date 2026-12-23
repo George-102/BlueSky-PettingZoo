@@ -137,6 +137,7 @@ def select_runs(
     *,
     scenarios: list[str] | None = None,
     methods: list[str] | None = None,
+    train_seeds: list[int] | None = None,
     max_runs: int | None = None,
 ) -> list[RunSpec]:
     runs = protocol.expand_runs()
@@ -144,6 +145,8 @@ def select_runs(
         runs = [r for r in runs if r.scenario in set(scenarios)]
     if methods:
         runs = [r for r in runs if r.method in set(methods)]
+    if train_seeds:
+        runs = [r for r in runs if r.seed in set(train_seeds)]
     if max_runs is not None and max_runs > 0:
         runs = runs[:max_runs]
     return runs
@@ -561,6 +564,7 @@ def run_protocol(
     device: str | None = None,
     scenarios: list[str] | None = None,
     methods: list[str] | None = None,
+    train_seeds: list[int] | None = None,
     max_runs: int | None = None,
     out_path: str | Path | None = None,
     meta_path: str | Path | None = None,
@@ -580,7 +584,13 @@ def run_protocol(
     device = device or protocol.device
     ensure_device_available(device)
     runs = shard_runs(
-        select_runs(protocol, scenarios=scenarios, methods=methods, max_runs=max_runs),
+        select_runs(
+            protocol,
+            scenarios=scenarios,
+            methods=methods,
+            train_seeds=train_seeds,
+            max_runs=max_runs,
+        ),
         shard_index,
         shard_count,
     )
@@ -712,6 +722,7 @@ def run_protocol(
         "device": device,
         "scenarios": scenarios or [],
         "methods": methods or [],
+        "train_seeds": train_seeds or [],
         "max_runs": max_runs,
         "resume": resume,
     }

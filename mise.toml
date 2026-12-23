@@ -70,9 +70,13 @@ run = "uv run python experiments/e8c_sim2real.py --real-protocol experiments/pro
 description = "E8-c 训练侧：FakeEngine 上按 Tier B 同预算训练策略"
 run = "uv run python experiments/run_protocol.py experiments/protocols/e8c_fake.yaml --workers 4 --max-retries 2 --out results/e8c_fake.json"
 
+[tasks."exp:e7:policies"]
+description = "训练 E7 泛化扫描所需的 seed0 IPPO/MAPPO 策略到独立目录（不覆盖 Tier B）"
+run = "uv run python experiments/run_protocol.py experiments/protocols/e4_real.yaml --device cpu --methods ippo,mappo --train-seeds 0 --run-root results/e7_policies --out results/e7_policies/e4_real.json --resume --workers 6 --max-retries 2"
+
 [tasks."exp:e7"]
 description = "E7 泛化实验：跨种子/密度/决策间隔/几何扰动的退化扫描"
-run = "uv run python experiments/e7_generalization.py --protocol experiments/protocols/e4_real.yaml --run-root results --out results/e7_generalization.json"
+run = "uv run python experiments/e7_generalization.py --protocol experiments/protocols/e4_real.yaml --run-root results/e7_policies --out results/e7_generalization.json --workers 8"
 
 [tasks.verify]
 description = "运行基础验证：lint + typecheck + 单元测试 + API 合规"
