@@ -8,9 +8,10 @@
 - 标准启动路径：`mise run init`
 - 标准验证路径：`mise run verify`（ruff + mypy + 232 项 unit/api 测试通过，1 skipped）
 - 真实引擎集成：`mise run test:integration`（13 项通过，仅有 BlueSky 弃用警告）
-- 当前阶段状态（release-003 核对）：`feature_list.json` 共 88 项，87 项 `passing`、`in_progress` 0 项；仅 `release-002` 为 `not_started`（待 `ZENODO_TOKEN`）；其余全部功能已 passing 并推送 `origin/phase2-real-engine`
+- 当前阶段状态（release-002 部分完成）：`feature_list.json` 共 88 项，87 项 `passing`、`in_progress` 1 项（`release-002`）；仅缺 Zenodo v0.2.0 归档与 DOI 回填，拿到 `ZENODO_TOKEN` 后执行一键命令并 `mise run release:verify` 即可置 `passing`
 - `release-001` 为 `passing`（与 `feature_list.json` 一致）：GitHub tag `v0.1.0`（commit `391cfce`）+ Release 附件（sha256 `0538f1ab…`）+ Zenodo DOI `10.5281/zenodo.25473685`，本轮复核未改动
-- 当前进行中：无后台训练；唯一剩余项为 `release-002`（v0.2.0 GitHub 可自动发布；Zenodo 归档与 DOI 回填需 `ZENODO_TOKEN`）
+- **v0.2.0 GitHub 发布已就绪**：`main` 与 `phase2-real-engine` 均指向 `4cf39a0`，tag `v0.2.0`（附注对象 `b1987229…`）已推送，GitHub Release https://github.com/George-102/BlueSky-PettingZoo/releases/tag/v0.2.0 含 `bluesky-pettingzoo-0.2.0.tar.gz`（6129905 字节，sha256 `903292ea297820053919b77636a7a8b85ef4cb8717604c6caf0bc88a604d2b66`）。`mise run release:verify` 5 项中 4 PASS（remote / tag_pushed / release / v010_unchanged）、1 FAIL（zenodo_doi，无 token）
+- 当前 blocker：需要用户提供 `ZENODO_TOKEN`（`deposit:write`）后执行 `ZENODO_TOKEN=... mise run release:zenodo`（一键在既有概念 DOI 下创建 v0.2.0 新版本并回填 DOI 到 `CITATION.bib` / `README.md` / `docs/zenodo_doi.txt` / `results/zenodo_release_v0.2.0.json`，不覆盖 v0.1.0）；随后 `mise run release:verify` 全部 PASS 才把 `release-002` 置 `passing`
 - 当前 blocker：v0.2.0 的 GitHub Release 可自动完成；Zenodo v0.2.0 归档需要 `ZENODO_TOKEN`（未拿到前 `release-002` 不得置 `passing`）。本地 Tier B `checkpoint.pt` 仅存 2/36（JSON 结果完整）
 
 ## 已完成模块
@@ -380,3 +381,11 @@ ot=` 冲突）修复，并在 `scripts/build_paper.py` 加入可选 `pdftotext` 
 - `clean-state-checklist.md` 6 项逐项勾选并附实测证据（`mise run init` 46.85 s 全绿、`verify`/`stats:verify`/`paper:repro:check`/`paper:build`/`reproduce`/`exp:exp012:report` 全通过）；`evaluator-rubric.md` 完成 6 维自评 12/12、结论 Accept，并明确唯一外部阻塞为 `ZENODO_TOKEN`。
 - 复核 v0.1.0 发布物未改动：tag `v0.1.0` → `391cfce`、GitHub Release 附件 sha256 `0538f1ab…`、Zenodo DOI `10.5281/zenodo.25473685` 均保留。
 - `release-003` 置 `passing`（共 87/88 passing、`in_progress` 0）；仅剩 `release-002`。
+
+## Session 026（release-002 v0.2.0 GitHub 发布与 Zenodo 一键命令，2026-12-24 02:10）
+
+- 新增 `scripts/release_common.py` 统一从 `pyproject.toml` 读取版本；参数化 `make_release_archive.py` / `publish_github.py` / `zenodo_release.py` / `verify_release.py`（均支持 `--version`，默认 0.2.0）；TDD 新增 `tests/unit/test_release_versioning.py` 4 项先红后绿，ruff/mypy 全过。
+- `pyproject.toml`、`uv.lock`（CPU-only torch，无 CUDA）、`.zenodo.json` 同步至 `0.2.0`；新增 `docs/release_notes_v0.2.0.md` 与 README 入口；`CITATION.bib` / `results/zenodo_release.json` / `docs/zenodo_doi.txt` 的 v0.1.0 DOI 保持不动。
+- `main` 快进合并 `phase2-real-engine`，推送 `main` 与 tag `v0.2.0`；`mise run release:archive` 生成 `dist/bluesky-pettingzoo-0.2.0.tar.gz`（6129905 字节，sha256 `903292ea…`）；`mise run release:github` 创建 GitHub Release 并上传附件。
+- `mise run release:verify`：remote / tag_pushed / release / v010_unchanged 4 项 PASS，zenodo_doi FAIL（无 `ZENODO_TOKEN`）；`release-002` 保持 `in_progress`，`feature_list.json` 87 passing / 1 in_progress。
+- Zenodo 一键命令已就绪：`ZENODO_TOKEN=... mise run release:zenodo`（在概念 DOI 25473685 下 `actions/newversion` 创建新版本并回填 DOI，保留 v0.1.0 文件）；拿到 token 后执行并复核 `release:verify` 方可置 `passing`。

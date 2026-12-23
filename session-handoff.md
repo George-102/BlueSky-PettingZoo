@@ -1,7 +1,7 @@
 # 会话交接（paper-003 刷新，2026-12-23 23:35）
 
-> **最新状态（2026-12-24 02:00，`release-003` 后）**：`feature_list.json` 共 88 项，`passing` 87 项，`in_progress` 0 项；仅 `release-002` 为 `not_started`。阶段二全部科研实验、统计、论文与复现能力已完成并推送 `origin/phase2-real-engine`（`769962a` → 本轮 `release-003` 提交）。
-> 剩余：`release-002`（v0.2.0 GitHub 可自动发布；Zenodo 归档与 DOI 回填需用户提供 `ZENODO_TOKEN`，**拿到并完成回填前不得标 passing**）。
+> **最新状态（2026-12-24 02:10，`release-002` GitHub 发布完成后）**：`feature_list.json` 共 88 项，`passing` 87 项，`in_progress` 1 项（`release-002`）。`main` 与 `phase2-real-engine` 均指向 `4cf39a0`，tag `v0.2.0` 已推送，GitHub Release https://github.com/George-102/BlueSky-PettingZoo/releases/tag/v0.2.0 含 `bluesky-pettingzoo-0.2.0.tar.gz`（6129905 字节，sha256 `903292ea…`）；v0.1.0 tag/附件/DOI 未改动。
+> **唯一剩余阻塞**：用户提供 `ZENODO_TOKEN`（`deposit:write`）后执行 `ZENODO_TOKEN=... mise run release:zenodo`（在既有概念 DOI 25473685 下创建新版本、回填 DOI 到 `CITATION.bib` / `README.md` / `docs/zenodo_doi.txt` / `results/zenodo_release_v0.2.0.json`），再 `mise run release:verify` 全 PASS 后将 `release-002` 置 `passing` 并 commit+push。**在 Zenodo 归档与 DOI 回填完成前不得标 passing，须向用户明确说明缺 token。**
 > 已验证复现链路：`mise run exp:smoke` 6/6 步 SMOKE_OK；按附录 C.3 命令在 `/tmp/bpz_tier_a_verify` 完整隔离复跑 Tier A 通过（`TIER_A_EXIT=0`，4 runs × 8192 步，协议哈希 `52f59086…` 一致，证据见 `docs/experiment_log.md` §17）。
 > 运行环境：沙箱内 `mise`/`uv`/`git` 需经 `/tmp/bpz-host.sh '<cmd>'` 在宿主根文件系统执行。严禁同时跑其他重型训练干扰 `exp-012`（E3 吞吐测量尤其需要空载）。
 
@@ -26,12 +26,12 @@
 - `checkpoint.pt` 不入库且未随早期环境回传：本地 Tier B `results/runs/e4_real` 只有 2 个 `.pt`（结果 JSON 与 `per_seed` 完整），E8-c fake 本地有 18/18 个 `.pt`。新机器 `mise run exp:real --resume` 会对缺失 checkpoint 的 RL run 从 0 重训，跨机器/线程下重训轨迹与归档数值非逐位一致（详见 `docs/reproducibility.md` §7）。
 - `mappo_norm` 仅有 fake 小预算 A/B，未做真实引擎 Tier B 对照；K 邻机数泛化维度显式裁剪；CUDA/GPU 性能对比未实测（本机无 GPU）。
 - `exp-012` 与 Tier B 均为 3 个独立训练种子，配对检验功效有限；报告与论文 E5.2/效度威胁节均如实声明。
-- 剩余未完成功能共 1 项：`release-002`（v0.2.0 打 tag/GitHub Release/Zenodo）。`repro-001` 终验见 `docs/experiment_log.md` §18 与 `/tmp/bpz_final_clean.log`；`release-003` 清单与自评见 `clean-state-checklist.md` / `evaluator-rubric.md`。
+- `release-002` 唯一未完成项为 Zenodo v0.2.0 归档与 DOI 回填（缺 `ZENODO_TOKEN`）；`mise run release:verify` 当前为 4 PASS / 1 FAIL（zenodo_doi）。`repro-001` 终验见 `docs/experiment_log.md` §18 与 `/tmp/bpz_final_clean.log`；`release-003` 清单与自评见 `clean-state-checklist.md` / `evaluator-rubric.md`。
 
 ## 下一步最佳动作
 
-1. 实施 `release-002`：参数化发布脚本支持 `0.2.0`、更新 `pyproject.toml`/`uv.lock`/`.zenodo.json`/`CITATION.bib`（保留 v0.1.0 条目与 DOI）、新增 `docs/release_notes_v0.2.0.md`，合并 main、打并推送 `v0.2.0` tag、创建 GitHub Release 上传归档包；提供一键 `ZENODO_TOKEN=... mise run release:zenodo`。
-   - **发布口径（用户已确认）**：自动执行 GitHub 合并/tag `v0.2.0`/Release 与附件上传；Zenodo 需要用户提供 `ZENODO_TOKEN`（提供一条命令的 Zenodo 归档方式），**在 Zenodo 归档与 DOI 回填完成前 `release-002` 不得标为 `passing`**，须向用户明确说明缺 token。v0.1.0 的 tag、结果与归档文件不可覆盖或修改。
+1. 用户提供 `ZENODO_TOKEN` 后执行 `ZENODO_TOKEN=... mise run release:zenodo`（一键在概念 DOI 25473685 下创建 v0.2.0 新版本并回填 DOI），再 `mise run release:verify` 全 PASS 后把 `release-002` 置 `passing` 并 commit+push。
+   - **发布口径（用户已确认）**：GitHub 合并/tag `v0.2.0`/Release 与附件上传已自动完成；Zenodo 需 token，**在 Zenodo 归档与 DOI 回填完成前 `release-002` 不得标为 `passing`**。v0.1.0 的 tag、结果与归档文件保持未改动。
 
 ## 命令速查
 
