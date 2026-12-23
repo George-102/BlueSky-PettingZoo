@@ -20,6 +20,9 @@ dependencies = [
 train = ["torch>=2.2"]
 dev = ["pytest>=8", "pytest-cov", "ruff", "mypy"]
 plot = ["matplotlib>=3.8"]
+# 可选外部基线对比依赖：不属于阶段二正式方法集（Random/Rule/IPPO/MAPPO），
+# 不纳入 mise run install（--extra dev --extra train --extra plot）与 verify；
+# 仅在需要与外部 bluesky-gym / SB3 基线做对比研究时显式 uv sync --extra compare。
 compare = [
     "bluesky-gym==0.2.0",
     "stable-baselines3>=2.0",

@@ -54,7 +54,7 @@ env.close()
 
 | 命令 | 作用 |
 | --- | --- |
-| `mise run install` | `uv sync --extra dev` |
+| `mise run install` | `uv sync --extra dev --extra train --extra plot`（CPU-only torch） |
 | `mise run verify` | ruff + mypy + unit + api |
 | `mise run test:integration` | 真实 BlueSky 集成测试 |
 | `mise run spike:headless` | BlueSky 无界面 API 探针 |
@@ -64,6 +64,14 @@ env.close()
 | `uv run python experiments/e4_marl.py` | E4 MARL 基准（`--full` 完整模式） |
 | `uv run python experiments/e5_ablation.py` | E5 消融 |
 | `uv run python experiments/e6_figures.py` | 由结果文件生成图表 |
+| `mise run exp:smoke` | FakeEngine 端到端协议冒烟（含续训与评估） |
+| `mise run exp:determinism` | 真实 BlueSky 确定性与重放核验 |
+| `mise run exp:real` / `exp:validate` | Tier B 真实引擎基准（36 runs）/ 协议完整性门禁 |
+| `mise run exp:e7` / `exp:e8c` / `exp:exp012` | 泛化 / sim-to-real 迁移 / 两维消融正式实验 |
+| `mise run exp:report` / `stats:verify` | 统计表与严格图表生成同步 / 论文数字全链路一致性校验 |
+| `mise run paper:deps` / `paper:build` | 无 root 安装用户态 TinyTeX / 构建 PDF（强制 `missing_chars=0`） |
+
+> 完整训练、分片续训、评估、产物与结果回传说明见 **`docs/experiment_runbook.md`**；新机器复现边界见 **`docs/reproducibility.md`**。
 
 ## 目录结构
 

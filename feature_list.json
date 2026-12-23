@@ -1893,7 +1893,7 @@
       "area": "docs",
       "title": "实验运行手册与文档刷新",
       "user_visible_behavior": "按手册即可完成训练、评估、续训与结果归档；仓库内进度与状态文件保持自洽。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "stats-001",
         "docs-004"
@@ -1905,7 +1905,13 @@
         "feature_list.json 中 release-001 状态与 claude-progress.md 记录核对一致。",
         "mise run init 与 mise run verify 仍可用。"
       ],
-      "evidence": [],
+      "evidence": [
+        "新建 docs/experiment_runbook.md：覆盖训练命令、mise 任务入口、--shard 分片、--resume 与缺 checkpoint 状态规则表、评估命令、产物清单（含是否入 git）及 git/rsync(含 .pt)/仅 JSON 三种结果回传方式。",
+        "docs/reproducibility.md 刷新为 Python 3.15.3 Linux CPU 真实引擎复现流程，修正 MAX_GRAD_NORM_BEFORE_CLIP 上限为 1e4，补充跨机器 PPO 训练非逐位一致声明与评估容差（rtol=1e-6, atol=1e-9），历史 v0.1.0 FakeEngine 命令单列；docs/experiment_log.md §14-16 已写入 Tier B 主基准、E7 泛化与 E8-c sim2real 结果及可迁移/不可迁移结论；quality-document.md 按真实结果重评 MARL/保真度/性能并记录 2026-12-23 变更历史与本地 2/36 checkpoint 边界。",
+        "session-handoff.md 与 claude-progress.md 已重写/追加 Session 022，核对 feature_list.json 共 88 项、release-001=passing（GitHub v0.1.0 tag 391cfce、Zenodo DOI 10.5281/zenodo.25473685）、后台 exp-012 运行状态与 Zenodo token blocker，与仓库实际一致。",
+        "一致性遗留修复：AGENTS.md 目录笔误 docs/plan 改为 docs/plans；pyproject.toml 为 compare extra 加注释明确其不属于阶段二正式方法集且不进入默认 install/verify，uv lock --check 通过。",
+        "实测验证：mise run init 退出码 0（Resolved 58 packages、ruff All checks passed、mypy 71 源文件无问题、unit+api pytest 100% 通过，耗时 139.48s），mise run init 内部完整调用并通过 mise run verify。"
+      ],
       "notes": "包含计划 §12 的遗留一致性问题（release-001 状态、AGENTS.md 目录笔误、compare extra 归属）。"
     },
     {

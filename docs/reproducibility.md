@@ -2,8 +2,8 @@
 
 ## 1. 环境
 
-- Python ≥ 3.11（当前验证环境：Python 3.13.14，Windows）
-- 依赖锁定：`uv.lock`（`bluesky-simulator==1.1.1`、`pettingzoo>=1.26,<1.27`、`gymnasium>=1.0`、`numpy>=1.26`、`pyyaml>=6.0`）
+- Python ≥ 3.11（v0.1.0 验证于 Windows + Python 3.12/3.13；阶段二 v0.2.0 正式验证于 **Linux CPU-only + Python 3.15.3**、bluesky-simulator==1.1.1、CPU-only torch）
+- 依赖锁定：`uv.lock`（`bluesky-simulator==1.1.1`、`pettingzoo>=1.26,<1.27`、`gymnasium>=1.0`、`numpy>=1.26`、`pyyaml>=6.0`；torch 锁定 PyTorch CPU index，`uv.lock` 无 NVIDIA/CUDA 包）
 - 命令入口：`mise run init` / `mise run verify`
 
 ## 2. 固定版本与锁定
@@ -66,7 +66,7 @@ mise run exp:determinism
 ### 4.2 训练数值护栏与失败现场
 
 - `PPOTrainer.update()` 对每个 minibatch 的 `policy_loss`、`value_loss`、`entropy`、`total_loss`、`value`、`advantages`、`returns`、`logp` 做有限性与量级检查；默认关键量绝对值上限 `1e6`。
-- 梯度裁剪前的范数上限为 `100`；裁剪后范数必须不超过 trainer 的 `max_grad_norm`。裁剪前后范数写入每轮 `train_history.json`。
+- 梯度裁剪前的范数上限为 `1e4`（D20 修订：原 `100` 在真实引擎 Tier B 把正常单批次梯度尖峰误判为发散，上调后只拦截真正发散；详见 `docs/decisions.md` D20）；裁剪后范数必须不超过 trainer 的 `max_grad_norm`。裁剪前后范数写入每轮 `train_history.json`。
 - `train_history.json` 还记录 `reward_scale`、`reward_scaled_abs_max`、`reward_nonfinite_count`、`obs_abs_max`、`obs_out_of_range_count`、`obs_bound`。观测越界只统计，不熔断。
 - 触发熔断时，run 目录下 `progress.json` 状态为 `failed`，`error` 记录异常；`guard.json` 记录 `metric`、`value`、`detail`、`done_steps` 与最近 5 条训练历史。已有 `checkpoint.pt` 与 `config.json` 保留。
 - `failed` run 可用 `--resume` 重试；超过 `--max-retries` 后为 `abandoned`。两者都不进入汇总结果。
@@ -97,53 +97,71 @@ uv run python scripts/check_eval_consistency.py experiments/protocols/mappo_norm
 
 `results/` 与 `figures/` 可由脚本重新生成，论文图表全部来自 `results/*.json`，不手填数字。
 
-## 6. 实验复现步骤
+## 6. 实验复现步骤（阶段二真实引擎正式口径）
+
+完整操作细节（参数、分片、续训状态机、回传方式）见 **`docs/experiment_runbook.md`**。核心顺序：
 
 ```bash
-mise run init
+mise run init                 # uv sync --extra dev --extra train --extra plot + verify
+mise run exp:smoke            # FakeEngine 端到端协议冒烟（训练/续训/评估/校验）
+mise run exp:determinism      # 真实引擎确定性核验（0.0 容差）
+
+# Tier B 正式基准（36 runs：3 场景 × 4 方法 × 3 训练种子，评估种子 0..9）
+mise run exp:real             # results/runs/e4_real/ + results/e4_real.json + _run_meta.json
+mise run exp:validate         # check_results.py 协议/预算/种子/完整性门禁
+
+# E7 泛化（先用 exp:e7:policies 准备 seed 0 策略到独立目录，再跑四维扫描）
+mise run exp:e7:policies
+mise run exp:e7
+
+# E8-a/b 保真度与 E8-c sim-to-real 迁移
+uv run python experiments/e8_fidelity.py
+mise run exp:e8c:train        # FakeEngine 同预算训练 A 组（18 RL runs）
+mise run exp:e8c              # 同一真实引擎评估集比较 A/B 组，写 CSV 与组级 CI
+
+# 报表、显著性、图表同步与论文数字一致性
+mise run exp:report           # 生成表/宏/必需图并同步 paper/cas-dc/figures
+mise run stats:verify         # 从 results JSON 重算表逐格比对 + 宏与正文引用校验
+
+# exp-012 两维度独立扫描（λ∈{0,0.5,1}、dt∈{1,5,10}s，正式预算，real 与 fake 双口径）
+mise run exp:exp012
+```
+
+run 级分片与并发（每个 run 独立 spawn 子进程，1-based 分片）：
+
+```bash
+uv run python experiments/run_protocol.py experiments/protocols/e4_real.yaml   --shard 1/4 --workers 4 --device cpu --resume --out results/e4_real.shard1of4.json
+```
+
+`--workers 0` 使用协议默认 `workers`；并发数超过 CPU 核数会被拒绝。`--resume` 仅在 `status=done` **且** `checkpoint.pt` 存在时跳过；`done` 但缺 checkpoint 时 RL run 从 0 重训补齐、rule/random 基线重新评估并重建 checkpoint。
+
+### 6.1 v0.1.0 历史 FakeEngine 口径复现（仅用于对照，非 v0.2.0 正式结论）
+
+```bash
 uv run python experiments/e1_api.py
 uv run python experiments/e2_fidelity.py
-uv run python experiments/e3_perf.py --engine bluesky --steps 15 --n-list 1,5,10,20,50
-uv run python experiments/e4_marl.py          # 完整：--full
+uv run python experiments/e4_marl.py --full    # 5 训练种子 × 20 评估种子，写 e4_marl 相关文件，勿与 e4_real 混淆
 uv run python experiments/e5_ablation.py
-uv run python experiments/e6_figures.py
 ```
-
-run 级分片与并发（每个 run 仍独立子进程）：
-
-```bash
-# 4 个分片，每片最多 4 个并发 run；分片汇总写入带 .shard i of n 后缀的 JSON
-uv run python experiments/run_protocol.py experiments/protocols/e4_real.yaml \
-  --shard 1/4 --workers 4 --device cuda
-
-# 重跑失败或中断的分片，跳过 done run 并从 checkpoint 续训
-uv run python experiments/run_protocol.py experiments/protocols/e4_real.yaml \
-  --shard 1/4 --workers 4 --device cuda --resume
-```
-
-`--workers 0` 表示使用协议中的 `workers`；并发数超过 CPU 核数会直接拒绝。分片产物默认写入 `results/<protocol>.shard<i>of<n>.json`，待统计任务合并。
-
-单 run 内轨迹级采样由协议字段 `sampler_workers` 控制（默认 1）：worker 回传完整 PPO 轨迹，主进程合并并统一 GAE。实现级吞吐基准：
-
-```bash
-uv run python scripts/bench_rollout_sampler.py --steps 256 --workers 1,2,4,8
-```
-
-结果写入 `results/rollout_sampler_bench.json`；短预算 fake 引擎主要测量 spawn 开销，正式加速比需用真实引擎长预算复测。
 
 ## 7. 已知复现限制
 
 - BlueSky 为进程级全局单例：同进程只允许一个 `BlueSkyAdapter`，并行需使用多进程（每进程一个实例）。
 - 性能数据依赖硬件；论文中报告时需同时给出运行环境。
-- 快速模式 E4/E5 仅用于冒烟与开发验证，论文正式结果需使用 `--full`（3 场景 × 5 训练种子 × 固定 20 评估种子）重新运行。
-- E4 `--full`：IPPO/MAPPO 超参 `hidden=[64,64], epochs=10, minibatch=64, lr=2e-3, reward_scale=0.02`，每次 rollout 1024 步；训练预算 Crossing/Dense 16384 步、Merging 32768 步；训练场景种子 `1000 + 训练种子 + rollout 序号`（与评估种子 0..19 不重叠）。单机 CPU 全量约 1 小时；可用 `--scenarios/--methods/--merge-results` 增量重跑（例如 `--full --scenarios merging --methods ippo --out results/x.json` 后合并）。
+- **跨机器/跨线程 RL 训练非逐位一致**：D19 确定性仅覆盖引擎状态推进与固定动作序列重放（容差 0.0）。PPO/MAPPO 训练对 BLAS/OMP 线程归约顺序极其敏感（E8-c 实测 Linux 与 Windows 同协议同种子重训后回报可相差数百）：在新机器 `--resume` 补齐缺失 checkpoint 后，确定性指标**不**与归档 `eval.json` 逐位比对，而应核对协议 sha256、训练/评估种子、预算步数与超参一致，并做统计级对照。仅在同一机器、相同线程环境重复同一 checkpoint 评估时，确定性指标容差取 `rtol=1e-6, atol=1e-9`（与 `stats.verify_consistency` 一致）；墙钟（`wall_time`）、吞吐（`env_steps_per_sec`）、内存峰值与硬件元数据不参与逐位一致性判定。
+- **统计功效限制**：Tier B 正式口径为 3 训练种子 × 10 评估种子（非 v0.1.0 的 5×20）；统计推断按训练种子 stage1 均值配对（`n_pairs=3`），Wilcoxon 双侧最小 `p_raw=0.25`，Holm 后无显著项，须同时报告效应量与 CI。
+- **A 组 checkpoint 来源**：v0.1.0 与部分早期环境的 `checkpoint.pt` 未随 Git 归档（`.gitignore` 排除 `*.pt`），跨机器回传后本地重建的 checkpoint 只保证本地自洽 A/B，与原机策略非逐位等价。
+- BlueSky 为进程级全局单例：同进程只允许一个 `BlueSkyAdapter`，并行需使用多进程（每进程一个实例）。
+- 性能数据依赖硬件；论文中报告时需同时给出运行环境（当前 `results/e3_perf_real.json` 为 Linux CPU 复测，区别于 v0.1.0 Windows 的 `e3_perf.json`）。
 
-## 论文构建
+## 8. 论文构建与数字一致性
 
 ```bash
-mise run paper:build    # 同步 figures/ 并用 XeLaTeX 编译 paper/cas-dc/main.tex（两遍）
+mise run paper:deps     # 无 root 安装用户态 TinyTeX + cas-dc.cls 并生成静态 Noto CJK 字体配置（bpz-fonts.tex）
+mise run paper:build    # 自动重算报表/图表并同步、校验论文数字宏、XeLaTeX 编译两遍且强制 missing_chars=0
+mise run stats:verify   # 单独运行完整链路：results JSON 重算统计表 -> 宏定义 -> main.tex 宏引用逐格比对
 ```
 
-- 依赖：TeX 发行版需包含 `els-cas-templates`（`cas-dc.cls`）、`ctex` 与 `xeCJK`；Windows 下 `fontset=windows` 使用系统宋体/黑体。
-- 产物：`paper/cas-dc/main.pdf`（7 页）；构建脚本会检查并报告 `Missing character` 数量（应为 0）。
-- 修改 `results/*.json` 后先运行 `uv run python experiments/e6_figures.py`，再执行 `mise run paper:build`，确保图表与论文数字一致。
+- 依赖：TinyTeX 用户目录 `~/.TinyTeX`（或由 PATH 提供的 TeX Live）含 `cas-dc.cls`、`ctex`、`xeCJK` 等；中文采用 `fontset=none` + 系统静态非可变 Noto CJK `.ttc` 显式 `Path`（非 Windows `fontset=windows`，也不是不存在的 Fandol 字体），避免可变字体 `VF.ttc` 导致 `xdvipdfmx` 损坏 PDF。
+- 数字来源：正文与 E4 主表通过 `\input{numbers.tex}` 引用由 `results/tables/stats_table.json` 生成的 `\Bpz...` 宏；`% BPZ_TABLE_BEGIN/END` 块内禁止手写小数。
+- 产物：`paper/cas-dc/main.pdf`；`build_paper.py` 在 `missing_chars != 0`、图表缺失/未刷新、结果门禁失败或数字宏不一致时一律非零退出。

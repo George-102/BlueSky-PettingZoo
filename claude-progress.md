@@ -8,9 +8,10 @@
 - 标准启动路径：`mise run init`
 - 标准验证路径：`mise run verify`（ruff + mypy + 232 项 unit/api 测试通过，1 skipped）
 - 真实引擎集成：`mise run test:integration`（13 项通过，仅有 BlueSky 弃用警告）
-- 当前最高优先级未完成功能：`exp-006`（优先级 71，in_progress；Tier B 36 个 run 中 34 个 done，`dense/mappo/seed2` 待评估，`merging/mappo/seed0` 待续训）
-- 当前 blocker：基线无 blocker；Tier B 剩余两个 run 需补完，v0.2.0 外部发布凭据在发布阶段再核对
-- 阶段二状态：16 项 passing、1 项 in_progress、13 项 not_started；`release-001` 已复核为 passing（GitHub Release + Zenodo DOI 四项 PASS）
+- 当前阶段状态（docs-003 核对）：`feature_list.json` 共 88 项；`exp-006`（Tier B 36/36 done，协议哈希 `335ab982…`）、`stats-001~004`、`exp-007`、`exp-011`、`infra-004`、`docs-005` 等均已 passing 并推送 `origin/phase2-real-engine`
+- `release-001` 为 `passing`（与 `feature_list.json` 一致）：GitHub tag `v0.1.0`（`391cfce`）+ Release 附件 + Zenodo DOI `10.5281/zenodo.25473685`
+- 当前进行中：后台 exp-012 正式消融训练运行中（日志 `/tmp/exp012_run.log`）；其余未收尾项为 `paper-002`、`paper-003`、`repro-001`、`release-003`、`release-002` 与 `docs-003`（本轮收尾）
+- 当前 blocker：v0.2.0 的 GitHub Release 可自动完成；Zenodo v0.2.0 归档需要 `ZENODO_TOKEN`（未拿到前 `release-002` 不得置 `passing`）。本地 Tier B `checkpoint.pt` 仅存 2/36（JSON 结果完整）
 
 ## 已完成模块
 
@@ -322,3 +323,20 @@
 - 已记录证据：`feature_list.json`、`results/zenodo_release.json`、`docs/release_checklist.md`、本轮命令输出
 - 已知风险：Tier B 仍有 `dense/mappo/seed2`（evaluating）与 `merging/mappo/seed0`（checkpointed 25600/32768）两个 run 未完成；部分交接文档仍滞后，待在 `docs-003` 统一刷新
 - 下一步：`exp-006` 补完两个 Tier B run，生成正式汇总与 run_meta，并通过结果完整性校验
+
+### Session 022（跨会话续接，Linux CPU，合并记录）
+
+- 日期：2026-12-23
+- 目标：完成阶段二剩余全部实验、统计、图表、LaTeX 环境与论文工作流，形成可一键复现的 CPU-only 科研代码仓库，并按授权逐功能提交推送到 `origin/phase2-real-engine`。
+- 已完成并提交推送的功能（每个功能均有对应 git commit，证据写入 `feature_list.json`）：
+  - `stats-002`（提交 `aa0371a` 等）：报表与论文构建前置协议/结果门禁；`runner.py` 修复 `done` 但缺 `checkpoint.pt` 时重训补齐。
+  - `stats-001`（`ea49ab3`）：显著性改为 stage1 按训练种子配对（修正 30 episode 伪重复口径），效应量/方向/功效说明齐全，`strict=True` 行集合与逐格重算通过。
+  - `exp-007`（`09dc279`）：E7 四维真实泛化完成，新增 `jitter_scale`（默认 1.0 指纹 `60dd248224347abe` 不变，`exp:determinism` 验证），MAPPO 单列 + 跨间隔不可比标注 + 退化 CSV/热力图，CSV 654 数值单元格核对一致。
+  - `exp-011`（`56f9279`）：E8-c 18/18 迁移评估（A 组本地 Linux 重建 checkpoint 的口径如实声明）；补齐组级 bootstrap CI、CSV 导出与真实误差棒图（修复伪 CI 与近零基线相对差误导），可迁移/不可迁移结论写入 `docs/experiment_log.md` §16。分支已推送。
+  - `infra-004`（`ed61c7e`）：新增 `scripts/setup_tex_env.py` 与 `mise run paper:deps`（幂等 TinyTeX + cas-dc + 静态 Noto 字体）；修复 `build_paper.py` 回退 xelatex 仍提前返回 1 的 bug，增加 `missing_chars=0` 门禁；实测 PDF 7 页 `missing_chars=0`。
+  - `stats-003`（`076c723`）：`e6.main(strict=True)` 检查必需图本次刷新；PNG 去除 Creation Time 元数据逐字节可复现；11 张必需图 SHA256 同步 `paper/cas-dc/figures` 并写 `figures_manifest.json`；新增 `fig_speedup`；`paper:build` 图表失败即非零退出。
+  - `stats-004`（`4e49f50`）：新增 `latex_macros.py`（421 个宏）与升级版 `check_paper_numbers.py`；E4 主表改为 `BPZ_TABLE` 块内全宏表格，`mise run stats:verify` 全链路通过，`paper:build` 内置宏门禁；三种篡改场景 CLI 均 rc=1 带文件行号；`mise run verify` 全绿。
+  - `docs-005`（`62ca2f2`）：详细设计 §9.1、架构文档、决策记录 D11~D18 落地与 8 条显式裁剪/偏差清单回写；旧摘要采样器标注仅评估用。
+- 后台启动的长任务：`mise run exp:exp012`（10 workers，正式预算 3 种子，λ 与 dt 独立扫描 real+fake），日志 `/tmp/exp012_run.log`，交接时 `lambda_0p5` real 已完成 18/18、`lambda_1p0` 训练中。
+- 下一步：`docs-003` 收尾提交 → `paper-002` / `paper-003` → 等待并验收 `exp-012` → `repro-001`（干净 clone 实测）→ `release-003` → `release-002`。
+
