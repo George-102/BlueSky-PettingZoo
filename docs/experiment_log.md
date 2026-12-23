@@ -312,4 +312,22 @@ E8-b 奖励与终止一致性：所有配置 `termination_agreement=1.0`（120/2
 - **干净 clone 实测**：在 `/tmp/bpz_clean_clone` 从 `origin/phase2-real-engine` 提交 `cf33613` 独立 `git clone`（CPU-only，无 CUDA），实跑 `mise run reproduce` 退出码 `0`（`CLEAN_REPRO_EXIT=0`，日志 `/tmp/bpz_clean_reproduce.log`）：`init` 148.36 s、`SMOKE_OK`、`报表完成 84 行 / 84 格一致`、`论文数字校验通过`、`复现清单同步校验通过`、`REPRODUCE_DETERMINISM_OK: 16 项确定性指标逐项一致`，clone 工作树 `git status --short` 为空。
 - **跨环境一致性**：归档基线来自 Windows Python 3.12.16，干净 clone 与本机复跑均为 Linux Python 3.15.3；三者在 `reset_same_env_max_abs_diff`、`two_run_max_abs_diff`、`two_run_returns_max_abs_diff`、`replay_max_abs_diff_xy`、`replay_sim_time_abs_diff` 上均为 `0.0`，场景指纹 `60dd248224347abe` 一致。墙钟 11.35 s（基线）vs 8.86 s（clone）按契约排除。
 
+## 19. exp-012 正式预算双维消融（真实引擎 + FakeEngine 同预算对照）
+
+- **设计**：奖励共享 $\lambda\in\{0,0.5,1\}$ 与决策间隔 $dt\in\{1,5,10\}$ s 两维度独立扫描（非全交叉），沿用 Tier B 预算（Crossing/Dense 16384、Merging 32768 环境步）、IPPO/MAPPO 超参、3 训练种子（0/1/2）× 10 评估种子（0..9）；$\lambda=0$ 与 $dt=5$ s 直接复用 `e4_real.yaml`（real）与 `e8c_fake.yaml`（fake）已完成 run，另 8 个非参考点（4 real + 4 fake，各 18 runs）均由 `experiments/e12_ablation.py --train-real --train-fake` 实跑完成。全部 10 个协议 `load_protocol(...).sha256()` 与 `results/e12_ablation.json` 中记录一致。
+- **产物**：`results/e12_ablation.json`、`results/tables/e12_ablation.csv`（360 行：2 维 × 2 侧 × 3 取值 × 6 组 × 5 指标，`n_train_seeds=3`）、`results/tables/e12_ablation_table.json`、`figures/fig_exp012_reward_lambda.png`、`figures/fig_exp012_decision_interval.png`；统计为两级聚合（训练种子内评估种子均值 → 跨训练种子均值±标准差），配对差值按 `train_seed` 配对并给固定种子 bootstrap 95% CI。报告 `notes` 显式给出 $n=3$ 功效限制、跨间隔回报不可比与 Dense `spacing=2*decision_interval` 耦合说明。
+- **报告阶段两处校验修复（TDD，未弱化门禁）**：（1）`validate_point_runs` 原先把 `random`/`rule` 非训练基线也按 `done_steps == spec.train_steps` 校验，而 `runner.py` 对基线 `done_steps` 恒为 0；改为训练方法须等于预算、基线须为 0，双向篡改均拒绝。（2）报告配对组合原从参考点 `e4_real` 推导，含参考点独有的 `random`/`rule`，导致非参考点无对应 run 而空均值；新增 `common_scenarios_methods` 取所有点/引擎侧共同的 `(scenario, method)` 交集（仅 IPPO/MAPPO），并保留缺失组合与种子不对齐的显式报错。
+- **6 组（场景×方法）平均完成率（真实引擎 / FakeEngine）**：
+
+| 维度 | 取值 | 真实引擎均值 | FakeEngine 均值 |
+| --- | --- | ---: | ---: |
+| 奖励共享 $\lambda$ | 0 | 0.644 | 0.866 |
+| 奖励共享 $\lambda$ | 0.5 | 0.437 | 0.645 |
+| 奖励共享 $\lambda$ | 1 | 0.167 | 0.206 |
+| 决策间隔 (s) | 1 | 0.159 | 0.181 |
+| 决策间隔 (s) | 5 | 0.644 | 0.866 |
+| 决策间隔 (s) | 10 | 0.634 | 0.700 |
+
+- **结论与口径差异解释**：（1）$\lambda$ 增大在真实引擎上单调降低完成率，FakeEngine 同预算对照亦单调下降，完成率配对差值方向一致 11/12，说明 E5 中“$\lambda$ 平坦”是 2048 步欠拟合假象，该奖励结构下共享项削弱个体航迹优化，且该效应不依赖引擎保真度。（2）$dt=5$ s 与 $10$ s 显著优于 $1$ s，两口径完成率配对差值方向一致 12/12，但 $1$ s 高频决策失败同时受 Dense `spacing=2*dt` 耦合影响，跨间隔回报绝对值不可比。（3）两维度所有点最大碰撞数均为 0.000（LoS 未升级为碰撞）；LoS 在 Dense 决策间隔维度 real-vs-fake 方向分歧（0/2 同向），提示 FakeEngine 简化动力学低估高密度拥堵安全差异。论文 E5.2 小节与 `paper_extra_tables.json`（新增 28 个 `\BpzFormal...` 宏）已同步这些正式结果，取代旧 E5 短预算的 $\lambda$ 假设。
+
 

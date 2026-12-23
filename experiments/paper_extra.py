@@ -50,6 +50,17 @@ def num_word(value: float | int) -> str:
     return WORD_MAP[int(v)]
 
 
+FORMAL_WORDS: dict[float, str] = {
+    0.0: "Zero", 0.5: "Half", 1.0: "One", 5.0: "Five", 10.0: "Ten",
+}
+
+
+def formal_word(value: float) -> str:
+    if float(value) not in FORMAL_WORDS:
+        raise ValueError(f"E12 消融点无对应英文词: {value!r}")
+    return FORMAL_WORDS[float(value)]
+
+
 def _read_json(path: Path) -> dict[str, Any]:
     if not path.exists():
         raise FileNotFoundError(f"缺少结果文件: {path}")
@@ -286,7 +297,42 @@ def build_extra_tables(results_dir: str | Path) -> dict[str, Any]:
             e2_max = max(e2_max, float(axis_val.get("max_abs", 0.0)))
     replay_xy = max((float(r.get("replay_max_abs_diff_xy", 0.0)) for r in replay.get("runs", [])), default=0.0)
 
+    # ---- E12 正式双维消融（真实引擎 + FakeEngine 同预算对照） ----
+    e12_out: dict[str, Any] = {}
+    e12_path = rdir / "e12_ablation.json"
+    if e12_path.exists():
+        e12 = _read_json(e12_path)
+        for dim_key, out_key in (("reward_lambda", "lam"), ("decision_interval", "interval")):
+            block = e12["dimensions"][dim_key]
+            sides: dict[str, Any] = {}
+            for side in ("real", "fake"):
+                pts = []
+                for val_key, by_sm in block["points"][side].items():
+                    comps = [float(x["metrics"]["task_completion_rate"]["mean"]) for x in by_sm.values()]
+                    colls = [float(x["metrics"]["collision_count"]["mean"]) for x in by_sm.values()]
+                    pts.append({
+                        "value": float(val_key),
+                        "comp_mean": fmean(comps),
+                        "collision_max": max(colls),
+                    })
+                sides[side] = sorted(pts, key=lambda p: p["value"])
+            comp_dirs = [
+                bool(pair["same_direction"])
+                for comp in block["comparisons"].values()
+                for metric, pair_list in comp.items()
+                if metric == "task_completion_rate"
+                for pair in pair_list
+            ]
+            e12_out[out_key] = {
+                "values": [float(v) for v in block["values"]],
+                "reference_value": float(block["reference_value"]),
+                "sides": sides,
+                "same_dir_comp": sum(comp_dirs),
+                "total_comp": len(comp_dirs),
+            }
+
     return {
+        "e12": e12_out,
         "e3": e3,
         "e5": e5_out,
         "fake_e4": fake_e4,
@@ -450,6 +496,19 @@ def expected_extra_macro_values(extra: dict[str, Any]) -> dict[str, str]:
         put(prefix + "SimLos", f"{g['los_sim']:.2f}")
         put(prefix + "RealLos", f"{g['los_real']:.2f}")
         put(prefix + "AbsLos", f"{g['los_abs']:.2f}")
+
+    # E12 正式双维消融（真实引擎 + FakeEngine 同预算对照）
+    e12 = extra.get("e12") or {}
+    for out_key, prefix in (("lam", "FormalLam"), ("interval", "FormalInt")):
+        if out_key not in e12:
+            continue
+        for side, side_word in (("real", "Real"), ("fake", "Fake")):
+            for pt in e12[out_key]["sides"][side]:
+                w = formal_word(pt["value"])
+                put(prefix + side_word + "Comp" + w, f"{pt['comp_mean']:.3f}")
+                put(prefix + side_word + "Coll" + w, f"{pt['collision_max']:.3f}")
+        put(prefix + "SameDirComp", str(int(e12[out_key]["same_dir_comp"])))
+        put(prefix + "TotalComp", str(int(e12[out_key]["total_comp"])))
 
     # Repro / E2
     rep = extra["repro"]

@@ -8,9 +8,9 @@
 - 标准启动路径：`mise run init`
 - 标准验证路径：`mise run verify`（ruff + mypy + 232 项 unit/api 测试通过，1 skipped）
 - 真实引擎集成：`mise run test:integration`（13 项通过，仅有 BlueSky 弃用警告）
-- 当前阶段状态（repro-001 中间核对）：`feature_list.json` 共 88 项，84 项 `passing`、`in_progress` 1 项（`repro-001`）；`exp-006`（Tier B 36/36 done，协议哈希 `335ab982…`）、`stats-001~004`、`exp-007`、`exp-011`、`infra-004`、`docs-005`、`docs-003`、`paper-002`、`paper-003` 均已 passing 并推送 `origin/phase2-real-engine`；`repro-001` 实现已提交（`cf33613`），干净 clone 实测通过，待 `exp-012` 收尾后在最终提交上复核并置 `passing`
+- 当前阶段状态（exp-012 核对）：`feature_list.json` 共 88 项，85 项 `passing`、`in_progress` 1 项（`repro-001`）；`exp-006`（Tier B 36/36 done，协议哈希 `335ab982…`）、`stats-001~004`、`exp-007`、`exp-011`、`infra-004`、`docs-005`、`docs-003`、`paper-002`、`paper-003`、`exp-012` 均已 passing 并推送 `origin/phase2-real-engine`；`repro-001` 实现已提交（`cf33613`），干净 clone 实测通过，待在最终提交上复核并置 `passing`
 - `release-001` 为 `passing`（与 `feature_list.json` 一致）：GitHub tag `v0.1.0`（`391cfce`）+ Release 附件 + Zenodo DOI `10.5281/zenodo.25473685`
-- 当前进行中：后台 exp-012 正式消融训练运行中（日志 `/tmp/exp012_run.log`，已完成 real 4 个点，正在进入 fake 对照）；其余未收尾项为 `repro-001`（in_progress）、`exp-012`、`release-003`、`release-002`
+- 当前进行中：`repro-001`（唯一 in_progress，最终复核）；其余未收尾项为 `release-003`、`release-002`（需 `ZENODO_TOKEN`）
 - 当前 blocker：v0.2.0 的 GitHub Release 可自动完成；Zenodo v0.2.0 归档需要 `ZENODO_TOKEN`（未拿到前 `release-002` 不得置 `passing`）。本地 Tier B `checkpoint.pt` 仅存 2/36（JSON 结果完整）
 
 ## 已完成模块
@@ -363,3 +363,9 @@ ot=` 冲突）修复，并在 `scripts/build_paper.py` 加入可选 `pdftotext` 
 - 确定性对比契约：显式白名单 16 项指标，数值容差全为 `0.0`、非数值精确相等；`wall_time_s`/`env` 排除并写入 `results/repro_report.json` 的 `tolerances`/`excluded_metrics`/`comparisons`/`failed`。
 - 实测：当前工作区与 `/tmp/bpz_clean_clone`（从 `cf33613` 干净 clone，CPU-only）均通过 `mise run reproduce`（clone `CLEAN_REPRO_EXIT=0`，init 148.36 s、`SMOKE_OK`、84 行报表/84 格一致、959 宏/513 引用、12 协议/15 命令、16 项确定性指标与 Windows Python 3.12.16 归档基线逐项 0.0 差异，clone `git status --short` 为空）；证据写入 `docs/experiment_log.md` §18。
 - 待办：`exp-012` 完成后在最终提交上再做一次干净 clone `mise run reproduce` 复核，将 `repro-001` 置 `passing` 并 commit+push。
+
+## Session 024（exp-012 正式预算双维消融收尾，2026-12-24 01:05）
+
+- 144 个非参考点 run（4 real + 4 fake × 18）全部完成，报告阶段修复两处校验口径（TDD 5 项全绿）：基线 `done_steps=0`（训练方法=预算）与 `common_scenarios_methods`（仅 IPPO/MAPPO 共同组合参与配对），生成 `results/e12_ablation.json`、360 行 CSV、2 张图。
+- 结论：真实引擎 λ=0/0.5/1 完成率 0.644/0.437/0.167（Fake 0.866/0.645/0.206，方向一致 11/12），推翻 E5 短预算“λ 平坦”假象；dt=1/5/10s 为 0.159/0.644/0.634（Fake 0.181/0.866/0.700，方向一致 12/12）；所有点最大碰撞 0.000，Dense LoS 方向 real-vs-fake 分歧（0/2）。
+- 论文新增 E5.2 小节、表 4 与 2 图，`paper_extra_tables.json` 新增 28 个 `\BpzFormal...` 宏（987 宏、540 处引用），修复 6 列表越界后 PDF 17 页 missing_chars=0；`docs/experiment_log.md` §19 记录完整口径；`exp-012` 置 `passing`。

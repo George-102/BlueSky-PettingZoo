@@ -1727,7 +1727,7 @@
       "area": "experiments",
       "title": "真实引擎消融复现（可选 P2）",
       "user_visible_behavior": "关键消融维度在真实引擎上复现，并给出与 FakeEngine 口径的差异。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "exp-006"
       ],
@@ -1736,7 +1736,12 @@
         "预算与种子在协议中声明，结果与 FakeEngine 口径的差异有解释。",
         "若预算不足仅跑单种子，结果中标注统计功效限制。"
       ],
-      "evidence": [],
+      "evidence": [
+        "正式预算两维独立扫描完成：λ∈{0,0.5,1} 与 dt∈{1,5,10}s 非全交叉；沿用 Tier B 预算（crossing/dense 16384、merging 32768 环境步）、IPPO/MAPPO 超参与 3 训练种子×10 评估种子。λ=0 与 dt=5s 复用 e4_real.yaml / e8c_fake.yaml 已完成 run，8 个非参考点（4 real + 4 fake，各 18 runs，合计 144 runs）实跑全部 done；10 个协议 load_protocol(...).sha256() 与 results/e12_ablation.json 记录逐字一致。",
+        "产物齐全：results/e12_ablation.json、results/exp012_real/*.json（4 点+run_meta）、results/exp012_fake/*.json（4 点+run_meta）、results/tables/e12_ablation.csv（360 行，n_train_seeds=3）、e12_ablation_table.json、figures/fig_exp012_reward_lambda.png 与 fig_exp012_decision_interval.png；两级聚合（训练种子内评估种子均值→跨训练种子均值±std）、按 train_seed 配对 bootstrap 95% CI，notes 显式给出 n=3 功效限制、跨间隔回报不可比与 Dense spacing=2*dt 耦合。",
+        "报告阶段两处校验修复（TDD 先红后绿，未弱门禁）：validate_point_runs 区分训练方法（done_steps==spec.train_steps）与非训练基线（done_steps==0，与 runner 一致）；新增 common_scenarios_methods 取所有点/引擎侧共同的 (scenario,method) 交集（IPPO/MAPPO），消除参考点独有 random/rule 引发空均值与种子错位，并保留缺失组合/种子不对齐显式报错。tests/unit/test_e12_ablation.py 5 项全绿。",
+        "关键结论与口径解释：真实引擎 λ=0/0.5/1 平均完成率 0.644/0.437/0.167（Fake 0.866/0.645/0.206，完成率配对方向一致 11/12），取代 E5 短预算“λ 平坦”假象；dt=1/5/10s 为 0.159/0.644/0.634（Fake 0.181/0.866/0.700，方向一致 12/12）；所有点最大碰撞 0.000，Dense 决策间隔 LoS 方向 real-vs-fake 分歧（0/2）。论文新增 E5.2 小节与表/图、paper_extra_tables.json 新增 28 个纯字母宏（总 987 宏、540 处正文引用），mise run stats:verify 与 paper:build（17 页，missing_chars=0，视觉核验表 4 无越界）均通过；docs/experiment_log.md §19 记录完整口径。"
+      ],
       "notes": "P2 可选任务（计划 §2.2 未列入 Tier B）。仅在 exp-006 与 E7/E8 完成后启动。"
     },
     {

@@ -276,7 +276,46 @@ v0.1.0 发布的结果文件 \texttt{results/\allowbreak{}e4\_\allowbreak{}marl.
 \caption{四个配置维度的快速消融趋势（E5，FakeEngine 短预算口径，由 \texttt{e6\_\allowbreak{}figures.py} 生成）。}
 \end{figure}
 
-这组结果只能作定性假设生成，不能作为真实引擎收敛结论：（1）$K$ 取 1、3、5、10 时规则基线完成率完全相同（\BpzAbKOneComp{}），说明在所用 Rule-based 实现与 Crossing 4 机场景下 $K$ 未改变实际决策行为；（2）决策间隔与交通密度的规则基线数字同样来自 FakeEngine 简化动力学；（3）$\lambda$ 维度仅 2048 步训练，\BpzAbLamZeroComp{}、\BpzAbLamHalfComp{}、\BpzAbLamOneComp{} 反映的是严重欠拟合噪声。为此，仓库已定义正式预算的独立双维消融协议脚本 \texttt{experiments/\allowbreak{}e12\_\allowbreak{}ablation.py}（$\lambda$ 与决策间隔独立扫描、沿用 Tier B 训练预算与 3 个训练种子，并配同预算 FakeEngine 对照），其结果口径与报告由该脚本在完整跑完后单独生成与核验。
+这组结果只能作定性假设生成，不能作为真实引擎收敛结论：（1）$K$ 取 1、3、5、10 时规则基线完成率完全相同（\BpzAbKOneComp{}），说明在所用 Rule-based 实现与 Crossing 4 机场景下 $K$ 未改变实际决策行为；（2）决策间隔与交通密度的规则基线数字同样来自 FakeEngine 简化动力学；（3）$\lambda$ 维度仅 2048 步训练，\BpzAbLamZeroComp{}、\BpzAbLamHalfComp{}、\BpzAbLamOneComp{} 反映的是严重欠拟合噪声。正式预算下的独立双维消融（exp-012）见下一小节，其结论取代本小节的 $\lambda$ 与决策间隔假设。
+
+\subsection{E5.2：正式预算双维消融（exp-012，真实引擎与 FakeEngine 同预算对照）}
+\texttt{experiments/\allowbreak{}e12\_\allowbreak{}ablation.py} 对奖励共享 $\lambda\in\{0,0\text{.}5,1\}$ 与决策间隔 $dt\in\{1,5,10\}$ s 两个维度**独立扫描**（非全交叉），沿用 Tier B 训练预算（Crossing/Dense 16384、Merging 32768 环境步）、IPPO/MAPPO 超参、3 个训练种子与 10 个评估种子；$\lambda=0$ 与 $dt=5$ s 基线直接复用 Tier B 真实引擎与 E8-c FakeEngine 已完成 run，所有非参考点均以同预算在真实引擎与 FakeEngine 上成对训练，结果见 \texttt{results/\allowbreak{}e12\_\allowbreak{}ablation.json} 与 \texttt{results/\allowbreak{}tables/\allowbreak{}e12\_\allowbreak{}ablation.csv}（360 行，每格 $n=3$ 训练种子）。统计采用两级聚合（训练种子内对评估种子取均值，再跨训练种子聚合），配对差值以 \texttt{train\_\allowbreak{}seed} 为单位并给出固定种子 bootstrap 95\% CI。
+
+\begin{table}[width=\linewidth,pos=h]
+\centering
+\caption{exp-012 正式预算双维消融：6 个（场景，方法）组合的平均任务完成率；真实引擎与 FakeEngine 同预算同种子对照，所有点最大碰撞数均为 \BpzFormalLamRealCollZero{}。}
+\label{tab:e12}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrr}
+\toprule
+维度 & 取值 & 真实完成率 & Fake 完成率 \\
+\midrule
+% BPZ_TABLE_BEGIN
+奖励共享 $\lambda$ & 0 & $\BpzFormalLamRealCompZero$ & $\BpzFormalLamFakeCompZero$ \\
+奖励共享 $\lambda$ & 0\text{.}5 & $\BpzFormalLamRealCompHalf$ & $\BpzFormalLamFakeCompHalf$ \\
+奖励共享 $\lambda$ & 1 & $\BpzFormalLamRealCompOne$ & $\BpzFormalLamFakeCompOne$ \\
+决策间隔 (s) & 1 & $\BpzFormalIntRealCompOne$ & $\BpzFormalIntFakeCompOne$ \\
+决策间隔 (s) & 5 & $\BpzFormalIntRealCompFive$ & $\BpzFormalIntFakeCompFive$ \\
+决策间隔 (s) & 10 & $\BpzFormalIntRealCompTen$ & $\BpzFormalIntFakeCompTen$ \\
+% BPZ_TABLE_END
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[width=\linewidth,pos=h]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_exp012_reward_lambda.png}
+\caption{exp-012 奖励共享 $\lambda$ 维度：Crossing/Merging/Dense 下 IPPO 与 MAPPO 的任务完成率与碰撞数（实线真实引擎、虚线 FakeEngine，误差棒为跨 3 个训练种子的标准差）。}
+\end{figure}
+
+\begin{figure}[width=\linewidth,pos=h]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_exp012_decision_interval.png}
+\caption{exp-012 决策间隔维度：同口径对比 $dt\in\{1,5,10\}$ s（跨间隔回报绝对值不可直接比较，见正文）。}
+\end{figure}
+
+正式预算给出与 E5 短预算不同的明确结论：（1）奖励共享系数增大在真实引擎上单调降低平均完成率（$\lambda=0,0\text{.}5,1$ 分别为 \BpzFormalLamRealCompZero{}、\BpzFormalLamRealCompHalf{}、\BpzFormalLamRealCompOne{}），FakeEngine 同预算对照亦单调下降（\BpzFormalLamFakeCompZero{}、\BpzFormalLamFakeCompHalf{}、\BpzFormalLamFakeCompOne{}）；两口径在 \BpzFormalLamSameDirComp{}/\BpzFormalLamTotalComp{} 组完成率配对差值上方向一致，说明 E5 中“$\lambda$ 平坦”是 2048 步欠拟合造成的假象，本奖励结构下共享项削弱了个体航迹优化，且该效应不依赖引擎保真度。（2）决策间隔在真实引擎上以 $5$ s 与 $10$ s 显著优于 $1$ s（\BpzFormalIntRealCompOne{} vs \BpzFormalIntRealCompFive{} / \BpzFormalIntRealCompTen{}），FakeEngine 方向完全一致（\BpzFormalIntSameDirComp{}/\BpzFormalIntTotalComp{} 组完成率配对差值同向）；但 $1$ s 高频决策下的失败率上升同时受 Dense 场景进入间隔 $\mathrm{spacing}=2\,dt$ 的场景内耦合影响，跨间隔回报绝对值亦不可直接比较。（3）两维度所有点的最大碰撞数均为 \BpzFormalLamRealCollZero{}（LoS 未升级为碰撞），而 LoS 计数在 Dense 决策间隔维度上的 real-vs-fake 效应方向出现分歧（0/2 同向），提示 FakeEngine 简化动力学仍低估高密度拥堵的安全差异。$n=3$ 训练种子的统计功效限制见效度威胁节。
 
 \subsection{E7：泛化能力}
 E7 协议与 Tier B 场景参数一致（协议 SHA-256 同为 \texttt{335ab982a308da54}\dots），评估引擎为真实 BlueSky，结果文件为 \texttt{results/\allowbreak{}e7\_\allowbreak{}generalization.json}（对应 CSV \texttt{results/\allowbreak{}tables/\allowbreak{}e7\_\allowbreak{}degradation.csv} 及附加表 \texttt{paper\_\allowbreak{}extra\_\allowbreak{}tables.json}）。与 Tier B 的三训练种子均值不同，E7 使用 \texttt{results/\allowbreak{}e7\_\allowbreak{}policies} 下训练种子为 \BpzGenTrainSeedVal{} 的策略（\BpzGenNTrainSeeds{} 个训练种子），每个配置在 \BpzGenNEvalSeeds{} 个评估种子上评估，仅作描述性泛化分析（\texttt{descriptive\_\allowbreak{}only=true}），不做显著性推断。因此 E7 参考行（$N=4$、$dt=5$ s）的完成率（如 IPPO crossing \BpzGenDensCrossingIppoNFourComp{}）反映的是单训练种子表现，与表~\ref{tab:e4} 的三训练种子均值（\BpzCrossingIppoCompMean{}）口径不同，不应混用。退化约定为：\texttt{degradation\_\allowbreak{}pct} 正数表示性能退化、负数表示改善（已按指标方向调整；基线均值为 0 时相对百分比置空）。
@@ -403,7 +442,7 @@ dense & mappo & $\BpzSimRealDenseMappoSimComp$ & $\BpzSimRealDenseMappoRealComp$
 \section{Threats to Validity（效度威胁）}
 为保证科研结论可复核，本节集中列出影响内部、统计、构念与外部效度的主要威胁及本文已采取的缓解措施。
 
-\textbf{（1）统计结论效度：训练种子数与多重比较。} 正式 Tier B 与 E8-c 仅有 3 个独立训练种子（配对单位 \texttt{train\_\allowbreak{}seed}）。在 $n=3$ 下，双侧 Wilcoxon 检验最小可达 $p$ 值为 \BpzSigMinPraw{}，Holm 校正后全部 \BpzSigTotalCount{} 组比较均未达到 0.05 显著性水平（\BpzSigSignificantCount{} 组显著）；bootstrap 95\% CI 基于仅 3 个配对差值，端点只能取少数离散均值组合，分辨率粗糙。因此本文从不把“未显著”解释为“无差异”，所有结论均同时报告均值差方向、bootstrap 区间、Cliff's $\delta$ 与逐训练种子原始数据（\texttt{results/\allowbreak{}tables/\allowbreak{}significance\_\allowbreak{}table.json}）。E7 泛化更只有 1 个训练种子（seed \BpzGenTrainSeedVal{}），完全属于描述性结果；E5 奖励共享维度仅有 3 个评估种子和 2048 步预算。缓解路径是增大独立训练种子数并预注册检验族，而非放宽多重校正阈值。
+\textbf{（1）统计结论效度：训练种子数与多重比较。} 正式 Tier B 与 E8-c 仅有 3 个独立训练种子（配对单位 \texttt{train\_\allowbreak{}seed}）。在 $n=3$ 下，双侧 Wilcoxon 检验最小可达 $p$ 值为 \BpzSigMinPraw{}，Holm 校正后全部 \BpzSigTotalCount{} 组比较均未达到 0.05 显著性水平（\BpzSigSignificantCount{} 组显著）；bootstrap 95\% CI 基于仅 3 个配对差值，端点只能取少数离散均值组合，分辨率粗糙。因此本文从不把“未显著”解释为“无差异”，所有结论均同时报告均值差方向、bootstrap 区间、Cliff's $\delta$ 与逐训练种子原始数据（\texttt{results/\allowbreak{}tables/\allowbreak{}significance\_\allowbreak{}table.json}）。E7 泛化更只有 1 个训练种子（seed \BpzGenTrainSeedVal{}），完全属于描述性结果；E5 快速探索的奖励共享维度仅有 3 个评估种子和 2048 步预算（其 $\lambda$ 结论已由 E5.2 正式预算双维消融取代，E5.2 同样受 $n=3$ 训练种子的功效限制）。缓解路径是增大独立训练种子数并预注册检验族，而非放宽多重校正阈值。
 
 \textbf{（2）内部效度与构念效度：替身引擎、指标口径与策略评估细节。} FakeEngine 在转向几何上与真实引擎存在最高 \texttt{\BpzFidMergingFiveXmax} m（merging）量级的轨迹偏差，safety/efficiency 奖励相关系数低；因此 FakeEngine 上的绝对回报、完成率与安全指标不构成对真实引擎的无偏估计。E8-c 的 A 组 checkpoint 因原始 Windows 权重未归档而在本地 CPU 重训，代表本地自洽 A/B 对照，而非原 v0.1.0 权重逐位迁移。决策间隔维度中不同间隔的回报累计步数不同，跨间隔 \texttt{episode\_\allowbreak{}return} 不可直接比较，本文跨间隔分析一律以完成率与 LoS 为准。此外动作空间是离散增量目标值调整而非连续控制指令，度量的是固定离散动作接口下的算法表现。
 

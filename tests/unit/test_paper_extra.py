@@ -328,3 +328,58 @@ def test_cpn_run_checks_extra_and_legacy_guards(pe, lm, cpn, tmp_path: Path) -> 
             macros_path=macros_path, tex_paths=[tex_path], min_macros=0,
             skip_table_consistency=True, extra_tables_path=extra_path, results_dir=rdir,
         )
+
+
+def test_e12_formal_ablation_macro_generation_and_tamper(pe, tmp_path: Path) -> None:
+    """exp-012 正式双维消融结果进入 paper_extra 与纯字母宏，可被重算门禁拦截篡改。"""
+    write_fake_results(tmp_path)
+
+    def _pt(comp: float) -> dict:
+        return {
+            f"{sc}/{method}": {
+                "metrics": {
+                    "task_completion_rate": {"mean": comp},
+                    "collision_count": {"mean": 0.0},
+                }
+            }
+            for sc in ("crossing", "merging", "dense")
+            for method in ("ippo", "mappo")
+        }
+
+    e12 = {
+        "status": "ok",
+        "dimensions": {
+            "reward_lambda": {
+                "values": [0.0, 0.5, 1.0], "reference_value": 0.0,
+                "points": {
+                    "real": {"0": _pt(0.8), "0.5": _pt(0.5), "1": _pt(0.2)},
+                    "fake": {"0": _pt(0.9), "0.5": _pt(0.6), "1": _pt(0.3)},
+                },
+                "comparisons": {},
+            },
+            "decision_interval": {
+                "values": [1.0, 5.0, 10.0], "reference_value": 5.0,
+                "points": {
+                    "real": {"1": _pt(0.2), "5": _pt(0.8), "10": _pt(0.7)},
+                    "fake": {"1": _pt(0.25), "5": _pt(0.9), "10": _pt(0.75)},
+                },
+                "comparisons": {},
+            },
+        },
+    }
+    (tmp_path / "e12_ablation.json").write_text(json.dumps(e12), encoding="utf-8")
+    extra = pe.build_extra_tables(tmp_path)
+    assert "e12" in extra
+    macros = pe.expected_extra_macro_values(extra)
+    assert macros["BpzFormalLamRealCompZero"] == "0.800"
+    assert macros["BpzFormalLamRealCompHalf"] == "0.500"
+    assert macros["BpzFormalLamRealCompOne"] == "0.200"
+    assert macros["BpzFormalIntRealCompOne"] == "0.200"
+    assert macros["BpzFormalIntRealCompFive"] == "0.800"
+    assert macros["BpzFormalIntRealCompTen"] == "0.700"
+    assert all(k.startswith("Bpz") and k[3:].isalpha() and k[3:].isascii() for k in macros)
+
+    bad = copy.deepcopy(extra)
+    bad["e12"]["lam"]["sides"]["real"][0]["comp_mean"] = 0.999
+    with pytest.raises(ValueError, match="e12.lam.sides.real"):
+        pe.verify_extra_tables(bad, extra)

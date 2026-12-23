@@ -1,0 +1,222 @@
+{
+  "config_snapshot": {
+    "simulation": {
+      "dt_sim": 0.1,
+      "decision_interval": 5.0,
+      "max_episode_time": 1200.0,
+      "id_pool_capacity": 100
+    },
+    "airspace": {
+      "ref_lat": 52.0,
+      "ref_lon": 4.0,
+      "lat_min": 51.0,
+      "lat_max": 53.0,
+      "lon_min": 2.8,
+      "lon_max": 5.2,
+      "alt_min": 1000.0,
+      "alt_max": 12000.0
+    },
+    "observation": {
+      "k": 5,
+      "observation_range": 40000.0,
+      "horizon": 300.0,
+      "sep_horizontal": 9260.0,
+      "sep_vertical": 305.0,
+      "criterion": "risk",
+      "normalize_scales": {
+        "x": 40000.0,
+        "y": 40000.0,
+        "alt": 12000.0,
+        "gs": 300.0,
+        "vs": 15.0,
+        "dist": 40000.0,
+        "angle": 180.0,
+        "spd_err": 100.0,
+        "alt_err": 1000.0,
+        "rel_pos": 40000.0,
+        "rel_alt": 2000.0,
+        "rel_vel": 100.0
+      }
+    },
+    "action": {
+      "heading_delta": [
+        -20.0,
+        -5.0,
+        0.0,
+        5.0,
+        20.0
+      ],
+      "speed_delta": [
+        -10.0,
+        0.0,
+        10.0
+      ],
+      "vs_delta": [
+        -7.5,
+        0.0,
+        7.5
+      ],
+      "limits": {
+        "v_min": 120.0,
+        "v_max": 260.0,
+        "alt_floor": 1000.0,
+        "alt_ceiling": 12000.0,
+        "vs_min": -15.0,
+        "vs_max": 15.0,
+        "turn_rate": 3.0
+      }
+    },
+    "reward": {
+      "lambda": 0.0,
+      "weights": {
+        "safety": 1.0,
+        "efficiency": 1.0,
+        "progress": 1.0,
+        "maneuver": 1.0,
+        "terminal": 1.0
+      },
+      "safety": {
+        "d_sep_h": 9260.0,
+        "d_sep_v": 305.0,
+        "alpha": 0.05,
+        "c_collision": 100.0
+      },
+      "efficiency": {
+        "scale_delay": 300.0,
+        "scale_xtrack": 100000.0
+      },
+      "progress": {
+        "d_max": 20000.0,
+        "gamma": 0.99
+      },
+      "maneuver": {
+        "beta": 0.05
+      },
+      "terminal": {
+        "r_goal": 50.0
+      }
+    },
+    "termination": {
+      "sep_horizontal": 9260.0,
+      "sep_vertical": 305.0,
+      "collision_horizontal": 926.0,
+      "collision_vertical": 61.0,
+      "los_tolerance": 3.0,
+      "task_timeout": 900.0,
+      "max_episode_time": 1200.0
+    },
+    "scenario": {
+      "name": "crossing",
+      "seed": 0,
+      "n_aircraft": 4,
+      "density": "medium",
+      "difficulty": "easy"
+    },
+    "extra": {
+      "protocol_sha256": "bb982a8dedd01e7c2927035ce3480d0cf4230fbbd93d29a1f2658696df37469c",
+      "hardware": {
+        "device": "cpu",
+        "cpu_count": 18,
+        "torch": "2.16.0+cpu",
+        "cuda": null,
+        "cuda_available": false,
+        "gpu": null
+      },
+      "overrides": {
+        "device": "cpu",
+        "scenarios": [],
+        "methods": [],
+        "train_seeds": [],
+        "max_runs": null,
+        "resume": true
+      }
+    }
+  },
+  "engine_version": "bluesky-simulator==1.1.1",
+  "platform_version": "bluesky-pettingzoo==0.1.0 python==3.15.3",
+  "git_commit": "373e5174514c56f381fea3e53234466a166e01ce",
+  "protocol": {
+    "name": "exp012_lambda_0p5_fake",
+    "file": "exp012_lambda_0p5_fake.yaml",
+    "path": "/home/chris/code/BlueSky-PettingZoo/experiments/protocols/exp012_lambda_0p5_fake.yaml",
+    "sha256": "bb982a8dedd01e7c2927035ce3480d0cf4230fbbd93d29a1f2658696df37469c",
+    "engine": "fake",
+    "formal": false
+  },
+  "seeds": {
+    "train": [
+      0,
+      1,
+      2
+    ],
+    "eval": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "train_seed_offset": 1000,
+    "training_scenario_seeds": [
+      1000,
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006,
+      1007,
+      1008,
+      1009,
+      1010,
+      1011,
+      1012,
+      1013,
+      1014,
+      1015,
+      1016,
+      1017,
+      1018,
+      1019,
+      1020,
+      1021,
+      1022,
+      1023,
+      1024,
+      1025,
+      1026,
+      1027,
+      1028,
+      1029,
+      1030,
+      1031,
+      1032,
+      1033
+    ]
+  },
+  "shard": {
+    "index": 0,
+    "count": 1
+  },
+  "hardware": {
+    "device": "cpu",
+    "cpu_count": 18,
+    "torch": "2.16.0+cpu",
+    "cuda": null,
+    "cuda_available": false,
+    "gpu": null
+  },
+  "overrides": {
+    "device": "cpu",
+    "scenarios": [],
+    "methods": [],
+    "train_seeds": [],
+    "max_runs": null,
+    "resume": true
+  }
+}

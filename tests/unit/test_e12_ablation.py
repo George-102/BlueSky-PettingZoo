@@ -59,14 +59,15 @@ def test_validate_point_runs_rejects_bad_budget_hash_and_perseed(tmp_path: Path)
     problems = m.validate_point_runs(proto, payload, tmp_path)
     assert problems  # 缺 18 个 run
 
-    # 构造完整但篡改一个 run 的 done_steps
+    # 构造完整但篡改一个 run 的 per_seed；done_steps 与 runner 口径一致（训练方法=预算，基线=0）
     runs = []
     for spec in proto.expand_runs():
         rd = spec.run_dir(tmp_path)
         rd.mkdir(parents=True)
+        expected_steps = spec.train_steps if spec.method in ("ippo", "mappo", "mappo_norm") else 0
         (rd / "progress.json").write_text(
             __import__("json").dumps(
-                {"status": "done", "done_steps": spec.train_steps, "protocol_sha256": proto.sha256()}
+                {"status": "done", "done_steps": expected_steps, "protocol_sha256": proto.sha256()}
             ),
             encoding="utf-8",
         )
@@ -83,6 +84,69 @@ def test_validate_point_runs_rejects_bad_budget_hash_and_perseed(tmp_path: Path)
     bad = copy.deepcopy(good)
     bad["runs"][0]["per_seed"]["episode_return"] = [0.5] * 3
     assert m.validate_point_runs(proto, bad, tmp_path)
+
+    # 参考协议含 random/rule 基线：runner 对非训练方法 done_steps=0，训练方法=预算
+    ref_proto = load_protocol(ROOT / "experiments/protocols/e4_real.yaml")
+    ref_root = tmp_path / "ref"
+    ref_runs = []
+    baseline_spec = None
+    for spec in ref_proto.expand_runs():
+        rd = spec.run_dir(ref_root)
+        rd.mkdir(parents=True)
+        expected_steps = spec.train_steps if spec.method in ("ippo", "mappo", "mappo_norm") else 0
+        (rd / "progress.json").write_text(
+            __import__("json").dumps(
+                {"status": "done", "done_steps": expected_steps, "protocol_sha256": ref_proto.sha256()}
+            ),
+            encoding="utf-8",
+        )
+        if spec.method in ("random", "rule") and baseline_spec is None:
+            baseline_spec = spec
+        per_seed = {k: [0.5] * len(ref_proto.eval_seeds) for k in m.ABLATION_METRICS}
+        ref_runs.append(
+            {
+                "scenario": spec.scenario, "method": spec.method, "seed": spec.seed,
+                "metrics": {k: {"mean": 0.5, "std": 0.0} for k in m.ABLATION_METRICS},
+                "per_seed": per_seed,
+            }
+        )
+    assert baseline_spec is not None
+    assert m.validate_point_runs(ref_proto, {"runs": ref_runs}, ref_root) == []
+    (baseline_spec.run_dir(ref_root) / "progress.json").write_text(
+        __import__("json").dumps(
+            {"status": "done", "done_steps": 1024, "protocol_sha256": ref_proto.sha256()}
+        ),
+        encoding="utf-8",
+    )
+    assert any("done_steps=" in p for p in m.validate_point_runs(ref_proto, {"runs": ref_runs}, ref_root))
+
+
+def test_common_scenarios_methods_excludes_reference_only_baselines() -> None:
+    m = _load_module()
+    ref = [
+        {"scenario": sc, "method": method, "seed": 0}
+        for sc in ("crossing", "merging", "dense")
+        for method in ("ippo", "mappo", "random", "rule")
+    ]
+    non_ref = [
+        {"scenario": sc, "method": method, "seed": 0}
+        for sc in ("crossing", "merging", "dense")
+        for method in ("ippo", "mappo")
+    ]
+    data = {
+        ("reward_lambda", 0.0, "real"): ref,
+        ("reward_lambda", 0.0, "fake"): ref,
+        ("reward_lambda", 0.5, "real"): non_ref,
+        ("reward_lambda", 0.5, "fake"): non_ref,
+    }
+    common = m.common_scenarios_methods(data)
+    assert common == sorted(
+        (sc, method)
+        for sc in ("crossing", "dense", "merging")
+        for method in ("ippo", "mappo")
+    )
+    with pytest.raises(RuntimeError, match="无共同"):
+        m.common_scenarios_methods({("reward_lambda", 0.0, "real"): [], ("reward_lambda", 0.5, "real"): non_ref})
 
 
 def test_all_exp012_protocols_load_with_expected_overrides() -> None:

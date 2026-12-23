@@ -1,4 +1,98 @@
 {
+  "e12": {
+    "lam": {
+      "values": [
+        0.0,
+        0.5,
+        1.0
+      ],
+      "reference_value": 0.0,
+      "sides": {
+        "real": [
+          {
+            "value": 0.0,
+            "comp_mean": 0.6444444444444445,
+            "collision_max": 0.0
+          },
+          {
+            "value": 0.5,
+            "comp_mean": 0.4369444444444445,
+            "collision_max": 0.0
+          },
+          {
+            "value": 1.0,
+            "comp_mean": 0.16749999999999998,
+            "collision_max": 0.0
+          }
+        ],
+        "fake": [
+          {
+            "value": 0.0,
+            "comp_mean": 0.8655555555555555,
+            "collision_max": 0.0
+          },
+          {
+            "value": 0.5,
+            "comp_mean": 0.6452777777777777,
+            "collision_max": 0.0
+          },
+          {
+            "value": 1.0,
+            "comp_mean": 0.20638888888888887,
+            "collision_max": 0.0
+          }
+        ]
+      },
+      "same_dir_comp": 11,
+      "total_comp": 12
+    },
+    "interval": {
+      "values": [
+        1.0,
+        5.0,
+        10.0
+      ],
+      "reference_value": 5.0,
+      "sides": {
+        "real": [
+          {
+            "value": 1.0,
+            "comp_mean": 0.15861111111111112,
+            "collision_max": 0.0
+          },
+          {
+            "value": 5.0,
+            "comp_mean": 0.6444444444444445,
+            "collision_max": 0.0
+          },
+          {
+            "value": 10.0,
+            "comp_mean": 0.6344444444444445,
+            "collision_max": 0.0
+          }
+        ],
+        "fake": [
+          {
+            "value": 1.0,
+            "comp_mean": 0.1813888888888889,
+            "collision_max": 0.0
+          },
+          {
+            "value": 5.0,
+            "comp_mean": 0.8655555555555555,
+            "collision_max": 0.0
+          },
+          {
+            "value": 10.0,
+            "comp_mean": 0.7000000000000001,
+            "collision_max": 0.0
+          }
+        ]
+      },
+      "same_dir_comp": 12,
+      "total_comp": 12
+    }
+  },
   "e3": {
     "recheck_steps": 20,
     "recheck_cases": [

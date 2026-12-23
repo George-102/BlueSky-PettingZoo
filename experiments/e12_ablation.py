@@ -32,7 +32,7 @@ import numpy as np
 
 from bluesky_pettingzoo.config.protocol import ExperimentProtocol, load_protocol
 from bluesky_pettingzoo.experiment.run_store import ProgressRecord, atomic_write_json
-from bluesky_pettingzoo.experiment.runner import run_protocol
+from bluesky_pettingzoo.experiment.runner import TRAINED_METHODS, run_protocol
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -215,8 +215,10 @@ def validate_point_runs(
             else:
                 if prog.status != "done":
                     problems.append(f"{key} 状态为 {prog.status}，非 done")
-                if int(prog.done_steps) != int(spec.train_steps):
-                    problems.append(f"{key} done_steps={prog.done_steps} 与预算 {spec.train_steps} 不符")
+                # runner 仅对训练方法累计训练步数；random/rule 基线不训练，done_steps 恒为 0
+                expected_steps = int(spec.train_steps) if spec.method in TRAINED_METHODS else 0
+                if int(prog.done_steps) != expected_steps:
+                    problems.append(f"{key} done_steps={prog.done_steps} 与预期 {expected_steps} 不符")
                 if prog.protocol_sha256 and prog.protocol_sha256 != sha:
                     problems.append(f"{key} progress 协议哈希与协议文件不一致")
     return problems
@@ -261,6 +263,19 @@ def train_points(
         )
 
 
+def common_scenarios_methods(
+    data: dict[tuple[str, float, str], list[dict[str, Any]]],
+) -> list[tuple[str, str]]:
+    """返回所有点/引擎侧共同存在的 (scenario, method) 组合（参考点独有的 random/rule 基线不参与配对）。"""
+    keys = [{(r["scenario"], r["method"]) for r in runs} for runs in data.values()]
+    if not keys:
+        raise RuntimeError("exp-012 无可用数据点")
+    common = sorted(set.intersection(*keys))
+    if not common:
+        raise RuntimeError("exp-012 各点/引擎侧间无共同的 (scenario, method) 组合")
+    return common
+
+
 def build_report(*, seed_base: int = 20261223) -> dict[str, Any]:
     """从已完成结果 JSON 构建 exp-012 报告；任何不完整即抛 RuntimeError。"""
     all_problems: list[str] = []
@@ -302,7 +317,7 @@ def build_report(*, seed_base: int = 20261223) -> dict[str, Any]:
         raise RuntimeError("exp-012 结果完整性校验失败:\n" + "\n".join(all_problems[:40]))
 
     report_dimensions: dict[str, Any] = {}
-    scenarios_methods = sorted({(r["scenario"], r["method"]) for r in data[("reward_lambda", 0.0, "real")]})
+    scenarios_methods = common_scenarios_methods(data)
 
     for dim, values, ref_val in (
         ("reward_lambda", [0.0, 0.5, 1.0], 0.0),
@@ -318,6 +333,8 @@ def build_report(*, seed_base: int = 20261223) -> dict[str, Any]:
                 for sc, m in scenarios_methods:
                     sub = [r for r in runs if r["scenario"] == sc and r["method"] == m]
                     ref_sub = [r for r in ref_runs if r["scenario"] == sc and r["method"] == m]
+                    if not sub or not ref_sub:
+                        raise RuntimeError(f"exp-012 缺失共同方法组合的 run: {sc}/{m}")
                     stats = {metric: two_level_stats(sub, metric) for metric in ABLATION_METRICS}
                     effects: dict[str, Any] = {}
                     if not (abs(val - ref_val) < 1e-9):
