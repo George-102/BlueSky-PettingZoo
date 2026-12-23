@@ -15,6 +15,9 @@ htmlcov/
 *.jsonl
 results/smoke/
 results/e7_policies/
+results/exp012_real/runs/
+results/exp012_fake/runs/
+paper/cas-dc/bpz-fonts.tex
 results/mappo_norm_ablation/runs/
 results/*_run.log
 

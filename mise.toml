@@ -111,6 +111,10 @@ run = "uv run pytest tests/integration/test_spike_contract.py -v"
 description = "生成 v0.1.0 发布归档包（dist/bluesky-pettingzoo-0.1.0.tar.gz）"
 run = "uv run python scripts/make_release_archive.py"
 
+[tasks."paper:deps"]
+description = "无 root 安装用户态 TinyTeX + els-cas-templates 并生成静态中文字体配置（infra-004）"
+run = "uv run python scripts/setup_tex_env.py"
+
 [tasks."paper:build"]
 description = "同步图表并用 XeLaTeX 构建 cas-dc 论文（paper/cas-dc/main.pdf）"
 run = "uv run python scripts/build_paper.py"

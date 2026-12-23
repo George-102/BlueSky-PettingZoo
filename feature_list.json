@@ -1896,14 +1896,20 @@
       "area": "infra",
       "title": "论文用户态 LaTeX 环境一键准备（mise paper:deps）",
       "user_visible_behavior": "无 root 权限的干净 Linux 环境可通过 mise run paper:deps 安装用户态 TinyTeX 与 els-cas-templates，随后 mise run paper:build 可直接构建 cas-dc 论文 PDF。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [],
       "verification": [
         "scripts/setup_tex_env.py 幂等：已存在可用 xelatex 与 cas-dc.cls 时不重复下载。",
         "mise.toml 提供 paper:deps 任务，且 paper:build 在 PATH 中找不到 xelatex 时可定位 ~/.TinyTeX/bin/x86_64-linux/xelatex。",
         "实际执行 mise run paper:deps 后 kpsewhich cas-dc.cls 返回有效路径，xelatex 可运行。"
       ],
-      "evidence": [],
+      "evidence": [
+        "新增 scripts/setup_tex_env.py：幂等检查 xelatex 与 `kpsewhich cas-dc.cls`，已安装时跳过下载（实测 `mise run paper:deps` 输出“已存在可用 xelatex 与 cas-dc.cls，跳过下载安装”，本次新装宏包=0）；缺失时从 GitHub rstudio/tinytex-releases 固定 tag v2026.12.04 下载 TinyTeX-1-linux-x86_64-v2026.12.04.tar.xz 并强制校验 sha256 13d4d593…ad03f，再 tlmgr 安装打底包并迭代捕获缺失 .sty/.cls 自动补缺",
+        "中文字体采用 fontset=none + 静态非可变 NotoSerifCJK/NotoSansCJK 的显式 Path 配置（拒绝 -VF 可变字体），写入机器相关的 paper/cas-dc/bpz-fonts.tex（已加入 .gitignore），main.tex 改为 fontset=none + \\IfFileExists{bpz-fonts.tex} 引入，消除 fontconfig 误选可变字体导致的 xdvipdfmx Invalid TTC index / SIGPIPE 损坏 PDF",
+        "修复 scripts/build_paper.py 中回退找到 ~/.TinyTeX xelatex 后仍提前 return 1 的 bug（拆出可测的 resolve_xelatex 与 run_xelatex_passes），每次构建自动 ensure_fonts_tex、从结果重生成报表与图表并执行 stats-002 门禁；新增 missing_chars != 0 或 PDF 过小非零退出",
+        "mise.toml 新增 paper:deps 任务；实测 `export PATH=$HOME/.TinyTeX/bin/x86_64-linux:$PATH; kpsewhich cas-dc.cls` 返回有效路径 /home/chris/.TinyTeX/texmf-dist/tex/latex/els-cas-templates/cas-dc.cls，xelatex --version 为 XeTeX 3.141592653-2.6-0.999998 (TeX Live 2026)",
+        "tests/unit/test_setup_tex_env.py 8 项 TDD 测试全部通过（解析/去重、拒绝 VF、sha256 校验拒绝篡改、幂等不触发 curl/tar、自动补缺安装恢复、build_paper 回退与缺字统计），ruff 全过；实际运行 mise run paper:build 成功生成 684329 字节 7 页 PDF，missing_chars=0"
+      ],
       "notes": "新增任务：满足 paper-002/003 与 release-002 的 missing_chars=0 DoD，不依赖系统 root 包管理器。"
     },
     {

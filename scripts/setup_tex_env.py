@@ -1,0 +1,366 @@
+#!/usr/bin/env python3
+"""infra-004：无 root 权限的用户态 TinyTeX + els-cas-templates + 静态中文字体一键准备。
+
+用法：
+    mise run paper:deps
+    # 或
+    uv run python scripts/setup_tex_env.py
+
+设计要点：
+- 幂等：已存在可用 xelatex 且 `kpsewhich cas-dc.cls` 命中时跳过下载与解压；
+- 固定 TinyTeX 版本、官方 GitHub Release URL 与 sha256，下载后强制校验哈希；
+- 先用已知依赖包打底，再迭代编译捕获缺失的 `.sty`/`.cls` 并用 `tlmgr search --global --file`
+  解析真实宏包名自动补齐（避免宏包名与文件名不一致导致手工安装遗漏）；
+- 中文字体采用 `ctex` 的 `fontset=none` + 显式静态非可变 Noto CJK `.ttc` 的 `Path` 配置
+  （避免 fontconfig 选中 NotoSerifCJK-VF.ttc 触发 xdvipdfmx `Invalid TTC index number`）；
+- 生成机器相关的 `paper/cas-dc/bpz-fonts.tex`（不入库），由 build_paper.py 每次构建前自动确保。
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+PAPER_DIR = ROOT / "paper" / "cas-dc"
+
+TINYTEX_VERSION = "v2026.12.04"
+TINYTEX_ARCHIVE = "TinyTeX-1-linux-x86_64-v2026.12.04.tar.xz"
+TINYTEX_URL = (
+    "https://github.com/rstudio/tinytex-releases/releases/download/"
+    f"{TINYTEX_VERSION}/{TINYTEX_ARCHIVE}"
+)
+TINYTEX_SHA256 = "13d4d59352f1a16c93bc982ac5c6d23f4b6b8f3c9b3f6399d7a75f28c0ead03f"
+
+# 已验证 cas-dc + ctex 需要的宏包（其余由 resolve_missing_packages 自动解析）
+TLMGR_BASE_PACKAGES: tuple[str, ...] = (
+    "els-cas-templates",
+    "ctex",
+    "zhnumber",
+    "xeCJK",
+    "preprint",
+    "booktabs",
+    "makecell",
+    "multirow",
+    "colortbl",
+    "tools",
+    "sttools",
+    "xspace",
+    "microtype",
+    "stix",
+    "inconsolata",
+    "xcolor",
+    "setspace",
+    "xstring",
+    "footmisc",
+)
+
+RunCmd = Callable[..., subprocess.CompletedProcess[str]]
+
+_SERIF_NAMES = ("NotoSerifCJK-Regular.ttc", "NotoSerifCJK-Bold.ttc")
+_SANS_NAMES = ("NotoSansCJK-Regular.ttc", "NotoSansCJK-Bold.ttc")
+_DEFAULT_SERIF_DIRS = (
+    "/usr/share/fonts/google-noto-serif-cjk-fonts",
+    "/usr/share/fonts/opentype/noto",
+    "/usr/share/fonts/noto-cjk",
+)
+_DEFAULT_SANS_DIRS = (
+    "/usr/share/fonts/google-noto-sans-cjk-fonts",
+    "/usr/share/fonts/opentype/noto",
+    "/usr/share/fonts/noto-cjk",
+)
+
+
+def _default_run(cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+    kwargs.setdefault("capture_output", True)
+    kwargs.setdefault("text", True)
+    kwargs.setdefault("errors", "replace")
+    return subprocess.run(cmd, **kwargs)
+
+
+def parse_missing_tex_files(output: str) -> list[str]:
+    """从 XeLaTeX 日志提取缺失的 .sty/.cls 文件名（去重保序）。"""
+    import re
+
+    found: list[str] = []
+    for m in re.finditer(r"File `([^']+\.(?:sty|cls))' not found", output):
+        name = m.group(1)
+        if name not in found:
+            found.append(name)
+    return found
+
+
+def parse_tlmgr_candidates(search_output: str) -> list[str]:
+    """从 `tlmgr search --global --file` 输出解析候选包名（排除文件路径行）。"""
+    import re
+
+    pkgs: list[str] = []
+    for line in search_output.splitlines():
+        if "//" in line or "/" in line:
+            continue
+        m = re.fullmatch(r"([A-Za-z][A-Za-z0-9_.-]*):", line.strip())
+        if m and m.group(1) not in pkgs:
+            pkgs.append(m.group(1))
+    return pkgs
+
+
+def discover_cjk_fonts(env: dict[str, str] | None = None) -> dict[str, Path]:
+    """定位静态非可变 Noto CJK TTC 字体文件，返回 serif/serif_bold/sans/sans_bold 路径。"""
+    environ = env if env is not None else dict(os.environ)
+    serif_dirs = (
+        [Path(environ["BPZ_NOTO_SERIF_DIR"])]
+        if environ.get("BPZ_NOTO_SERIF_DIR")
+        else [Path(d) for d in _DEFAULT_SERIF_DIRS]
+    )
+    sans_dirs = (
+        [Path(environ["BPZ_NOTO_SANS_DIR"])]
+        if environ.get("BPZ_NOTO_SANS_DIR")
+        else [Path(d) for d in _DEFAULT_SANS_DIRS]
+    )
+
+    def _find(dirs: list[Path], fname: str) -> Path:
+        for d in dirs:
+            p = d / fname
+            if p.exists() and "-VF" not in p.name:
+                return p.resolve()
+        raise FileNotFoundError(
+            f"未找到静态中文字体 {fname}（搜索目录：{', '.join(str(d) for d in dirs)}）。"
+            "请安装发行版 google-noto-*-cjk-fonts 包（非 VF 可变字体），"
+            "或设置环境变量 BPZ_NOTO_SERIF_DIR / BPZ_NOTO_SANS_DIR 指向字体目录。"
+        )
+
+    return {
+        "serif": _find(serif_dirs, _SERIF_NAMES[0]),
+        "serif_bold": _find(serif_dirs, _SERIF_NAMES[1]),
+        "sans": _find(sans_dirs, _SANS_NAMES[0]),
+        "sans_bold": _find(sans_dirs, _SANS_NAMES[1]),
+    }
+
+
+def render_fonts_tex(fonts: dict[str, Path]) -> str:
+    """生成 bpz-fonts.tex 内容（显式静态 Path 配置，拒绝 VF 字体）。"""
+    for key, path in fonts.items():
+        if "-VF" in Path(path).name:
+            raise ValueError(f"拒绝使用可变字体 {key}={path}（会导致 xdvipdfmx Invalid TTC index）")
+
+    def _posix(p: Path) -> str:
+        return str(p).replace("\\", "/")
+
+    serif_dir = _posix(fonts["serif"].parent) + "/"
+    sans_dir = _posix(fonts["sans"].parent) + "/"
+    return (
+        "% Auto-generated by scripts/setup_tex_env.py — do not edit (machine-specific paths)\n"
+        f"\\setCJKmainfont[Path={serif_dir},BoldFont={fonts['serif_bold'].name}]{{{fonts['serif'].name}}}\n"
+        f"\\setCJKsansfont[Path={sans_dir},BoldFont={fonts['sans_bold'].name}]{{{fonts['sans'].name}}}\n"
+        f"\\setCJKmonofont[Path={sans_dir}]{{{fonts['sans'].name}}}\n"
+    )
+
+
+def ensure_fonts_tex(paper_dir: str | Path) -> Path:
+    """确保 paper_dir/bpz-fonts.tex 存在且与当前机器字体路径一致（幂等）。"""
+    content = render_fonts_tex(discover_cjk_fonts())
+    out = Path(paper_dir) / "bpz-fonts.tex"
+    if not out.exists() or out.read_text(encoding="utf-8") != content:
+        out.write_text(content, encoding="utf-8")
+    return out
+
+
+def verify_archive_sha256(archive: str | Path, expected_sha256: str) -> None:
+    h = hashlib.sha256()
+    with open(archive, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            h.update(chunk)
+    got = h.hexdigest()
+    if got.lower() != expected_sha256.lower():
+        raise ValueError(f"TinyTeX 安装包 sha256 不匹配: got={got} expected={expected_sha256}")
+
+
+def _tex_env(bin_dir: Path) -> dict[str, str]:
+    env = dict(os.environ)
+    env["PATH"] = str(bin_dir) + os.pathsep + env.get("PATH", "")
+    return env
+
+
+def _which_in_bin(name: str, bin_dir: Path) -> str | None:
+    local = bin_dir / name
+    if local.exists() and os.access(local, os.X_OK):
+        return str(local)
+    return shutil.which(name, path=_tex_env(bin_dir)["PATH"])
+
+
+def _download_archive(url: str, dest: Path) -> None:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_suffix(dest.suffix + ".part")
+    subprocess.run(
+        ["curl", "-fL", "--retry", "3", "-o", str(tmp), url],
+        check=True,
+    )
+    tmp.replace(dest)
+
+
+def _install_tinytex(home: Path, bin_dir: Path, run_cmd: RunCmd, env: dict[str, str]) -> None:
+    download_dir = home / ".cache" / "bpz-tinytex"
+    archive = download_dir / TINYTEX_ARCHIVE
+    if archive.exists():
+        try:
+            verify_archive_sha256(archive, TINYTEX_SHA256)
+        except ValueError:
+            archive.unlink(missing_ok=True)
+    if not archive.exists():
+        print(f"[infra-004] 下载 TinyTeX: {TINYTEX_URL}", flush=True)
+        _download_archive(TINYTEX_URL, archive)
+    verify_archive_sha256(archive, TINYTEX_SHA256)
+
+    print(f"[infra-004] 解压到 {home / '.TinyTeX'} ...", flush=True)
+    with tempfile.TemporaryDirectory(dir=str(home)) as td:
+        tmp_dir = Path(td)
+        run_cmd(["tar", "-xJf", str(archive), "-C", str(tmp_dir)], check=True, env=env)
+        candidates = [
+            p
+            for p in (tmp_dir / ".TinyTeX", tmp_dir / "TinyTeX", tmp_dir)
+            if (p / "bin" / "x86_64-linux" / "xelatex").exists()
+        ]
+        if not candidates:
+            for root, _dirs, _files in os.walk(tmp_dir):
+                if Path(root).name == "x86_64-linux" and Path(root).parent.name == "bin" and (Path(root) / "xelatex").exists():
+                    candidates.append(Path(root).parent.parent)
+                    break
+        if not candidates:
+            raise RuntimeError("解压后未找到 bin/x86_64-linux/xelatex")
+        src_root = candidates[0]
+        dst_root = home / ".TinyTeX"
+        if dst_root.exists():
+            shutil.rmtree(dst_root)
+        shutil.move(str(src_root), str(dst_root))
+
+
+def _kpsewhich_cas_dc(bin_dir: Path, run_cmd: RunCmd, env: dict[str, str]) -> str | None:
+    kp = _which_in_bin("kpsewhich", bin_dir)
+    if kp is None:
+        return None
+    proc = run_cmd([kp, "cas-dc.cls"], env=env)
+    if proc.returncode == 0 and proc.stdout.strip():
+        return proc.stdout.strip().splitlines()[0].strip()
+    return None
+
+
+def resolve_missing_packages(
+    xelatex_cmd: str,
+    paper_dir: str | Path,
+    *,
+    run_cmd: RunCmd | None = None,
+    env: dict[str, str] | None = None,
+    max_iters: int = 20,
+) -> dict[str, Any]:
+    """迭代编译 main.tex 并按缺失 .sty/.cls 自动 tlmgr 安装，直到编译通过。"""
+    runner = run_cmd or _default_run
+    run_env = env if env is not None else os.environ
+    installed: list[str] = []
+    attempted_pkgs: set[str] = set()
+    tried_files: set[str] = set()
+
+    for _it in range(max_iters):
+        proc = runner(
+            [xelatex_cmd, "-interaction=nonstopmode", "-halt-on-error", "main.tex"],
+            cwd=str(paper_dir),
+            env=run_env,
+        )
+        if proc.returncode == 0:
+            return {"ok": True, "installed": installed}
+        output = (proc.stdout or "") + "\n" + (proc.stderr or "")
+        missing = parse_missing_tex_files(output)
+        if not missing:
+            raise RuntimeError(f"XeLaTeX 编译失败且非缺宏包错误:\n{output[-3000:]}")
+        progress_made = False
+        for fname in missing:
+            if fname in tried_files:
+                continue
+            tried_files.add(fname)
+            search = runner(["tlmgr", "search", "--global", "--file", f"/{fname}"], env=run_env)
+            candidates = [c for c in parse_tlmgr_candidates(search.stdout or "") if c not in attempted_pkgs]
+            for pkg in candidates[:2]:
+                attempted_pkgs.add(pkg)
+                ins = runner(["tlmgr", "install", pkg], env=run_env)
+                if ins.returncode == 0:
+                    installed.append(pkg)
+                    progress_made = True
+                    print(f"[infra-004] tlmgr install {pkg}  (for {fname})", flush=True)
+                    break
+            else:
+                raise RuntimeError(f"无法通过 tlmgr 找到并安装缺失宏包 {fname} 的候选包: {candidates}")
+        if progress_made:
+            runner(["mktexlsr"], env=run_env)
+    raise RuntimeError(f"自动安装缺失 LaTeX 宏包超过最大迭代次数 {max_iters}")
+
+
+def ensure_tex_env(
+    *,
+    home: Path | None = None,
+    paper_dir: Path | None = None,
+    run_cmd: RunCmd | None = None,
+) -> dict[str, Any]:
+    """幂等安装/校验 TinyTeX 与 cas-dc，并生成字体配置。"""
+    runner = run_cmd or _default_run
+    home = home or Path.home()
+    paper_dir = paper_dir or PAPER_DIR
+    bin_dir = home / ".TinyTeX" / "bin" / "x86_64-linux"
+    env = _tex_env(bin_dir)
+
+    xelatex = _which_in_bin("xelatex", bin_dir)
+    cas_dc = _kpsewhich_cas_dc(bin_dir, runner, env) if xelatex else None
+    if xelatex and cas_dc:
+        print("[infra-004] 已存在可用 xelatex 与 cas-dc.cls，跳过下载安装（幂等）。", flush=True)
+    else:
+        _install_tinytex(home, bin_dir, runner, env)
+        env = _tex_env(bin_dir)
+        xelatex = _which_in_bin("xelatex", bin_dir)
+        if not xelatex:
+            raise RuntimeError("TinyTeX 安装后仍未找到 xelatex")
+        tlmgr = _which_in_bin("tlmgr", bin_dir) or "tlmgr"
+        runner([tlmgr, "update", "--self"], env=env)
+        runner([tlmgr, "install", *TLMGR_BASE_PACKAGES], env=env)
+        runner([_which_in_bin("mktexlsr", bin_dir) or "mktexlsr"], env=env)
+
+    res = resolve_missing_packages(xelatex or str(bin_dir / "xelatex"), paper_dir, run_cmd=runner, env=env)
+    fonts_tex = ensure_fonts_tex(paper_dir)
+    cas_dc = _kpsewhich_cas_dc(bin_dir, runner, env)
+    if not cas_dc:
+        raise RuntimeError("kpsewhich 未找到 cas-dc.cls")
+
+    # 清理 probe 编译中间文件（保留 PDF 供核查，build_paper 会重新完整构建两遍）
+    for suffix in (".aux", ".log", ".abs", ".out"):
+        (Path(paper_dir) / f"main{suffix}").unlink(missing_ok=True)
+
+    return {
+        "xelatex": str(xelatex),
+        "cas_dc_cls": cas_dc,
+        "fonts_tex": str(fonts_tex),
+        "installed_packages": res["installed"],
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="用户态 TinyTeX + els-cas-templates 一键准备（infra-004）")
+    parser.add_argument("--home", default="", help="覆盖 HOME 目录（默认当前用户 HOME）")
+    parser.add_argument("--paper-dir", default=str(PAPER_DIR), help="paper/cas-dc 目录")
+    args = parser.parse_args(argv)
+    result = ensure_tex_env(
+        home=Path(args.home) if args.home else None,
+        paper_dir=Path(args.paper_dir),
+    )
+    print(
+        f"[infra-004] 完成: xelatex={result['xelatex']} cas-dc={result['cas_dc_cls']} "
+        f"fonts={result['fonts_tex']} 本次新装宏包={len(result['installed_packages'])}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

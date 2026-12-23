@@ -1,15 +1,24 @@
-"""构建 cas-dc LaTeX 论文：同步 figures/ 并用 XeLaTeX 编译两遍。
+"""构建 cas-dc LaTeX 论文：同步图表并用 XeLaTeX 编译两遍。
 
 运行：`mise run paper:build` 或 `uv run python scripts/build_paper.py`
 产出：`paper/cas-dc/main.pdf`
+
+约束：
+- xelatex 不在 PATH 时回退查找 `~/.TinyTeX/bin/x86_64-linux/xelatex`（找不到则提示 `mise run paper:deps`）；
+- 每次构建前自动生成静态 Noto CJK 字体的 `bpz-fonts.tex`（缺失静态字体时报错退出）；
+- 先从结果 JSON 重生成表与图并做结果门禁校验，再同步到 `paper/cas-dc/figures`；
+- 编译两遍后 `missing_chars` 必须严格为 0，否则非零退出。
 """
 from __future__ import annotations
 
+import importlib.util
 import os
 import shutil
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 PAPER_DIR = ROOT / "paper" / "cas-dc"
@@ -18,63 +27,100 @@ FIG_DST = PAPER_DIR / "figures"
 AUX_SUFFIXES = (".aux", ".log", ".abs", ".out")
 
 
-def main() -> int:
-    xelatex = shutil.which("xelatex")
-    if xelatex is None:
-        fallback = Path.home() / ".TinyTeX" / "bin" / "x86_64-linux" / "xelatex"
-        if fallback.exists():
-            xelatex = str(fallback)
-            os.environ["PATH"] = str(fallback.parent) + os.pathsep + os.environ.get("PATH", "")
-        print("xelatex not found: install a TeX distribution with cas-dc (els-cas-templates)", file=sys.stderr)
-        return 1
-    FIG_DST.mkdir(parents=True, exist_ok=True)
-    # stats-003：若正式结果存在，先从结果 JSON 重新生成表与图（同源），失败即构建失败
-    real_result = ROOT / "results" / "e4_real.json"
-    if real_result.exists():
-        import importlib.util
+def resolve_xelatex(home: Path | None = None) -> str | None:
+    found = shutil.which("xelatex")
+    if found:
+        return found
+    base = home if home is not None else Path.home()
+    fallback = base / ".TinyTeX" / "bin" / "x86_64-linux" / "xelatex"
+    return str(fallback) if fallback.exists() else None
 
-        spec = importlib.util.spec_from_file_location(
-            "_bpz_report", ROOT / "experiments" / "report.py"
-        )
-        if spec is None or spec.loader is None:
-            print("cannot load experiments/report.py", file=sys.stderr)
-            return 1
-        report = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(report)
-        try:
-            report.run(
-            real_result,
-            protocol_path=ROOT / "experiments" / "protocols" / "e4_real.yaml",
-            meta_path=ROOT / "results" / "e4_real_run_meta.json",
-            run_root=ROOT / "results",
-        )
-        except (FileNotFoundError, ValueError, RuntimeError) as exc:
-            print(f"report generation failed: {exc}", file=sys.stderr)
-            return 1
-    for png in sorted(FIG_SRC.glob("*.png")):
-        shutil.copy2(png, FIG_DST / png.name)
-    for _ in range(2):
-        proc = subprocess.run(
+
+def run_xelatex_passes(
+    xelatex: str,
+    paper_dir: str | Path,
+    *,
+    passes: int = 2,
+    runner: Callable[..., subprocess.CompletedProcess[str]] = subprocess.run,
+) -> tuple[Path, str, int]:
+    paper_path = Path(paper_dir)
+    proc: subprocess.CompletedProcess[str] | None = None
+    for _ in range(passes):
+        proc = runner(
             [xelatex, "-interaction=nonstopmode", "-halt-on-error", "main.tex"],
-            cwd=PAPER_DIR,
+            cwd=paper_path,
             capture_output=True,
             text=True,
             encoding="utf-8",
             errors="replace",
         )
         if proc.returncode != 0:
-            print(proc.stdout[-3000:], file=sys.stderr)
-            return proc.returncode
-    pdf = PAPER_DIR / "main.pdf"
-    if not pdf.exists():
-        print("main.pdf was not produced", file=sys.stderr)
-        return 1
-    log = (PAPER_DIR / "main.log").read_text(encoding="utf-8", errors="replace")
+            raise RuntimeError(f"xelatex 编译失败 (rc={proc.returncode}):\n{(proc.stdout or '')[-3000:]}\n{(proc.stderr or '')[-1000:]}")
+    pdf = paper_path / "main.pdf"
+    if not pdf.exists() or pdf.stat().st_size < 1000:
+        raise RuntimeError("main.pdf 未生成或文件异常过小（疑似损坏 PDF）")
+    log = (paper_path / "main.log").read_text(encoding="utf-8", errors="replace")
     missing = log.count("Missing character")
     pages = log.rsplit("Output written on main.pdf (", 1)[-1].split(" ", 1)[0] if "Output written" in log else "?"
+    return pdf, pages, missing
+
+
+def _load_module(name: str, path: Path) -> Any:
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load {path}")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def main() -> int:
+    xelatex = resolve_xelatex()
+    if xelatex is None:
+        print(
+            "xelatex not found: run `mise run paper:deps` to install user-level TinyTeX + cas-dc",
+            file=sys.stderr,
+        )
+        return 1
+    os.environ["PATH"] = str(Path(xelatex).parent) + os.pathsep + os.environ.get("PATH", "")
+
+    try:
+        setup_tex = _load_module("_bpz_setup_tex", ROOT / "scripts" / "setup_tex_env.py")
+        setup_tex.ensure_fonts_tex(PAPER_DIR)
+    except (OSError, ValueError) as exc:
+        print(f"font config generation failed: {exc}", file=sys.stderr)
+        return 1
+
+    real_result = ROOT / "results" / "e4_real.json"
+    if real_result.exists():
+        try:
+            report = _load_module("_bpz_report", ROOT / "experiments" / "report.py")
+            report.run(
+                real_result,
+                protocol_path=ROOT / "experiments" / "protocols" / "e4_real.yaml",
+                meta_path=ROOT / "results" / "e4_real_run_meta.json",
+                run_root=ROOT / "results",
+            )
+        except (FileNotFoundError, ValueError, RuntimeError) as exc:
+            print(f"report generation failed: {exc}", file=sys.stderr)
+            return 1
+
+    FIG_DST.mkdir(parents=True, exist_ok=True)
+    for png in sorted(FIG_SRC.glob("*.png")):
+        shutil.copy2(png, FIG_DST / png.name)
+
+    try:
+        pdf, pages, missing = run_xelatex_passes(xelatex, PAPER_DIR, passes=2)
+    except RuntimeError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+
     print(f"paper built: {pdf} ({pdf.stat().st_size} bytes, {pages} pages, missing_chars={missing})")
     for suffix in AUX_SUFFIXES:
         (PAPER_DIR / f"main{suffix}").unlink(missing_ok=True)
+    if missing != 0:
+        print(f"missing_chars={missing} != 0: refuse to pass paper build", file=sys.stderr)
+        return 1
     return 0
 
 
