@@ -1,0 +1,70 @@
+{
+  "figures": [
+    {
+      "file": "fig_learning_curve.png",
+      "sha256": "7723797ba161de85831bf78d650abc103fc6bb67e8a97623d31be207ab2384c0",
+      "bytes": 155176,
+      "synced": true
+    },
+    {
+      "file": "fig_learning_curve_real.png",
+      "sha256": "845a478e154f5c1181c3d2e8337a1802bd0e65745992c29b4f2e2a90046bb517",
+      "bytes": 141719,
+      "synced": true
+    },
+    {
+      "file": "fig_safety_efficiency.png",
+      "sha256": "04afc2e45894a76a7b85437598644b4794281bc5e486820ed29a2c8968f7d561",
+      "bytes": 69468,
+      "synced": true
+    },
+    {
+      "file": "fig_safety_efficiency_real.png",
+      "sha256": "786f6f510eadd26c7722c0fb8e667999efe034d948257de79b41133c8cb862aa",
+      "bytes": 66947,
+      "synced": true
+    },
+    {
+      "file": "fig_generalization_heatmap.png",
+      "sha256": "6cfa7f8cfa19078481377e5f84ee8830d5b500cbb1d178d6435a85226e0f58f6",
+      "bytes": 196279,
+      "synced": true
+    },
+    {
+      "file": "fig_throughput.png",
+      "sha256": "15edb6f930b5e330ea89d0798738cf4ccf5d4d3a4d19adee7b90a62676acab47",
+      "bytes": 72459,
+      "synced": true
+    },
+    {
+      "file": "fig_throughput_real.png",
+      "sha256": "e3b0f44ecbf78095dcd918e1fcd0d37a0ef15e77444ee71dcf87d69d04347a32",
+      "bytes": 76923,
+      "synced": true
+    },
+    {
+      "file": "fig_speedup.png",
+      "sha256": "7ca6625e78f92fa86b484469a2dc12714a750641cedf96da76591c78d4306865",
+      "bytes": 121755,
+      "synced": true
+    },
+    {
+      "file": "fig_sim2real_gap.png",
+      "sha256": "6905d5a2defab8cbfb747be5b26549fe0f790dce1d0066c26a8cb84bf73c8ecb",
+      "bytes": 68478,
+      "synced": true
+    },
+    {
+      "file": "fig_fidelity_error.png",
+      "sha256": "856f41363b30f7a970274b09502ea8849c6109140cfd4079ebca5f45fb4f3d16",
+      "bytes": 37197,
+      "synced": true
+    },
+    {
+      "file": "fig_ablation.png",
+      "sha256": "89f0e1cfa223ee432c521e1f8c98afa41d70d74b2ebfcc0765269f84c513bac4",
+      "bytes": 127033,
+      "synced": true
+    }
+  ]
+}

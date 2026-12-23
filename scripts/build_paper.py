@@ -74,6 +74,11 @@ def _load_module(name: str, path: Path) -> Any:
     return mod
 
 
+def _ensure_fonts() -> None:
+    setup_tex = _load_module("_bpz_setup_tex", ROOT / "scripts" / "setup_tex_env.py")
+    setup_tex.ensure_fonts_tex(PAPER_DIR)
+
+
 def main() -> int:
     xelatex = resolve_xelatex()
     if xelatex is None:
@@ -85,8 +90,7 @@ def main() -> int:
     os.environ["PATH"] = str(Path(xelatex).parent) + os.pathsep + os.environ.get("PATH", "")
 
     try:
-        setup_tex = _load_module("_bpz_setup_tex", ROOT / "scripts" / "setup_tex_env.py")
-        setup_tex.ensure_fonts_tex(PAPER_DIR)
+        _ensure_fonts()
     except (OSError, ValueError) as exc:
         print(f"font config generation failed: {exc}", file=sys.stderr)
         return 1
@@ -101,8 +105,8 @@ def main() -> int:
                 meta_path=ROOT / "results" / "e4_real_run_meta.json",
                 run_root=ROOT / "results",
             )
-        except (FileNotFoundError, ValueError, RuntimeError) as exc:
-            print(f"report generation failed: {exc}", file=sys.stderr)
+        except Exception as exc:  # noqa: BLE001 - 图表/报表任一失败都必须使论文构建失败
+            print(f"report/figure generation failed: {exc}", file=sys.stderr)
             return 1
 
     FIG_DST.mkdir(parents=True, exist_ok=True)

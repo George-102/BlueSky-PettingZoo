@@ -538,7 +538,7 @@ def write_e7_heatmap(summary: dict[str, Any], out_path: str | Path, metric: str 
     fig.suptitle(f"E7 generalization: {metric} degradation % (red = worse, green = better)", fontsize=12)
     path = Path(out_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path, dpi=150, bbox_inches="tight")
+    fig.savefig(path, dpi=150, bbox_inches="tight", metadata={"Creation Time": None})
     plt.close(fig)
     return str(path)
 

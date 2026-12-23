@@ -1794,7 +1794,7 @@
       "area": "stats",
       "title": "图表脚本化与论文图表同步",
       "user_visible_behavior": "所有图表由脚本从结果文件生成，并与论文构建联动，图表与数据始终同源。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "stats-001"
       ],
@@ -1804,7 +1804,13 @@
         "report.py 与 paper:build 联动，图表同步到 paper/cas-dc/figures。",
         "图表生成失败时构建失败，不允许手填或手工替换图片。"
       ],
-      "evidence": [],
+      "evidence": [
+        "学习曲线 fig_learning_curve / fig_learning_curve_real 按（场景，方法）聚合训练种子绘制均值与 1.96*SE 95% 置信带（单测 spy fill_between 验证 2 个组合均绘制置信带）；安全-效率散点 fig_safety_efficiency(_real)、泛化热力图（e7_generalization.write_e7_heatmap 单一入口）、吞吐图（fig_throughput、fig_throughput_real）与新增吞吐/加速比双联图 fig_speedup（e3_perf、e3_perf_real 吞吐对比 + rollout_sampler_bench(_real) speedup_vs_1 与理想线性参考线）全部由 e6_figures.py 脚本从 results JSON 生成",
+        "e6_figures.py 统一 _savefig 写入 metadata={'Creation Time': None}，消除 PNG 元数据时间戳，同输入两次生成 PNG 逐字节一致（SHA256 相等实测验证），e7 热力图同步去除时间戳元数据",
+        "report.py 定义 11 张 REQUIRED_FIGURES，generate_figures 调用 e6.main(strict=True, ...)：缺源数据或本次未刷新（mtime_ns 未变）/文件过小即抛 RuntimeError；随后复制到 paper/cas-dc/figures 并逐张核对 SHA256 一致，report.run 额外落盘 results/tables/figures_manifest.json（11 张全部 synced=True）",
+        "build_paper.py 每次构建先执行 report.run（协议/结果门禁→重算表→严格生成并同步图），report/figure 阶段任何异常均捕获并返回非零退出（test_paper_build_fails_when_figure_generation_raises 验证）；实测 mise run exp:report（84 行主表、126 组显著性、84 格一致性、11 张图）与 mise run paper:build（684329B、7 页、missing_chars=0）全部成功",
+        "tests/unit/test_report_figures.py 6 项测试（置信带、加速比图、strict 缺源报错、同步一致、缺必需图报错、图表失败导致构建失败）与既有 test_report.py 全部通过，ruff 通过"
+      ],
       "notes": "对应计划 §5.5 与里程碑 M12。"
     },
     {

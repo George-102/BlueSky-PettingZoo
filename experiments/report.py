@@ -70,12 +70,71 @@ def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
             w.writerow({k: r.get(k, "") for k in cols})
 
 
-def generate_figures() -> list[str]:
-    """从 results/*.json 生成全部论文图表，返回生成的图文件名。"""
+REQUIRED_FIGURES: tuple[str, ...] = (
+    "fig_learning_curve.png",
+    "fig_learning_curve_real.png",
+    "fig_safety_efficiency.png",
+    "fig_safety_efficiency_real.png",
+    "fig_generalization_heatmap.png",
+    "fig_throughput.png",
+    "fig_throughput_real.png",
+    "fig_speedup.png",
+    "fig_sim2real_gap.png",
+    "fig_fidelity_error.png",
+    "fig_ablation.png",
+)
+
+
+def _run_e6_strict(target_fig_dir: Path, expected: tuple[str, ...]) -> None:
     e6 = _load_module("experiments/e6_figures.py", "_report_e6")
-    e6.main()
-    after = {p.name for p in (ROOT / "figures").glob("*.png")}
-    return sorted(after)
+    e6.main(strict=True, expected=expected, fig_dir=target_fig_dir)
+
+
+def _sha256_file(path: Path) -> str:
+    import hashlib
+
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def generate_figures(
+    required: tuple[str, ...] = REQUIRED_FIGURES,
+    *,
+    fig_dir: str | Path | None = None,
+    paper_fig_dir: str | Path | None = None,
+) -> list[str]:
+    """严格从 results/*.json 重新生成必需图表，同步到论文目录并校验逐字节一致。
+
+    任一必需图缺失、未在本次刷新或同步不一致时抛 RuntimeError（stats-003）。
+    """
+    import shutil
+
+    src_dir = Path(fig_dir) if fig_dir is not None else ROOT / "figures"
+    dst_dir = Path(paper_fig_dir) if paper_fig_dir is not None else ROOT / "paper" / "cas-dc" / "figures"
+    before = {name: (src_dir / name).stat().st_mtime_ns for name in required if (src_dir / name).exists()}
+
+    _run_e6_strict(src_dir, tuple(required))
+
+    problems: list[str] = []
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    for name in required:
+        src = src_dir / name
+        if not src.exists() or src.stat().st_size <= 1000:
+            problems.append(f"{name} 未生成或文件过小")
+            continue
+        if src.stat().st_mtime_ns == before.get(name):
+            problems.append(f"{name} 本次未刷新")
+            continue
+        dst = dst_dir / name
+        shutil.copy2(src, dst)
+        if _sha256_file(src) != _sha256_file(dst):
+            problems.append(f"{name} 同步到 {dst} 后哈希不一致")
+    if problems:
+        raise RuntimeError("图表严格生成/同步失败: " + "; ".join(problems))
+    return list(required)
 
 
 def run(
@@ -104,6 +163,19 @@ def run(
     stats = _load_module("experiments/stats.py", "_report_stats_check")
     consistency = stats.verify_consistency(result, out / "stats_table.json", strict=True)
     figures = generate_figures()
+    if not set(REQUIRED_FIGURES).issubset(set(figures)):
+        raise RuntimeError(f"必需图表未齐全: 缺 {sorted(set(REQUIRED_FIGURES) - set(figures))}")
+    manifest_rows = []
+    for name in REQUIRED_FIGURES:
+        src = ROOT / "figures" / name
+        dst = ROOT / "paper" / "cas-dc" / "figures" / name
+        if not dst.exists() or _sha256_file(src) != _sha256_file(dst):
+            raise RuntimeError(f"图表 {name} 未与 paper/cas-dc/figures 保持同源一致")
+        manifest_rows.append({"file": name, "sha256": _sha256_file(src), "bytes": src.stat().st_size, "synced": True})
+    manifest_path = out / "figures_manifest.json"
+    manifest_path.write_text(
+        json.dumps({"figures": manifest_rows}, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     return {
         "result": str(result),
         "table": str(out / "stats_table.json"),
@@ -112,6 +184,7 @@ def run(
         "significance_rows": int(table.get("significance_rows", 0)),
         "consistency": consistency,
         "figures": figures,
+        "figures_manifest": str(manifest_path),
     }
 
 

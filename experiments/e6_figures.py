@@ -18,6 +18,17 @@ RES = ROOT / "results"
 FIG = ROOT / "figures"
 
 
+def _savefig(fig, path, **kwargs) -> None:
+    """统一保存 PNG：固定 dpi 并去除 Creation Time 元数据，保证同输入 PNG 逐字节可复现。"""
+    FIG = Path(path).parent
+    FIG.mkdir(parents=True, exist_ok=True)
+    kwargs.setdefault("dpi", 160)
+    meta = {"Creation Time": None}
+    meta.update(kwargs.pop("metadata", None) or {})
+    kwargs["metadata"] = meta
+    fig.savefig(path, **kwargs)
+
+
 def _load(name: str) -> dict | None:
     p = RES / name
     if not p.exists():
@@ -46,7 +57,7 @@ def fig_throughput() -> None:
     ax1.legend(lines, [ln.get_label() for ln in lines], loc="center right", fontsize=8)
     ax1.set_title("Throughput and latency vs number of aircraft")
     fig.tight_layout()
-    fig.savefig(FIG / "fig_throughput.png", dpi=160)
+    _savefig(fig, FIG / "fig_throughput.png", dpi=160)
     plt.close(fig)
 
 
@@ -94,7 +105,7 @@ def fig_safety_efficiency(source: str = "e4_marl.json", suffix: str = "") -> Non
     ax.grid(alpha=0.3, linestyle=":")
     ax.legend(handles=handles, loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=8, frameon=False)
     fig.tight_layout()
-    fig.savefig(FIG / f"fig_safety_efficiency{suffix}.png", dpi=160, bbox_inches="tight")
+    _savefig(fig, FIG / f"fig_safety_efficiency{suffix}.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -147,7 +158,7 @@ def fig_learning_curve(source: str = "e4_marl.json", suffix: str = "") -> None:
     ax.grid(alpha=0.3, linestyle=":")
     ax.legend(loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=8, frameon=False)
     fig.tight_layout()
-    fig.savefig(FIG / f"fig_learning_curve{suffix}.png", dpi=160, bbox_inches="tight")
+    _savefig(fig, FIG / f"fig_learning_curve{suffix}.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -185,7 +196,7 @@ def fig_ablation() -> None:
         ax.set_xlabel("reward lambda")
         ax.set_title("reward_lambda")
     fig.tight_layout()
-    fig.savefig(FIG / "fig_ablation.png", dpi=160)
+    _savefig(fig, FIG / "fig_ablation.png", dpi=160)
     plt.close(fig)
 
 
@@ -211,7 +222,58 @@ def fig_throughput_real() -> None:
     ax1.legend(lines, [ln.get_label() for ln in lines], loc="center right", fontsize=8)
     ax1.set_title("Throughput and latency vs N (real BlueSky engine)")
     fig.tight_layout()
-    fig.savefig(FIG / "fig_throughput_real.png", dpi=160)
+    _savefig(fig, FIG / "fig_throughput_real.png", dpi=160)
+    plt.close(fig)
+
+
+def fig_speedup() -> None:
+    """吞吐扩展与多进程 rollout 采样加速比图（数据来自 e3_perf*.json 与 rollout_sampler_bench*.json）。"""
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.2, 3.6))
+    plotted_thr = False
+    for fname, label, marker in (
+        ("e3_perf.json", "BlueSky (E3 initial)", "o-"),
+        ("e3_perf_real.json", "BlueSky (exp-010 recheck)", "s--"),
+    ):
+        data = _load(fname)
+        if not data:
+            continue
+        cases = [c for c in data.get("cases", []) if "env_steps_per_sec" in c]
+        if cases:
+            ax1.plot([c["n_aircraft"] for c in cases], [c["env_steps_per_sec"] for c in cases], marker, label=label, linewidth=1.4)
+            plotted_thr = True
+    ax1.set_xscale("log")
+    ax1.set_xlabel("N aircraft (log scale)")
+    ax1.set_ylabel("env steps/s")
+    ax1.set_title("Throughput vs aircraft count")
+    if plotted_thr:
+        ax1.legend(fontsize=7)
+    ax1.grid(alpha=0.3, linestyle=":")
+
+    plotted_sp = False
+    for fname, label, style in (
+        ("rollout_sampler_bench.json", "FakeEngine rollout sampler", "o:"),
+        ("rollout_sampler_bench_real.json", "BlueSky rollout sampler (exp-010)", "s-"),
+    ):
+        data = _load(fname)
+        if not data:
+            continue
+        rows = [r for r in data.get("rows", []) if "speedup_vs_1" in r]
+        if rows:
+            ax2.plot([r["n_workers"] for r in rows], [r["speedup_vs_1"] for r in rows], style, label=label, linewidth=1.4)
+            plotted_sp = True
+    if plotted_sp:
+        ws = sorted({w for data in (_load("rollout_sampler_bench.json"), _load("rollout_sampler_bench_real.json")) if data for w in [r["n_workers"] for r in data.get("rows", [])]})
+        ax2.plot(ws, ws, "k--", label="ideal linear speedup", linewidth=1.0, alpha=0.6)
+        ax2.legend(fontsize=7)
+    ax2.set_ylim(0.0, 1.6)
+    ax2.text(0.98, 0.95, "ideal line y=x clipped at 1.6", transform=ax2.transAxes, ha="right", va="top", fontsize=6, color="dimgray")
+    ax2.axhline(1.0, color="gray", linewidth=0.8, linestyle=":")
+    ax2.set_xlabel("sampler workers")
+    ax2.set_ylabel("speedup vs 1 worker")
+    ax2.set_title("Rollout sampler speedup (overhead visible)")
+    ax2.grid(alpha=0.3, linestyle=":")
+    fig.tight_layout()
+    _savefig(fig, FIG / "fig_speedup.png", bbox_inches="tight")
     plt.close(fig)
 
 
@@ -276,7 +338,7 @@ def fig_sim2real_gap(metric: str = "task_completion_rate") -> None:
     ax.legend(fontsize=8)
     ax.grid(alpha=0.3, axis="y", linestyle=":")
     fig.tight_layout()
-    fig.savefig(FIG / "fig_sim2real_gap.png", dpi=160, bbox_inches="tight")
+    _savefig(fig, FIG / "fig_sim2real_gap.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -309,25 +371,67 @@ def fig_fidelity_error() -> None:
     ax.set_title("E8-a: FakeEngine vs BlueSky trajectory error")
     ax.grid(alpha=0.3, axis="y", linestyle=":")
     fig.tight_layout()
-    fig.savefig(FIG / "fig_fidelity_error.png", dpi=160, bbox_inches="tight")
+    _savefig(fig, FIG / "fig_fidelity_error.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
 
 
-def main() -> None:
+DEFAULT_STRICT_EXPECTED: tuple[str, ...] = (
+    "fig_throughput.png",
+    "fig_safety_efficiency.png",
+    "fig_learning_curve.png",
+    "fig_ablation.png",
+    "fig_throughput_real.png",
+    "fig_safety_efficiency_real.png",
+    "fig_learning_curve_real.png",
+    "fig_generalization_heatmap.png",
+    "fig_sim2real_gap.png",
+    "fig_fidelity_error.png",
+    "fig_speedup.png",
+)
+
+
+def main(
+    strict: bool = False,
+    expected: tuple[str, ...] | list[str] | None = None,
+    fig_dir: str | Path | None = None,
+) -> list[str]:
+    """生成全部图表；strict=True 时任一 expected 图未在本次实际重新写出即抛 RuntimeError。"""
+    global FIG
+    if fig_dir is not None:
+        FIG = Path(fig_dir)
     FIG.mkdir(parents=True, exist_ok=True)
+    before = {p.name: p.stat().st_mtime_ns for p in FIG.glob("*.png")}
+
     fig_throughput()
     fig_throughput_real()
     fig_safety_efficiency()
     fig_learning_curve()
     fig_ablation()
-    # v0.2.0 真实引擎口径（存在才生成，避免覆盖失败导致构建中断）
     if (RES / "e4_real.json").exists():
         fig_safety_efficiency("e4_real.json", suffix="_real")
         fig_learning_curve("e4_real.json", suffix="_real")
     fig_generalization_heatmap()
     fig_sim2real_gap()
     fig_fidelity_error()
+    fig_speedup()
+
+    wanted = list(expected) if expected is not None else list(DEFAULT_STRICT_EXPECTED)
+    if strict:
+        missing: list[str] = []
+        for name in wanted:
+            fp = FIG / name
+            if not fp.exists():
+                missing.append(f"{name} (文件不存在)")
+                continue
+            st = fp.stat()
+            if st.st_size <= 1000:
+                missing.append(f"{name} (文件过小 {st.st_size}B)")
+            elif before.get(name) is not None and st.st_mtime_ns == before.get(name):
+                missing.append(f"{name} (本次未重新生成，数据源可能缺失)")
+        if missing:
+            raise RuntimeError("严格图表生成失败: " + "; ".join(missing))
     print("figures written to", FIG)
+    return wanted if strict else sorted(p.name for p in FIG.glob("*.png"))
 
 
 if __name__ == "__main__":
