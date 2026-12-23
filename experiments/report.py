@@ -164,11 +164,31 @@ def run(
         checker.validate(protocol_path, result, meta_path, run_root)
     out = Path(tmp_out) if tmp_out is not None else result.parent / "tables"
     table = build_tables(result, out)
+
+    # paper-002：附加结果表（E3/E7/E8/FakeE4/显著性/确定性）与合并宏，写入 results/tables
+    latex_macros = _load_module("experiments/latex_macros.py", "_report_latex_macros_combined")
+    paper_extra = _load_module("experiments/paper_extra.py", "_report_paper_extra")
+    extra = paper_extra.build_extra_tables(ROOT / "results")
+    (out / "paper_extra_tables.json").write_text(
+        json.dumps(extra, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    _write_csv(out / "e3_real_table.csv", extra["e3"]["recheck_cases"])
+    _write_csv(out / "e7_density_paper.csv", extra["e7"]["density_rows"])
+    _write_csv(out / "e8_fidelity_table.csv", extra["e8"]["rows"])
+    _write_csv(out / "sig_key_comparisons.csv", extra["sig"]["key_comparisons"])
+    extra_values = paper_extra.expected_extra_macro_values(extra)
+    combined_macros_tex = latex_macros.render_macros_tex(
+        table,
+        source_label="results/tables/stats_table.json + results/tables/paper_extra_tables.json",
+        extra_values=extra_values,
+    )
+    (out / "e4_real_macros.tex").write_text(combined_macros_tex, encoding="utf-8")
+
     numbers_tex = ""
     if tmp_out is None:
         paper_numbers = ROOT / "paper" / "cas-dc" / "numbers.tex"
         paper_numbers.parent.mkdir(parents=True, exist_ok=True)
-        paper_numbers.write_text((out / "e4_real_macros.tex").read_text(encoding="utf-8"), encoding="utf-8")
+        paper_numbers.write_text(combined_macros_tex, encoding="utf-8")
         numbers_tex = str(paper_numbers)
     stats = _load_module("experiments/stats.py", "_report_stats_check")
     consistency = stats.verify_consistency(result, out / "stats_table.json", strict=True)

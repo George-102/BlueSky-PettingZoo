@@ -55,6 +55,7 @@ TLMGR_BASE_PACKAGES: tuple[str, ...] = (
     "xspace",
     "microtype",
     "stix",
+    "unicode-math",
     "inconsolata",
     "xcolor",
     "setspace",

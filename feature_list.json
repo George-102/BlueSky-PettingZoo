@@ -1942,7 +1942,7 @@
       "area": "paper",
       "title": "论文实验章节按真实引擎结果重写",
       "user_visible_behavior": "论文实验与基准章节基于真实引擎结果重写，并明确与 v0.1.0（FakeEngine 口径）的关系。",
-      "status": "not_started",
+      "status": "passing",
       "depends_on": [
         "stats-001",
         "exp-006",
@@ -1956,7 +1956,14 @@
         "Threats to Validity 更新：真实引擎口径、种子数与统计功效限制、硬件依赖。",
         "论文构建 missing_chars 为 0。"
       ],
-      "evidence": [],
+      "evidence": [
+        "paper/cas-dc/main.tex 全量重写实验与结论相关部分：摘要、贡献 C4、E3、E4、E5、与 v0.1.0 FakeEngine 对照、E7 四维泛化、E8-a/b 运动学保真度、E8-c sim-to-real 迁移、讨论、独立 Threats to Validity 节与结论全部基于真实引擎结果与显式口径声明；清除 5×20 旧口径、0.99/0.89/0.93 旧值残留、旧 E3 Windows 表与 _real 混用图注。",
+        "新增 experiments/paper_extra.py 与 results/tables/paper_extra_tables.json 及 4 张 CSV（e3_real_table、e7_density_paper、e8_fidelity_table、sig_key_comparisons）；report.py 统一生成合并 LaTeX 宏到 results/tables/e4_real_macros.tex 与 paper/cas-dc/numbers.tex（共 959 个宏定义）。宏名强制 Bpz 后纯 ASCII 字母（测试拦截了数字宏名会被 LaTeX 截断的真实风险）。",
+        "experiments/check_paper_numbers.py 扩展：重算附加表并与存储 JSON 精确比对、合并宏定义逐值校验、numbers.tex 同步校验、正文宏引用校验、BPZ_TABLE 块手写小数拦截（含表格标签 0.5 被正确拦截并改为 LaTeX 写法）及旧稿禁用表述检查；mise run stats:verify 全链路通过（959 宏、513 处正文引用、table vs results JSON 84 格重算一致）。",
+        "TDD 新增 tests/unit/test_paper_extra.py（4 项）与 tests/unit/test_build_paper_math.py（3 项）先红后绿；发现并根治 cas-dc legacy stix 在 XeLaTeX+ctex(TU) 下 LS1 回退 TU/lmr 导致数学负号渲染为 * 形错字的问题：main.tex 用 unicode-math + STIXMath-Regular.otf（临时放宽 \\cs_new_protected:cpn 规避 \not= 冲突），setup_tex_env.py 加入 unicode-math，build_paper.py 新增 pdftotext 负号字形映射自动门禁。",
+        "视觉与文本双重核验 PDF（13 页，1163706 字节，missing_chars=0）：pdftotext 确认负均值/负 CI 为真实 U+2212 负号、科学计数法字符串无乱码；渲染 PNG 逐页抽查确认表格无越界、字体清晰。E3 复测说明与 run_meta Python 3.12.16 来源如实一致，E7 单训练种子描述性与重训口径差异、E8-c 本地重建 checkpoint 自洽 A/B 口径均显式写入正文与效度威胁。",
+        "mise run verify 完整通过（ruff All checks passed、mypy 71 源文件无问题、tests/unit + tests/api 100% 通过）。"
+      ],
       "notes": "对应计划里程碑 M12 与 §5.5。"
     },
     {

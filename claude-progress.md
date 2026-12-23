@@ -340,3 +340,11 @@
 - 后台启动的长任务：`mise run exp:exp012`（10 workers，正式预算 3 种子，λ 与 dt 独立扫描 real+fake），日志 `/tmp/exp012_run.log`，交接时 `lambda_0p5` real 已完成 18/18、`lambda_1p0` 训练中。
 - 下一步：`docs-003` 收尾提交 → `paper-002` / `paper-003` → 等待并验收 `exp-012` → `repro-001`（干净 clone 实测）→ `release-003` → `release-002`。
 
+## Session 022 续（paper-002 论文实验章节真实引擎重写，2026-12-23 22:40）
+
+- `paper-002` 置 `passing`（commit 见 git log 本节紧随 `378e852` 之后的提交）。当前 feature_list 计数：passing 83 / 88；`in_progress` 为 0；剩余 `exp-012`（后台训练中，已完成 lambda_0.5/lambda_1.0，当前进入 interval_1）、`paper-003`（下一项）、`repro-001`、`release-003`、`release-002`（仍需 ZENODO_TOKEN）。
+- 交付：`experiments/paper_extra.py`、`results/tables/paper_extra_tables.json` + 4 CSV、`numbers.tex` 959 宏；`main.tex` 摘要/贡献/E3/E4/E5/FakeE4 对照/E7/E8-a/b/E8-c/讨论/Threats to Validity/结论全部真实引擎口径并走宏；新增旧稿禁用表述门禁与附加表重算门禁。
+- 根因修复：cas-dc legacy stix + XeLaTeX TU 编码导致数学负号渲染成 `*` 形错字（旧稿 `paper:build` 的 missing_chars=0 无法发现！），已用 `unicode-math` + `STIXMath-Regular.otf`（临时 `\cs_new_protected:cpn` 别名绕过 `
+ot=` 冲突）修复，并在 `scripts/build_paper.py` 加入可选 `pdftotext` 负号映射检查（`*<digits>` 即失败）。
+- 验证：`mise run stats:verify`、`mise run paper:build`（missing_chars=0，13 页）与 `mise run verify`（ruff/mypy/unit+api）全部通过。
+- 注意：E5 仍为 FakeEngine 短预算口径并在文中显式标注（正式 λ/dt 消融由后台 `exp-012` 产出后再补入或于发布前同步）；exp-012 后台 PID 与日志 `/tmp/exp012_run.log` 未受影响。

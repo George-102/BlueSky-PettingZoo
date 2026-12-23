@@ -1,5 +1,10 @@
 # 会话交接（docs-003 刷新，2026-12-23）
 
+> **最新状态（2026-12-23 22:40，`paper-002` 提交后）**：`feature_list.json` 共 88 项，`passing` 83 项，`in_progress` 0 项。已完成含 `docs-003`（`378e852`）与 `paper-002`（论文真实引擎重写 + 959 宏 + 数学负号字体根因修复，13 页 PDF missing_chars=0，`mise run verify` 全绿）。
+> 剩余：`exp-012`（后台 `--workers 10` 运行中，日志 `/tmp/exp012_run.log`，`results/exp012_real/lambda_0p5` 与 `lambda_1p0` 已完成，正在跑 `interval_1`；为守 `single_active_feature` 暂保持 `not_started`，跑完验收后一次性置 `passing`）、`paper-003`（下一项，更新论文附录复现清单，与 `docs/reproducibility.md` 一致）、`repro-001`（`mise run reproduce` + 独立干净 clone 实测，依赖 `exp-012`）、`release-003`（发布前检查清单与自评）、`release-002`（v0.2.0 GitHub 可自动发布；**无 `ZENODO_TOKEN` 前不得标 passing**）。
+> 运行环境：沙箱内 `mise`/`uv`/`git` 需经 `/tmp/bpz-host.sh '<cmd>'` 在宿主根文件系统执行。严禁同时跑其他重型训练干扰 `exp-012`（E3 吞吐测量尤其需要空载）。
+
+
 ## 当前已验证（真实引擎口径）
 
 - 平台三层架构、PettingZoo Parallel API、确定性重放、IPPO/MAPPO 训练器、协议化实验编排与资源守护均在 Linux CPU（Python 3.15.3、CPU-only torch）上验证通过；最近一次完整 `mise run verify`（ruff + mypy 71 文件 + unit/api 测试）全绿。

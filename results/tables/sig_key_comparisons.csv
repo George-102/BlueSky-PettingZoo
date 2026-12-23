@@ -1,0 +1,10 @@
+key,scenario,tag,a,b,metric,n_pairs,mean_diff,direction_adjusted_mean_diff,ci_low,ci_high,p_raw,p_holm,cliffs_delta,significant,favors
+crossing.ippo_mappo_comp,crossing,ippo_mappo_comp,ippo,mappo,task_completion_rate,3,0.3083333333333333,0.3083333333333333,0.15000000000000002,0.6,0.25,1.0,0.7777777777777778,False,a
+crossing.ippo_mappo_ret,crossing,ippo_mappo_ret,ippo,mappo,episode_return,3,115.86584658915756,115.86584658915756,47.205157359880126,231.3345354310453,0.25,1.0,0.7777777777777778,False,a
+crossing.ippo_rule_comp,crossing,ippo_rule_comp,ippo,rule,task_completion_rate,3,-0.15833333333333335,-0.15833333333333335,-0.375,-0.050000000000000044,0.25,1.0,-1.0,False,b
+merging.ippo_mappo_comp,merging,ippo_mappo_comp,ippo,mappo,task_completion_rate,3,0.325,0.325,0.17499999999999996,0.55,0.25,1.0,0.8888888888888888,False,a
+merging.ippo_mappo_ret,merging,ippo_mappo_ret,ippo,mappo,episode_return,3,105.62956853774324,105.62956853774324,68.92239838542697,170.00106955734213,0.25,1.0,0.7777777777777778,False,a
+merging.ippo_rule_comp,merging,ippo_rule_comp,ippo,rule,task_completion_rate,3,-0.2666666666666666,-0.2666666666666666,-0.44999999999999996,-0.1499999999999999,0.25,1.0,-1.0,False,b
+dense.ippo_mappo_comp,dense,ippo_mappo_comp,ippo,mappo,task_completion_rate,3,0.43000000000000016,0.43000000000000016,0.26000000000000023,0.67,0.25,1.0,1.0,False,a
+dense.ippo_mappo_ret,dense,ippo_mappo_ret,ippo,mappo,episode_return,3,466.0006364458741,466.0006364458741,295.76141786864935,676.6875003994221,0.25,1.0,1.0,False,a
+dense.ippo_rule_comp,dense,ippo_rule_comp,ippo,rule,task_completion_rate,3,0.21000000000000016,0.21000000000000016,0.19000000000000017,0.2300000000000002,0.25,1.0,1.0,False,a

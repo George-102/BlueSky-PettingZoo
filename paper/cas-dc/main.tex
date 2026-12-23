@@ -1,5 +1,5 @@
 % BlueSky-PettingZoo — Elsevier CAS double-column (cas-dc) 稿件
-% 编译：xelatex main.tex（连续两次）
+% 编译：mise run paper:build（自动重生成报表/图与 numbers.tex，XeLaTeX 两遍且 missing_chars=0）
 \documentclass[a4paper,fleqn]{cas-dc}
 \usepackage[UTF8,fontset=none]{ctex}
 \IfFileExists{bpz-fonts.tex}{\input{bpz-fonts.tex}}{}
@@ -7,6 +7,18 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath}
+% cas-dc 加载的 legacy stix 在 XeLaTeX+ctex(TU) 下会把 LS1 数学符号回退到 TU/lmr，
+% 导致数学负号渲染成 * 形错误字形、\times 落入缺失槽位；此处显式用 OpenType 数学字体修复。
+% 加载期间临时放宽 \cs_new_protected:cpn 以兼容 stix 与 unicode-math 在 \not= 上的命名冲突，加载后还原。
+\ExplSyntaxOn
+\cs_new_eq:NN \__bpz_orig_cs_new_protected_cpn \cs_new_protected:cpn
+\cs_set_eq:NN \cs_new_protected:cpn \cs_set_protected:cpn
+\ExplSyntaxOff
+\usepackage{unicode-math}
+\ExplSyntaxOn
+\cs_set_eq:NN \cs_new_protected:cpn \__bpz_orig_cs_new_protected_cpn
+\ExplSyntaxOff
+\setmathfont{STIXMath-Regular.otf}
 \usepackage{url}
 \usepackage{microtype}
 \usepackage{hyperref}
@@ -28,7 +40,7 @@
   country={China}}
 
 \begin{abstract}
-多智能体强化学习（MARL）为分布式空中交通管理提供了新的技术路线，但现有基于 BlueSky 的研究环境多为各自实现的单智能体或定制化环境，观测、动作、奖励与场景定义互不一致，难以横向比较与复现。本文提出 BlueSky-PettingZoo：一个以 BlueSky 为底层引擎、符合 PettingZoo Parallel API 的飞机中心化多智能体仿真平台。平台采用三层解耦架构：唯一接触 BlueSky 的引擎适配层、由 AgentManager/同步时钟/观测/动作/奖励/终止组件组成的环境核心，以及场景、基线、MARL 训练与评估记录构成的研究层。平台形式化了动态 Agent 生命周期语义与多速率同步决策语义，提供固定维度局部观测、增量式离散动作与按维度动作掩码、可解释分项奖励、独立于奖励的安全评价，以及确定性重放、配置哈希与运行元数据等可复现机制。在验证方面，平台在严格模式与槽位模式下均通过 PettingZoo 官方 Parallel API 测试；与原生 BlueSky 在相同初始条件与指令下的对照误差为 0；真实引擎下 100 架飞机时仍保持约 3.10 env steps/s（154.9 sim steps/s）；并提供 Random、Rule-based、IPPO、MAPPO 基线在 Crossing、Merging、Dense 三类场景上的完整基准结果（5 训练种子 × 20 评估种子），IPPO 在三类场景的任务完成率达到 0.99 / 0.89 / 0.93 且零碰撞。
+多智能体强化学习（MARL）为分布式空中交通管理提供了新的技术路线，但现有基于 BlueSky 的研究环境多为各自实现的单智能体或定制化环境，观测、动作、奖励与场景定义互不一致，难以横向比较与复现。本文提出 BlueSky-PettingZoo：一个以 BlueSky 为底层引擎、符合 PettingZoo Parallel API 的飞机中心化多智能体仿真平台。平台采用三层解耦架构：唯一接触 BlueSky 的引擎适配层、由 AgentManager 与同步时钟及观测/动作/奖励/终止组件组成的环境核心，以及场景、基线、MARL 训练与评估记录构成的研究层；形式化了动态 Agent 生命周期与多速率同步决策语义，提供固定维度局部观测、增量式离散动作与按维度动作掩码、可解释分项奖励、独立于奖励的安全评价，以及确定性重放、协议与配置哈希和运行元数据等机制。平台在严格模式与槽位模式下均通过官方 Parallel API 测试；与原生 BlueSky 在相同初始条件和指令下的轨迹最大误差为 \BpzAdapterFidMaxAbs{}。在真实 BlueSky 引擎 Tier B 基准上（3 个训练种子，每种子 10 个评估种子，Crossing/Dense 训练 16384 步、Merging 32768 步），IPPO 在三类场景的任务完成率分别为 \BpzCrossingIppoCompMean{}、\BpzMergingIppoCompMean{}、\BpzDenseIppoCompMean{} 且平均碰撞数为 0；MAPPO 完成率为 \BpzCrossingMappoCompMean{}、\BpzMergingMappoCompMean{}、\BpzDenseMappoCompMean{}；规则基线在 Crossing 上达到 \BpzCrossingRuleCompMean{} 完成率与 \BpzCrossingRuleLosMean{} 的 LoS，超过所学策略。保真度与迁移实验进一步表明：FakeEngine 在转向汇合几何下与真实引擎存在最高 \BpzFidMergingFiveXmax{} m 的位置偏差，且在 FakeEngine 训练的策略迁移到真实引擎评估时呈现场景依赖的完成率落差。上述结果说明该口径差异必须被显式建模与报告，也验证了平台支持可审计基准与迁移分析的价值。
 \end{abstract}
 
 \begin{keywords}
@@ -49,17 +61,17 @@
   \item 如何验证平台的正确性、性能、可扩展性与可复现性。
 \end{enumerate}
 
-BlueSky 是开源 ATM 仿真器，具有成熟的飞行动力学与自动驾驶模型；PettingZoo 提供了标准的多智能体环境接口；Gymnasium 提供了标准的单智能体空间与接口规范。然而，BlueSky 尚无通用的、符合 PettingZoo 标准的多智能体环境：已有基于 BlueSky 的强化学习环境（如 BlueSky-Gym）主要面向单智能体设定，而分离保障方向的 MARL 工作往往各自手搓环境，观测/动作/奖励/场景互不一致，代码与结果难以复用和比较。
+BlueSky 是开源 ATM 仿真器，具有成熟的飞行动力学与自动驾驶模型；PettingZoo 提供了标准的多智能体环境接口；Gymnasium 提供了标准的单智能体空间与接口规范。然而，BlueSky 尚缺少通用的、符合 PettingZoo 标准的多智能体环境：已有基于 BlueSky 的强化学习环境（如 BlueSky-Gym）主要面向单智能体设定，而分离保障方向的 MARL 工作往往各自实现环境，观测、动作、奖励与场景定义互不一致，代码与结果难以复用和比较。此外，早期版本为加速迭代常使用简化运动学替身（如本文 v0.1.0 采用的 FakeEngine）生成基准，这类结果能否外推到真实物理引擎，亟需同一评估引擎上的配对迁移实验加以检验。
 
 本文的贡献如下：
 \begin{itemize}
-  \item \textbf{C1}：提出首个基于 BlueSky 的、符合 PettingZoo Parallel API 的飞机中心化多智能体仿真环境，支持严格动态 Agent 模式与固定智能体集合的槽位模式。
+  \item \textbf{C1}：提出基于 BlueSky 的、符合 PettingZoo Parallel API 的飞机中心化多智能体仿真环境，支持严格动态 Agent 模式与固定智能体集合的槽位模式。
   \item \textbf{C2}：形式化并实现面向动态交通的 Agent 生命周期语义与多速率同步决策语义，包括进入时刻、决策边界激活、终止/截断区分、动作掩码时机与返回字典契约。
-  \item \textbf{C3}：提供保真度验证与可复现机制：与原生 BlueSky 的对照实验、确定性动作重放、覆盖规格与生成航班的场景指纹、配置快照与运行元数据。
-  \item \textbf{C4}：提供三类基准场景（Crossing / Merging / Dense）、四种基线方法（Random / Rule-based / IPPO / MAPPO）与 E1$\sim$E5 实验脚本，所有图表由结果文件脚本化生成；E4 给出 5 训练种子 × 20 评估种子的完整基准表。
+  \item \textbf{C3}：提供分层保真度验证与可复现机制：适配层与原生 BlueSky 的零误差对照、FakeEngine 与真实引擎的运动学/奖励一致性分解（E8-a/b）、确定性动作重放、场景指纹、协议 SHA-256 与运行元数据。
+  \item \textbf{C4}：提供三类基准场景（Crossing、Merging、Dense）与四种基线方法（Random、Rule-based、IPPO、MAPPO）的完整实验链：真实引擎 Tier B 基准采用 3 个训练种子、每种子 10 个评估种子，先在训练种子内聚合再跨训练种子配对统计，给出固定种子 bootstrap 95\% CI、Wilcoxon 符号秩检验的 Holm 校正与效应量；并配套 E7 四维泛化、E8-c sim-to-real 策略迁移、统计宏自动生成与一致性门禁（论文数字与结果表逐格校验）。
 \end{itemize}
 
-本文\textbf{不}提出新的避碰算法；平台的价值在于标准化、可扩展、可复现的仿真基础设施。
+本文\textbf{不}提出新的避碰算法；平台的价值在于标准化、可扩展、可复现的仿真基础设施，以及如实揭示简化引擎与真实引擎之间差异的基准证据。
 
 \section{相关工作}
 \textbf{空中交通仿真器。} BlueSky 是广泛使用的开源 ATM 仿真器，内部采用模块级全局单例管理交通与仿真状态，提供 Python 指令接口与自动驾驶模型。本文的适配层直接驱动 BlueSky 的交通创建、指令下发、步进与状态读取，并保持单位换算与状态投影集中在适配层。
@@ -76,15 +88,15 @@ BlueSky 是开源 ATM 仿真器，具有成熟的飞行动力学与自动驾驶�
   \item \textbf{R3 同步决策}：所有活动 Agent 在同一决策时刻提交动作，环境统一执行指令并推进仿真；决策间隔之间不重复索要动作。
   \item \textbf{R4 动态生命周期}：\texttt{possible\_agents} 固定，\texttt{agents} 可在 episode 内动态增减；进入、完成、离场、碰撞、失去间隔与超时均有明确语义。
   \item \textbf{R5 仿真保真}：适配层不得改变 BlueSky 的飞行动力学行为；单位换算与指令转换集中在适配层。
-  \item \textbf{R6 可复现}：相同配置与种子产生相同场景与相同结果；记录配置、版本、种子与动作序列，支持确定性重放。
+  \item \textbf{R6 可复现}：相同配置与种子产生相同场景与相同动作重放结果；记录配置、版本、种子与动作序列，支持确定性重放，并显式声明统计推断的训练种子配对单位。
 \end{itemize}
 
 \section{平台架构}
 平台分为三层：
 \begin{enumerate}
-  \item \textbf{引擎适配层（\texttt{bluesky\_adapter}）}：全项目唯一 \texttt{import bluesky} 的包。\texttt{BlueSkyAdapter} 实现 \texttt{EngineAdapter} 协议（\texttt{reset} / \texttt{create\_aircraft} / \texttt{apply\_commands} / \texttt{advance} / \texttt{snapshot} / \texttt{close}），内部由 \texttt{EngineLifecycle}（单进程单实例）、\texttt{CommandFactory}（目标值到引擎指令）、\texttt{StateReader}（状态读取与局部投影）、\texttt{RouteTracker}（航点、进度、计划用时、横向偏离）与 \texttt{UnitConverter}（唯一单位换算点）组成。\texttt{FakeEngine} 为纯 numpy 运动学实现，用于离线单元测试与 API 合规测试。
+  \item \textbf{引擎适配层（\texttt{bluesky\_adapter}）}：全项目唯一 \texttt{import bluesky} 的包。\texttt{BlueSkyAdapter} 实现 \texttt{EngineAdapter} 协议（\texttt{reset} / \texttt{create\_aircraft} / \texttt{apply\_commands} / \texttt{advance} / \texttt{snapshot} / \texttt{close}），内部由 \texttt{EngineLifecycle}（单进程单实例）、\texttt{CommandFactory}（目标值到引擎指令）、\texttt{StateReader}（状态读取与局部投影）、\texttt{RouteTracker}（航点、进度、计划用时、横向偏离）与 \texttt{UnitConverter}（唯一单位换算点）组成。\texttt{FakeEngine} 为纯 numpy 运动学实现，用于离线单元测试、API 合规测试、快速基线与保真度对照。
   \item \textbf{环境核心（\texttt{core} / \texttt{agents} / 组件包）}：\texttt{Blue\allowbreak{}Sky\allowbreak{}Parallel\allowbreak{}Env} 作为 PettingZoo Parallel API 门面，只做编排；\texttt{AgentManager} 管理 ID 池、映射与生命周期；\texttt{SimClock} 强制 \texttt{decision\_\allowbreak{}interval /\allowbreak{} dt\_\allowbreak{}sim} 为整数；\texttt{EventBus} 在决策边界统一分发事件；观测、动作、奖励、终止四个组件通过 \texttt{Component\allowbreak{}Registry} 按配置装配，只依赖 \texttt{core.types} 中的 \texttt{StateSnapshot}、\texttt{Event}、\texttt{CommandBatch}、\texttt{ActionMask} 等数据结构与协议。
-  \item \textbf{研究层}：场景套件、基线策略、IPPO/MAPPO 训练器、记录与评估、实验脚本。
+  \item \textbf{研究层}：场景套件、基线策略、IPPO/MAPPO 训练器、记录与评估、协议运行器（支持分片、断点续训与资源守护）、统计检验与论文报表脚本。
 \end{enumerate}
 
 \textbf{一次 \texttt{step()} 的时序：}
@@ -97,7 +109,7 @@ BlueSky 是开源 ATM 仿真器，具有成熟的飞行动力学与自动驾驶�
   \item 取唯一一次新快照 $S_{\text{next}}$；
   \item 构建观测（本步行动 Agent 与本步新激活 Agent）；奖励与终止判定仅针对本步行动 Agent；
   \item 按 $S_{\text{next}}$ 计算下一步动作掩码并写入 \texttt{infos}；
-  \item 更新 \texttt{env.agents}（移除终止者、加入新激活者），时钟前进并缓存 $S_{\text{next}}$，校验 $\text{sim\_time}$ = $\text{step\_count}$ × $\text{decision\_interval}$；
+  \item 更新 \texttt{env.agents}（移除终止者、加入新激活者），时钟前进并缓存 $S_{\text{next}}$，校验 $\text{sim\_time}$ = $\text{step\_count}$ $\cdot$ $\text{decision\_interval}$；
   \item 返回五元组，键集合等于本步行动 Agent 与本步新激活 Agent 之并。
 \end{enumerate}
 
@@ -118,108 +130,142 @@ BlueSky 是开源 ATM 仿真器，具有成熟的飞行动力学与自动驾驶�
 \end{itemize}
 
 \subsection{奖励与安全}
-奖励由五项组成：\texttt{SafetyTerm}（水平与垂直间隔 hinge 惩罚、冲突窗口指数惩罚、碰撞事件大额惩罚）、\texttt{ProgressTerm}（势函数差分）、\texttt{EfficiencyTerm}（延误增量与横向偏离）、\texttt{ManeuverTerm}（动作变化惩罚）、\texttt{TerminalTerm}（到达目标奖励）。碰撞惩罚只在 \texttt{SafetyTerm} 计入一次。$r_{\text{final}} = (1-\lambda) r_{\text{ind}} + \lambda\,\text{mean}(r_{\text{ind}})$，分项之和恒等于 $r_{\text{ind}}$（$10^{-6}$ 容差）。\texttt{SafetyMonitor} 独立于奖励，按配置阈值统计 LoS/碰撞与最小间隔。训练时 \texttt{PPOTrainer} 对奖励乘以 \texttt{reward\_scale}（默认 0.02）以稳定价值回归，评估仍报告未缩放的环境奖励。
+奖励由五项组成：\texttt{SafetyTerm}（水平与垂直间隔 hinge 惩罚、冲突窗口指数惩罚、碰撞事件大额惩罚）、\texttt{ProgressTerm}（势函数差分）、\texttt{EfficiencyTerm}（延误增量与横向偏离）、\texttt{ManeuverTerm}（动作变化惩罚）、\texttt{TerminalTerm}（到达目标奖励）。碰撞惩罚只在 \texttt{SafetyTerm} 计入一次。$r_{\text{final}} = (1-\lambda) r_{\text{ind}} + \lambda\,\text{mean}(r_{\text{ind}})$，分项之和恒等于 $r_{\text{ind}}$（$10^{-6}$ 容差）。\texttt{SafetyMonitor} 独立于奖励，按配置阈值统计 LoS/碰撞与最小间隔。训练时 \texttt{PPOTrainer} 对奖励乘以 \texttt{reward\_scale}（默认 0.02）以稳定价值回归，评估仍报告未缩放的环境奖励。奖励共享系数 $\lambda$ 默认取 0，即纯个体奖励。
 
 \subsection{可复现机制}
 \begin{itemize}
-  \item 场景：\texttt{ScenarioSpec} 包含 \texttt{seed}；生成器使用 \texttt{default\_\allowbreak{}rng(spec.\allowbreak{}seed)}；指纹为规范化 JSON（规格字段 + 生成航班）的 SHA-256 前 16 位。
-  \item 重放：环境保存每步动作日志（仿真时间、提交/执行时刻、原始动作、\texttt{clipped}）；\texttt{Replayer} 按场景与动作序列重建 episode，并在重建指纹不一致时拒绝重放。
-  \item 元数据：每次实验写入 \texttt{run\_meta.json}（配置快照、BlueSky 版本、平台版本、git commit）。
+  \item 场景：\texttt{ScenarioSpec} 包含 \texttt{seed}；生成器使用 \texttt{default\_\allowbreak{}rng(spec.\allowbreak{}seed)}；指纹为规范化 JSON（规格字段 + 生成航班）的 SHA-256 前 16 位（默认配置实测指纹 \texttt{60dd248224347abe}）。
+  \item 重放：环境保存每步动作日志（仿真时间、提交/执行时刻、原始动作、\texttt{clipped}）；\texttt{Replayer} 按场景与动作序列重建 episode，并在重建指纹不一致时拒绝重放。同一 checkpoint 直接评估与动作重放在真实引擎上的位置最大误差为 $\BpzReplayMaxXyDiff$ m（\texttt{results/tier\_\allowbreak{}b\_\allowbreak{}replay.json}）；独立两次真实引擎推进与重放的最大误差为 $\BpzDetMaxAbsDiff$（\texttt{results/determinism.json}）。
+  \item 协议与元数据：正式实验由 YAML 协议（\texttt{protocol.\allowbreak{}sha256()} 覆盖场景 overrides、奖励共享系数与决策间隔等）驱动，每次运行写入配置快照、BlueSky 版本、平台版本与 git commit 到 \texttt{run\_\allowbreak{}meta.json}；支持按分片并行与断点续训。
+  \item 统计口径：两级聚合（先在训练种子内对评估种子取均值，再跨训练种子汇总），方法间配对单位显式固定为 \texttt{train\_\allowbreak{}seed}（$n_{\text{pairs}}=3$），bootstrap 固定重采样种子（seed=0，10000 次）。
 \end{itemize}
 
-\section{验证}
+\section{验证与实验结果}
 \subsection{E1：API 合规}
-严格模式与槽位模式均通过 \texttt{pettingzoo.\allowbreak{}test.\allowbreak{}parallel\_\allowbreak{}api\_\allowbreak{}test(num\_\allowbreak{}cycles=120)}，无 live agent 或 no agents 警告；与 AEC 包装器互转冒烟通过。证据：\texttt{results/\allowbreak{}e1\_\allowbreak{}compliance.\allowbreak{}json}。
+严格模式与槽位模式均通过 \texttt{pettingzoo.\allowbreak{}test.\allowbreak{}parallel\_\allowbreak{}api\_\allowbreak{}test(num\_\allowbreak{}cycles=120)}，无 live agent 或 no agents 警告（\texttt{results/\allowbreak{}e1\_\allowbreak{}compliance.json} 中 strict 与 slot 的 \texttt{warnings} 均为空列表）；与 AEC 包装器互转冒烟通过。
 
-\subsection{E2：保真度}
-在 2 架交叉飞机、相同初始条件与保持动作下，比较原生 BlueSky 脚本与平台（真实引擎），决策间隔 1 / 5 / 10 s、各 60 s。位置、高度、速度、航向的最大绝对误差均为 0.0（\texttt{results/\allowbreak{}e2\_\allowbreak{}fidelity.\allowbreak{}json}）。平台通过适配层直接驱动同一引擎，未改变飞行动力学行为。
+\subsection{E2：适配层保真度（平台 vs 原生 BlueSky）}
+在 2 架交叉飞机、相同初始条件与保持动作下，比较原生 BlueSky 脚本与平台真实引擎环境，决策间隔 1、5、10 s，各仿真 60 s（对应比较步数 60、12、6）。位置、高度、速度、航向的最大绝对误差全部分量为 \BpzAdapterFidMaxAbs{}（\texttt{results/\allowbreak{}e2\_\allowbreak{}fidelity.json}）。平台通过适配层直接驱动同一 BlueSky 实例，未改变飞行动力学行为。注意 E2 验证的是“适配层透明性”，与下文 E8-a/b 验证的“FakeEngine 运动学替身与真实引擎的一致性”是两个不同命题。
 
 \subsection{E3：性能与可扩展性}
-Dense 场景、真实 BlueSky、$dt_{\text{sim}} = 0.1$ s、$\text{decision\_interval} = 5$ s（每步 50 个子步）、RandomPolicy、15 个环境步：
+E3 采用 Dense 场景、真实 BlueSky、$dt_{\text{sim}} = 0.1$ s、$\text{decision\_interval} = 5$ s（每环境步 50 个仿真子步）与 RandomPolicy。除早期初测（\texttt{results/\allowbreak{}e3\_\allowbreak{}perf.json}，每档 \BpzPerfInitSteps{} 个环境步，$N$ 覆盖到 100）外，本文主表采用 exp-010 吞吐复测（\texttt{results/\allowbreak{}e3\_\allowbreak{}perf\_\allowbreak{}real.json}，每档 \BpzPerfRealSteps{} 个环境步，$N$ 取 1、5、10、20、50；\texttt{run\_\allowbreak{}meta} 记录的引擎版本为 \texttt{bluesky-simulator==1.1.1}、Python 3.12.16）。
 
 \begin{table}[width=\linewidth,pos=h]
 \centering
-\caption{真实 BlueSky 引擎下的性能基线（E3）。}
+\caption{真实 BlueSky 引擎下的性能复测（E3，exp-010 复测口径）。}
+\label{tab:e3}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{rrrrr}
 \toprule
 $N$ & env steps/s & sim steps/s & 延迟 p50 (ms) & 延迟 p95 (ms) \\
 \midrule
-1 & 3.49 & 174.5 & 291.0 & 348.9 \\
-5 & 3.10 & 154.9 & 313.8 & 387.0 \\
-10 & 3.01 & 150.5 & 329.6 & 380.8 \\
-20 & 2.94 & 147.2 & 334.1 & 425.8 \\
-50 & 2.93 & 146.4 & 351.7 & 380.2 \\
-100 & 3.10 & 154.9 & 323.0 & 386.7 \\
+% BPZ_TABLE_BEGIN
+1 & $\BpzPerfRealNOneEnvSps$ & $\BpzPerfRealNOneSimSps$ & $\BpzPerfRealNOnePFifty$ & $\BpzPerfRealNOnePNinetyFive$ \\
+5 & $\BpzPerfRealNFiveEnvSps$ & $\BpzPerfRealNFiveSimSps$ & $\BpzPerfRealNFivePFifty$ & $\BpzPerfRealNFivePNinetyFive$ \\
+10 & $\BpzPerfRealNTenEnvSps$ & $\BpzPerfRealNTenSimSps$ & $\BpzPerfRealNTenPFifty$ & $\BpzPerfRealNTenPNinetyFive$ \\
+20 & $\BpzPerfRealNTwentyEnvSps$ & $\BpzPerfRealNTwentySimSps$ & $\BpzPerfRealNTwentyPFifty$ & $\BpzPerfRealNTwentyPNinetyFive$ \\
+50 & $\BpzPerfRealNFiftyEnvSps$ & $\BpzPerfRealNFiftySimSps$ & $\BpzPerfRealNFiftyPFifty$ & $\BpzPerfRealNFiftyPNinetyFive$ \\
+% BPZ_TABLE_END
 \bottomrule
 \end{tabular}}
 \end{table}
 
-主要开销来自 BlueSky 内部 50 个子步推进，平台侧开销随 $N$ 增长平缓；1$\sim$100 架范围内 env steps/s 保持在约 2.9$\sim$3.5。
+在复测口径下，$N=1$ 到 $N=50$ 的 env steps/s 介于 \BpzPerfRealEnvSpsMin{} 与 \BpzPerfRealEnvSpsMax{} 之间（sim steps/s 见表），p95 延迟在约 209 ms 到 310 ms 区间；$N=5$ 到 $N=50$ 的吞吐保持在约 4.25$\sim$4.68 env steps/s。初测中 $N=100$ 的吞吐为 \BpzPerfInitNHundredEnvSps{} env steps/s（各档范围 $\BpzPerfInitEnvSpsMin \sim \BpzPerfInitEnvSpsMax$），同样落在每步 50 子步推进所决定的同一量级。两次测量绝对吞吐的差异说明吞吐属于环境敏感的墙钟指标，跨机器复现时应重测而非比对硬编码数值，因此复现容差明确排除吞吐与墙钟指标。
+
+主要开销来自 BlueSky 内部子步推进，平台侧包装开销随 $N$ 增长平缓。轨迹级多进程采样基准（\texttt{results/rollout\_\allowbreak{}sampler\_\allowbreak{}bench\_\allowbreak{}real.json} 与 \texttt{rollout\_\allowbreak{}sampler\_\allowbreak{}bench.json}，均记录于 Windows-11 CPU 环境）显示：在短 rollout（真实引擎 64 步、fake 引擎 256 步）下，2、4、8 个 worker 相对 1 个 worker 的加速比均小于 1（\texttt{fig\_\allowbreak{}speedup.png} 右图），原因是子进程启动、环境实例化与参数同步开销超过并行收益。因此配置中 \texttt{sampler\_\allowbreak{}workers} 默认保持为 1，训练并行优先采用 run 级分片。
 
 \begin{figure}[width=\linewidth,pos=h]
 \centering
-\includegraphics[width=\linewidth]{figures/fig_throughput.png}
-\caption{真实 BlueSky 引擎下吞吐量随飞机数 $N$ 的变化（E3）。}
+\includegraphics[width=\linewidth]{figures/fig_throughput_real.png}
+\caption{真实 BlueSky 引擎下吞吐与 p95 延迟随飞机数 $N$ 的变化（E3，\texttt{e3\_\allowbreak{}perf\_\allowbreak{}real.json}，由 \texttt{e6\_\allowbreak{}figures.py} 生成）。}
 \end{figure}
 
-\subsection{E4：MARL 基准}
-真实引擎 Tier B 口径：3 场景、4 方法、\BpzNTrainSeeds{} 个训练种子；评估使用固定评估种子 \texttt{0..9}。IPPO/MAPPO 超参：\texttt{hidden=[64,64]}、\texttt{epochs=10}、\texttt{minibatch=64}、\texttt{lr=2e-3}、\texttt{reward\_scale=0.02}、每次 rollout 1024 步；训练预算 Crossing/Dense 16384 步、Merging 32768 步。表中为跨训练种子聚合的均值 $\pm$ 标准差（全部数值由 \texttt{numbers.tex} 宏从 \texttt{results/tables} 自动注入）。
+\begin{figure}[width=\linewidth,pos=h]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_speedup.png}
+\caption{左：真实引擎吞吐随 $N$ 的变化（初测与 exp-010 复测对照）；右：轨迹级采样加速比（记录于 Windows-11 CPU 的基准 JSON），虚线为理想线性加速。}
+\end{figure}
+
+\subsection{E4：真实引擎 MARL 主基准（Tier B）}
+真实引擎 Tier B 协议为 \texttt{experiments/\allowbreak{}protocols/\allowbreak{}e4\_\allowbreak{}real.yaml}（SHA-256 \texttt{335ab982a308da54}\dots，共 64 位十六进制），强制 \texttt{engine=bluesky}：3 个场景、4 种方法、\BpzNTrainSeeds{} 个训练种子（0、1、2）；评估使用固定评估种子 0 至 9（每 run 10 个评估种子）。IPPO/MAPPO 超参：\texttt{hidden=[64,64]}、\texttt{epochs=10}、\texttt{minibatch=64}、\texttt{lr=2e-3}、\texttt{reward\_scale=0.02}、每次 rollout 1024 环境步；训练预算 Crossing/Dense 16384 步、Merging 32768 步。表中为两级聚合后的跨训练种子均值 $\pm$ 标准差（所有数值由 \texttt{numbers.tex} 宏从 \texttt{results/\allowbreak{}tables} 自动注入，构建时与 \texttt{results/\allowbreak{}e4\_\allowbreak{}real.json} 逐格重算核验）。
 
 \begin{table*}[width=\textwidth,pos=h]
 \centering
-\caption{E4 真实 BlueSky 引擎基准结果（\BpzNTrainSeeds{} 训练种子、10 评估种子，mean $\pm$ std）。}
-\begin{tabular}{llrrrr}
+\caption{E4 真实 BlueSky 引擎基准结果（\BpzNTrainSeeds{} 个训练种子、每种子 10 个评估种子，mean $\pm$ std）。}
+\label{tab:e4}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrr}
 \toprule
-场景 & 方法 & 平均回报 & 碰撞数 & LoS 数 & 任务完成率 \\
+场景 & 方法 & 平均回报 & 任务完成率 & LoS 数 & 碰撞数 & 冲突率 & 平均飞行时间 (s) \\
 \midrule
 % BPZ_TABLE_BEGIN
-crossing & random & $\BpzCrossingRandomReturnMean \pm \BpzCrossingRandomReturnStd$ & $\BpzCrossingRandomCollMean \pm \BpzCrossingRandomCollStd$ & $\BpzCrossingRandomLosMean \pm \BpzCrossingRandomLosStd$ & $\BpzCrossingRandomCompMean \pm \BpzCrossingRandomCompStd$ \\
-crossing & rule & $\BpzCrossingRuleReturnMean \pm \BpzCrossingRuleReturnStd$ & $\BpzCrossingRuleCollMean \pm \BpzCrossingRuleCollStd$ & $\BpzCrossingRuleLosMean \pm \BpzCrossingRuleLosStd$ & $\BpzCrossingRuleCompMean \pm \BpzCrossingRuleCompStd$ \\
-crossing & ippo & $\BpzCrossingIppoReturnMean \pm \BpzCrossingIppoReturnStd$ & $\BpzCrossingIppoCollMean \pm \BpzCrossingIppoCollStd$ & $\BpzCrossingIppoLosMean \pm \BpzCrossingIppoLosStd$ & $\BpzCrossingIppoCompMean \pm \BpzCrossingIppoCompStd$ \\
-crossing & mappo & $\BpzCrossingMappoReturnMean \pm \BpzCrossingMappoReturnStd$ & $\BpzCrossingMappoCollMean \pm \BpzCrossingMappoCollStd$ & $\BpzCrossingMappoLosMean \pm \BpzCrossingMappoLosStd$ & $\BpzCrossingMappoCompMean \pm \BpzCrossingMappoCompStd$ \\
-merging & random & $\BpzMergingRandomReturnMean \pm \BpzMergingRandomReturnStd$ & $\BpzMergingRandomCollMean \pm \BpzMergingRandomCollStd$ & $\BpzMergingRandomLosMean \pm \BpzMergingRandomLosStd$ & $\BpzMergingRandomCompMean \pm \BpzMergingRandomCompStd$ \\
-merging & rule & $\BpzMergingRuleReturnMean \pm \BpzMergingRuleReturnStd$ & $\BpzMergingRuleCollMean \pm \BpzMergingRuleCollStd$ & $\BpzMergingRuleLosMean \pm \BpzMergingRuleLosStd$ & $\BpzMergingRuleCompMean \pm \BpzMergingRuleCompStd$ \\
-merging & ippo & $\BpzMergingIppoReturnMean \pm \BpzMergingIppoReturnStd$ & $\BpzMergingIppoCollMean \pm \BpzMergingIppoCollStd$ & $\BpzMergingIppoLosMean \pm \BpzMergingIppoLosStd$ & $\BpzMergingIppoCompMean \pm \BpzMergingIppoCompStd$ \\
-merging & mappo & $\BpzMergingMappoReturnMean \pm \BpzMergingMappoReturnStd$ & $\BpzMergingMappoCollMean \pm \BpzMergingMappoCollStd$ & $\BpzMergingMappoLosMean \pm \BpzMergingMappoLosStd$ & $\BpzMergingMappoCompMean \pm \BpzMergingMappoCompStd$ \\
-dense & random & $\BpzDenseRandomReturnMean \pm \BpzDenseRandomReturnStd$ & $\BpzDenseRandomCollMean \pm \BpzDenseRandomCollStd$ & $\BpzDenseRandomLosMean \pm \BpzDenseRandomLosStd$ & $\BpzDenseRandomCompMean \pm \BpzDenseRandomCompStd$ \\
-dense & rule & $\BpzDenseRuleReturnMean \pm \BpzDenseRuleReturnStd$ & $\BpzDenseRuleCollMean \pm \BpzDenseRuleCollStd$ & $\BpzDenseRuleLosMean \pm \BpzDenseRuleLosStd$ & $\BpzDenseRuleCompMean \pm \BpzDenseRuleCompStd$ \\
-dense & ippo & $\BpzDenseIppoReturnMean \pm \BpzDenseIppoReturnStd$ & $\BpzDenseIppoCollMean \pm \BpzDenseIppoCollStd$ & $\BpzDenseIppoLosMean \pm \BpzDenseIppoLosStd$ & $\BpzDenseIppoCompMean \pm \BpzDenseIppoCompStd$ \\
-dense & mappo & $\BpzDenseMappoReturnMean \pm \BpzDenseMappoReturnStd$ & $\BpzDenseMappoCollMean \pm \BpzDenseMappoCollStd$ & $\BpzDenseMappoLosMean \pm \BpzDenseMappoLosStd$ & $\BpzDenseMappoCompMean \pm \BpzDenseMappoCompStd$ \\
+crossing & random & $\BpzCrossingRandomReturnMean \pm \BpzCrossingRandomReturnStd$ & $\BpzCrossingRandomCompMean \pm \BpzCrossingRandomCompStd$ & $\BpzCrossingRandomLosMean \pm \BpzCrossingRandomLosStd$ & $\BpzCrossingRandomCollMean \pm \BpzCrossingRandomCollStd$ & $\BpzCrossingRandomConfMean \pm \BpzCrossingRandomConfStd$ & $\BpzCrossingRandomFlightTimeMean \pm \BpzCrossingRandomFlightTimeStd$ \\
+crossing & rule & $\BpzCrossingRuleReturnMean \pm \BpzCrossingRuleReturnStd$ & $\BpzCrossingRuleCompMean \pm \BpzCrossingRuleCompStd$ & $\BpzCrossingRuleLosMean \pm \BpzCrossingRuleLosStd$ & $\BpzCrossingRuleCollMean \pm \BpzCrossingRuleCollStd$ & $\BpzCrossingRuleConfMean \pm \BpzCrossingRuleConfStd$ & $\BpzCrossingRuleFlightTimeMean \pm \BpzCrossingRuleFlightTimeStd$ \\
+crossing & ippo & $\BpzCrossingIppoReturnMean \pm \BpzCrossingIppoReturnStd$ & $\BpzCrossingIppoCompMean \pm \BpzCrossingIppoCompStd$ & $\BpzCrossingIppoLosMean \pm \BpzCrossingIppoLosStd$ & $\BpzCrossingIppoCollMean \pm \BpzCrossingIppoCollStd$ & $\BpzCrossingIppoConfMean \pm \BpzCrossingIppoConfStd$ & $\BpzCrossingIppoFlightTimeMean \pm \BpzCrossingIppoFlightTimeStd$ \\
+crossing & mappo & $\BpzCrossingMappoReturnMean \pm \BpzCrossingMappoReturnStd$ & $\BpzCrossingMappoCompMean \pm \BpzCrossingMappoCompStd$ & $\BpzCrossingMappoLosMean \pm \BpzCrossingMappoLosStd$ & $\BpzCrossingMappoCollMean \pm \BpzCrossingMappoCollStd$ & $\BpzCrossingMappoConfMean \pm \BpzCrossingMappoConfStd$ & $\BpzCrossingMappoFlightTimeMean \pm \BpzCrossingMappoFlightTimeStd$ \\
+merging & random & $\BpzMergingRandomReturnMean \pm \BpzMergingRandomReturnStd$ & $\BpzMergingRandomCompMean \pm \BpzMergingRandomCompStd$ & $\BpzMergingRandomLosMean \pm \BpzMergingRandomLosStd$ & $\BpzMergingRandomCollMean \pm \BpzMergingRandomCollStd$ & $\BpzMergingRandomConfMean \pm \BpzMergingRandomConfStd$ & $\BpzMergingRandomFlightTimeMean \pm \BpzMergingRandomFlightTimeStd$ \\
+merging & rule & $\BpzMergingRuleReturnMean \pm \BpzMergingRuleReturnStd$ & $\BpzMergingRuleCompMean \pm \BpzMergingRuleCompStd$ & $\BpzMergingRuleLosMean \pm \BpzMergingRuleLosStd$ & $\BpzMergingRuleCollMean \pm \BpzMergingRuleCollStd$ & $\BpzMergingRuleConfMean \pm \BpzMergingRuleConfStd$ & $\BpzMergingRuleFlightTimeMean \pm \BpzMergingRuleFlightTimeStd$ \\
+merging & ippo & $\BpzMergingIppoReturnMean \pm \BpzMergingIppoReturnStd$ & $\BpzMergingIppoCompMean \pm \BpzMergingIppoCompStd$ & $\BpzMergingIppoLosMean \pm \BpzMergingIppoLosStd$ & $\BpzMergingIppoCollMean \pm \BpzMergingIppoCollStd$ & $\BpzMergingIppoConfMean \pm \BpzMergingIppoConfStd$ & $\BpzMergingIppoFlightTimeMean \pm \BpzMergingIppoFlightTimeStd$ \\
+merging & mappo & $\BpzMergingMappoReturnMean \pm \BpzMergingMappoReturnStd$ & $\BpzMergingMappoCompMean \pm \BpzMergingMappoCompStd$ & $\BpzMergingMappoLosMean \pm \BpzMergingMappoLosStd$ & $\BpzMergingMappoCollMean \pm \BpzMergingMappoCollStd$ & $\BpzMergingMappoConfMean \pm \BpzMergingMappoConfStd$ & $\BpzMergingMappoFlightTimeMean \pm \BpzMergingMappoFlightTimeStd$ \\
+dense & random & $\BpzDenseRandomReturnMean \pm \BpzDenseRandomReturnStd$ & $\BpzDenseRandomCompMean \pm \BpzDenseRandomCompStd$ & $\BpzDenseRandomLosMean \pm \BpzDenseRandomLosStd$ & $\BpzDenseRandomCollMean \pm \BpzDenseRandomCollStd$ & $\BpzDenseRandomConfMean \pm \BpzDenseRandomConfStd$ & $\BpzDenseRandomFlightTimeMean \pm \BpzDenseRandomFlightTimeStd$ \\
+dense & rule & $\BpzDenseRuleReturnMean \pm \BpzDenseRuleReturnStd$ & $\BpzDenseRuleCompMean \pm \BpzDenseRuleCompStd$ & $\BpzDenseRuleLosMean \pm \BpzDenseRuleLosStd$ & $\BpzDenseRuleCollMean \pm \BpzDenseRuleCollStd$ & $\BpzDenseRuleConfMean \pm \BpzDenseRuleConfStd$ & $\BpzDenseRuleFlightTimeMean \pm \BpzDenseRuleFlightTimeStd$ \\
+dense & ippo & $\BpzDenseIppoReturnMean \pm \BpzDenseIppoReturnStd$ & $\BpzDenseIppoCompMean \pm \BpzDenseIppoCompStd$ & $\BpzDenseIppoLosMean \pm \BpzDenseIppoLosStd$ & $\BpzDenseIppoCollMean \pm \BpzDenseIppoCollStd$ & $\BpzDenseIppoConfMean \pm \BpzDenseIppoConfStd$ & $\BpzDenseIppoFlightTimeMean \pm \BpzDenseIppoFlightTimeStd$ \\
+dense & mappo & $\BpzDenseMappoReturnMean \pm \BpzDenseMappoReturnStd$ & $\BpzDenseMappoCompMean \pm \BpzDenseMappoCompStd$ & $\BpzDenseMappoLosMean \pm \BpzDenseMappoLosStd$ & $\BpzDenseMappoCollMean \pm \BpzDenseMappoCollStd$ & $\BpzDenseMappoConfMean \pm \BpzDenseMappoConfStd$ & $\BpzDenseMappoFlightTimeMean \pm \BpzDenseMappoFlightTimeStd$ \\
 % BPZ_TABLE_END
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table*}
 
-在真实引擎口径下，所有方法碰撞数均为 \BpzCrossingIppoCollMean{}（其余组亦为 0）。IPPO 在 crossing、merging、dense 的任务完成率分别为 \BpzCrossingIppoCompMean{}、\BpzMergingIppoCompMean{}、\BpzDenseIppoCompMean{}，MAPPO 分别为 \BpzCrossingMappoCompMean{}、\BpzMergingMappoCompMean{}、\BpzDenseMappoCompMean{}，Random 分别为 \BpzCrossingRandomCompMean{}、\BpzMergingRandomCompMean{}、\BpzDenseRandomCompMean{}。值得注意的是规则基线在 crossing 上达到 \BpzCrossingRuleCompMean{} 完成率与 \BpzCrossingRuleLosMean{} 的 LoS 数，该现象与 v0.1.0 FakeEngine 口径存在差异，sim-to-real 迁移与泛化分析见后续小节（本节图表与剩余分析在 paper-002 全面刷新）。
-
 \begin{figure}[width=\linewidth,pos=h]
 \centering
-\includegraphics[width=\linewidth]{figures/fig_safety_efficiency.png}
-\caption{三类场景下四种方法的安全与效率指标对比（E4，5 训练种子均值）：横轴 LoS 数，纵轴任务完成率。}
+\includegraphics[width=\linewidth]{figures/fig_safety_efficiency_real.png}
+\caption{三类场景下四种方法的安全与效率指标对比（E4 真实引擎 \texttt{e4\_\allowbreak{}real.json}，跨 \BpzNTrainSeeds{} 个训练种子均值）：横轴为每 run 内评估种子平均的 LoS 数，纵轴为任务完成率。}
 \end{figure}
 
 \begin{figure}[width=\linewidth,pos=h]
 \centering
-\includegraphics[width=\linewidth]{figures/fig_learning_curve.png}
-\caption{IPPO/MAPPO 训练曲线（E4，5 训练种子平均 total loss）。}
+\includegraphics[width=\linewidth]{figures/fig_learning_curve_real.png}
+\caption{IPPO/MAPPO 训练曲线（E4 真实引擎，\BpzNTrainSeeds{} 个训练种子的 PPO total loss 均值及 95\% 正态近似置信带）。}
 \end{figure}
 
-\subsection{E5：消融}
-评估种子 $[0,1,2]$；K / 决策间隔 / 密度使用 Rule-based；奖励共享 $\lambda$ 使用 IPPO 2048 步训练。
+从完成率与回报看，IPPO 在真实引擎上明显优于随机基线：三种场景完成率分别为 \BpzCrossingIppoCompMean{}（Random \BpzCrossingRandomCompMean{}）、\BpzMergingIppoCompMean{}（Random \BpzMergingRandomCompMean{}）、\BpzDenseIppoCompMean{}（Random \BpzDenseRandomCompMean{}）；IPPO 在三场景的平均回报分别为 \BpzCrossingIppoReturnMean{}、\BpzMergingIppoReturnMean{}、\BpzDenseIppoReturnMean{}。相比之下，MAPPO 在真实引擎三种场景的平均回报均为负（\BpzCrossingMappoReturnMean{}、\BpzMergingMappoReturnMean{}、\BpzDenseMappoReturnMean{}），完成率（\BpzCrossingMappoCompMean{}、\BpzMergingMappoCompMean{}、\BpzDenseMappoCompMean{}）也稳定低于 IPPO；这一固定预算下 IPPO 样本效率优于 MAPPO 的排序与 v0.1.0 FakeEngine 口径一致。全部 12 个方法组在评估集上的平均碰撞数均为 \BpzCrossingIppoCollMean{}（其余组亦为 0）。
+
+规则基线揭示了“回报高不等于避碰裕度大”的权衡：Rule-based 在 crossing 上达到 \BpzCrossingRuleCompMean{} 完成率与 \BpzCrossingRuleLosMean{} 的 LoS，回报 \BpzCrossingRuleReturnMean{} 高于 IPPO 的 \BpzCrossingIppoReturnMean{}；在 merging 上 Rule 完成率 \BpzMergingRuleCompMean{} 同样高于 IPPO 的 \BpzMergingIppoCompMean{}。然而在 dense 高密度场景中关系反转：IPPO 完成率（\BpzDenseIppoCompMean{}）与回报（\BpzDenseIppoReturnMean{}）均显著高于 Rule（\BpzDenseRuleCompMean{}、\BpzDenseRuleReturnMean{}），代价是 LoS 数更高（IPPO \BpzDenseIppoLosMean{} 对 Rule \BpzDenseRuleLosMean{}，冲突率分别为 \BpzDenseIppoConfMean{} 与 \BpzDenseRuleConfMean{}），且 IPPO 的平均飞行时间（\BpzDenseIppoFlightTimeMean{} s）反而短于 Rule（\BpzDenseRuleFlightTimeMean{} s）。这说明在密集交通中，学习型策略倾向于更激进地直飞航路完成飞行，而规则策略采取更保守的机动。
+
+\textbf{统计推断与功效。} 显著性比较严格按 \texttt{train\_\allowbreak{}seed} 配对（\BpzNTrainSeeds{} 对）。在双侧 Wilcoxon 符号秩检验下，$n=3$ 对的最小可达未校正 $p$ 值为 \BpzSigMinPraw{}，经 Holm 多重校正后最小 $p$ 为 1.00；因此 \BpzSigTotalCount{} 组比较中达到校正后显著的比例为 \BpzSigSignificantCount{}（全部 \BpzSigSignificantCount{} 组显著）。这不意味着方法间无差异，而是小训练种子数下非参数检验功效的理论上限。以方向调整前的均值差 $a-b$ 报告：crossing 上 IPPO 相对 MAPPO 完成率配对均值为 $\BpzSigCrossingIppoMappoCompDiff$（bootstrap 95\% CI $[$$\BpzSigCrossingIppoMappoCompCiLo$, $\BpzSigCrossingIppoMappoCompCiHi$$]$，Cliff's $\delta=\BpzSigCrossingIppoMappoCompDelta$），而 IPPO 相对 Rule 的完成率差为 $\BpzSigCrossingIppoRuleCompDiff$（95\% CI $[$$\BpzSigCrossingIppoRuleCompCiLo$, $\BpzSigCrossingIppoRuleCompCiHi$$]$，Cliff's $\delta=\BpzSigCrossingIppoRuleCompDelta$）。由于 $n=3$ 时 bootstrap 百分位区间只能取有限的离散组合，区间端点本身也较粗糙，应与点估计和逐种子数据一并解读（表~\ref{tab:e4} 原始行与 \texttt{significance\_\allowbreak{}table.json} 提供完整记录）。
+
+\subsection{与 v0.1.0（FakeEngine 口径）基准的关系}
+v0.1.0 发布的结果文件 \texttt{results/\allowbreak{}e4\_\allowbreak{}marl.json} 基于 FakeEngine，采用 \BpzFakeNTrainSeeds{} 个训练种子。用同一两级均值口径从该文件重算：FakeEngine 下 IPPO 在 crossing、merging、dense 的完成率分别为 \BpzFakeCrossingIppoCompMean{}、\BpzFakeMergingIppoCompMean{}、\BpzFakeDenseIppoCompMean{}，MAPPO 分别为 \BpzFakeCrossingMappoCompMean{}、\BpzFakeMergingMappoCompMean{}、\BpzFakeDenseMappoCompMean{}，Rule 分别为 \BpzFakeCrossingRuleCompMean{}、\BpzFakeMergingRuleCompMean{}、\BpzFakeDenseRuleCompMean{}。
+
+两相对照可见三点：其一，“IPPO 完成率高于 MAPPO、二者高于 Random”的排序在两个引擎口径下均成立，该定性结论可迁移。其二，学习策略的绝对完成率并不可直接搬用——FakeEngine 口径下 IPPO 在 crossing 与 merging 上接近饱和（\BpzFakeCrossingIppoCompMean{} 与 \BpzFakeMergingIppoCompMean{}），而在真实引擎上分别降至 \BpzCrossingIppoCompMean{} 与 \BpzMergingIppoCompMean{}。其三，规则基线的相对位置发生实质变化：crossing 上 Rule 在 FakeEngine 下的完成率（\BpzFakeCrossingRuleCompMean{}）低于 IPPO，在真实引擎下却以 \BpzCrossingRuleCompMean{} 反超 IPPO；MAPPO 也从 FakeEngine 下的 \BpzFakeCrossingMappoCompMean{} 跌至真实引擎的 \BpzCrossingMappoCompMean{}。下文 E8-a/b 与 E8-c 从运动学近似误差和策略迁移落差两方面解释这些分歧。
+
+\subsection{E5：快速探索性消融（FakeEngine 短预算口径）}
+\texttt{experiments/\allowbreak{}e5\_\allowbreak{}ablation.py} 默认 \texttt{engine="fake"}，属于早期快速探索性消融：评估种子为 0、1、2（3 个评估种子，非多训练种子重复）；邻机数 $K$、决策间隔与交通密度三个维度使用 Rule-based 策略评估，奖励共享 $\lambda$ 维度使用仅 2048 步预算训练的 IPPO。
 
 \begin{table}[width=\linewidth,pos=h]
 \centering
-\caption{E5 消融结果（规则基线 / 短预算 IPPO）。}
+\caption{E5 快速探索性消融（FakeEngine；前 3 个维度为规则基线，$\lambda$ 维度为 2048 步短预算 IPPO）。}
+\label{tab:e5}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{llll}
+\begin{tabular}{llrr}
 \toprule
 维度 & 取值 & 任务完成率 & 平均回报 \\
 \midrule
-邻机数 $K$ & 1/3/5/10 & 0.75 & -47.5 \\
-决策间隔 & 1/5/10 s & 0.67/0.75/0.75 & -530.6/-47.5/43.1 \\
-交通密度 & 2/4/6 架 & 0.33/0.75/1.00 & -28.4/-47.5/218.5 \\
-奖励共享 $\lambda$ & 0/0.5/1 & 0.00/0.33/0.17 & -152.6/-31.2/-167.9 \\
+% BPZ_TABLE_BEGIN
+邻机数 $K$ & 1 & $\BpzAbKOneComp$ & $\BpzAbKOneRet$ \\
+邻机数 $K$ & 3 & $\BpzAbKThreeComp$ & $\BpzAbKThreeRet$ \\
+邻机数 $K$ & 5 & $\BpzAbKFiveComp$ & $\BpzAbKFiveRet$ \\
+邻机数 $K$ & 10 & $\BpzAbKTenComp$ & $\BpzAbKTenRet$ \\
+决策间隔 (s) & 1 & $\BpzAbDtOneComp$ & $\BpzAbDtOneRet$ \\
+决策间隔 (s) & 5 & $\BpzAbDtFiveComp$ & $\BpzAbDtFiveRet$ \\
+决策间隔 (s) & 10 & $\BpzAbDtTenComp$ & $\BpzAbDtTenRet$ \\
+奖励共享 $\lambda$ & 0 & $\BpzAbLamZeroComp$ & $\BpzAbLamZeroRet$ \\
+奖励共享 $\lambda$ & 0\text{.}5 & $\BpzAbLamHalfComp$ & $\BpzAbLamHalfRet$ \\
+奖励共享 $\lambda$ & 1 & $\BpzAbLamOneComp$ & $\BpzAbLamOneRet$ \\
+交通密度 (架) & 2 & $\BpzAbDensTwoComp$ & $\BpzAbDensTwoRet$ \\
+交通密度 (架) & 4 & $\BpzAbDensFourComp$ & $\BpzAbDensFourRet$ \\
+交通密度 (架) & 6 & $\BpzAbDensSixComp$ & $\BpzAbDensSixRet$ \\
+% BPZ_TABLE_END
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -227,22 +273,148 @@ dense & mappo & $\BpzDenseMappoReturnMean \pm \BpzDenseMappoReturnStd$ & $\BpzDe
 \begin{figure}[width=\linewidth,pos=h]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_ablation.png}
-\caption{四个配置维度的消融趋势（E5）。}
+\caption{四个配置维度的快速消融趋势（E5，FakeEngine 短预算口径，由 \texttt{e6\_\allowbreak{}figures.py} 生成）。}
 \end{figure}
 
-K/决策间隔/密度为规则基线消融；奖励共享维度为短预算训练结果，完整消融需更长训练预算与多种子统计。
+这组结果只能作定性假设生成，不能作为真实引擎收敛结论：（1）$K$ 取 1、3、5、10 时规则基线完成率完全相同（\BpzAbKOneComp{}），说明在所用 Rule-based 实现与 Crossing 4 机场景下 $K$ 未改变实际决策行为；（2）决策间隔与交通密度的规则基线数字同样来自 FakeEngine 简化动力学；（3）$\lambda$ 维度仅 2048 步训练，\BpzAbLamZeroComp{}、\BpzAbLamHalfComp{}、\BpzAbLamOneComp{} 反映的是严重欠拟合噪声。为此，仓库已定义正式预算的独立双维消融协议脚本 \texttt{experiments/\allowbreak{}e12\_\allowbreak{}ablation.py}（$\lambda$ 与决策间隔独立扫描、沿用 Tier B 训练预算与 3 个训练种子，并配同预算 FakeEngine 对照），其结果口径与报告由该脚本在完整跑完后单独生成与核验。
+
+\subsection{E7：泛化能力}
+E7 协议与 Tier B 场景参数一致（协议 SHA-256 同为 \texttt{335ab982a308da54}\dots），评估引擎为真实 BlueSky，结果文件为 \texttt{results/\allowbreak{}e7\_\allowbreak{}generalization.json}（对应 CSV \texttt{results/\allowbreak{}tables/\allowbreak{}e7\_\allowbreak{}degradation.csv} 及附加表 \texttt{paper\_\allowbreak{}extra\_\allowbreak{}tables.json}）。与 Tier B 的三训练种子均值不同，E7 使用 \texttt{results/\allowbreak{}e7\_\allowbreak{}policies} 下训练种子为 \BpzGenTrainSeedVal{} 的策略（\BpzGenNTrainSeeds{} 个训练种子），每个配置在 \BpzGenNEvalSeeds{} 个评估种子上评估，仅作描述性泛化分析（\texttt{descriptive\_\allowbreak{}only=true}），不做显著性推断。因此 E7 参考行（$N=4$、$dt=5$ s）的完成率（如 IPPO crossing \BpzGenDensCrossingIppoNFourComp{}）反映的是单训练种子表现，与表~\ref{tab:e4} 的三训练种子均值（\BpzCrossingIppoCompMean{}）口径不同，不应混用。退化约定为：\texttt{degradation\_\allowbreak{}pct} 正数表示性能退化、负数表示改善（已按指标方向调整；基线均值为 0 时相对百分比置空）。
+
+\begin{table*}[width=\textwidth,pos=h]
+\centering
+\caption{E7 密度泛化：训练密度 $N_{\text{train}}=4$，改变测试飞机数 $N$ 时的任务完成率（单训练种子 \BpzGenTrainSeedVal{}，描述性结果）。}
+\label{tab:e7dens}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrr}
+\toprule
+场景 & 方法 & $N=2$ & $N=4$（训练密度） & $N=6$ & $N=8$ & $N=12$ \\
+\midrule
+% BPZ_TABLE_BEGIN
+crossing & ippo & $\BpzGenDensCrossingIppoNTwoComp$ & $\BpzGenDensCrossingIppoNFourComp$ & $\BpzGenDensCrossingIppoNSixComp$ & $\BpzGenDensCrossingIppoNEightComp$ & $\BpzGenDensCrossingIppoNTwelveComp$ \\
+crossing & mappo & $\BpzGenDensCrossingMappoNTwoComp$ & $\BpzGenDensCrossingMappoNFourComp$ & $\BpzGenDensCrossingMappoNSixComp$ & $\BpzGenDensCrossingMappoNEightComp$ & $\BpzGenDensCrossingMappoNTwelveComp$ \\
+crossing & rule & $\BpzGenDensCrossingRuleNTwoComp$ & $\BpzGenDensCrossingRuleNFourComp$ & $\BpzGenDensCrossingRuleNSixComp$ & $\BpzGenDensCrossingRuleNEightComp$ & $\BpzGenDensCrossingRuleNTwelveComp$ \\
+merging & ippo & $\BpzGenDensMergingIppoNTwoComp$ & $\BpzGenDensMergingIppoNFourComp$ & $\BpzGenDensMergingIppoNSixComp$ & $\BpzGenDensMergingIppoNEightComp$ & $\BpzGenDensMergingIppoNTwelveComp$ \\
+merging & mappo & $\BpzGenDensMergingMappoNTwoComp$ & $\BpzGenDensMergingMappoNFourComp$ & $\BpzGenDensMergingMappoNSixComp$ & $\BpzGenDensMergingMappoNEightComp$ & $\BpzGenDensMergingMappoNTwelveComp$ \\
+merging & rule & $\BpzGenDensMergingRuleNTwoComp$ & $\BpzGenDensMergingRuleNFourComp$ & $\BpzGenDensMergingRuleNSixComp$ & $\BpzGenDensMergingRuleNEightComp$ & $\BpzGenDensMergingRuleNTwelveComp$ \\
+dense & ippo & $\BpzGenDensDenseIppoNTwoComp$ & $\BpzGenDensDenseIppoNFourComp$ & $\BpzGenDensDenseIppoNSixComp$ & $\BpzGenDensDenseIppoNEightComp$ & $\BpzGenDensDenseIppoNTwelveComp$ \\
+dense & mappo & $\BpzGenDensDenseMappoNTwoComp$ & $\BpzGenDensDenseMappoNFourComp$ & $\BpzGenDensDenseMappoNSixComp$ & $\BpzGenDensDenseMappoNEightComp$ & $\BpzGenDensDenseMappoNTwelveComp$ \\
+dense & rule & $\BpzGenDensDenseRuleNTwoComp$ & $\BpzGenDensDenseRuleNFourComp$ & $\BpzGenDensDenseRuleNSixComp$ & $\BpzGenDensDenseRuleNEightComp$ & $\BpzGenDensDenseRuleNTwelveComp$ \\
+% BPZ_TABLE_END
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure}[width=\linewidth,pos=h]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_generalization_heatmap.png}
+\caption{E7 泛化退化热力图（任务完成率退化百分比，正数代表退化；由 \texttt{e6\_\allowbreak{}figures.py} 从 \texttt{e7\_\allowbreak{}generalization.json} 生成）。}
+\end{figure}
+
+\textbf{密度外推。} 当测试密度增至 $N=12$ 时，IPPO 在 crossing 与 merging 的完成率相对参考分别退化 $\BpzGenDensCrossingIppoNTwelveDegComp$\% 与 $\BpzGenDensMergingIppoNTwelveDegComp$\%，对应完成率绝对值 \BpzGenDensCrossingIppoNTwelveComp{} 与 \BpzGenDensMergingIppoNTwelveComp{}；而 dense 场景训练本身即基于 10 架飞机设定，IPPO 在 $N=12$ 时完成率为 \BpzGenDensDenseIppoNTwelveComp{}（作为对照，该组在 $N=4$ 时的完成率为 \BpzGenDensDenseIppoNFourComp{}），对低密侧的 $N=2$ 反而为 1.000。规则基线在 crossing/merging 的 $N=12$ 下退化分别为 $\BpzGenDensCrossingRuleNTwelveDegComp$\% 和 $\BpzGenDensMergingRuleNTwelveDegComp$\%。MAPPO 集中式 Critic 输入维度为 $1+13N$（随飞机数变化），而评估只使用 Actor 的确定性 argmax 动作（Actor 观测维度固定为 $13+11K$，不随 $N$ 改变），因此无需对 Critic 输入做 padding 或截断，相关行在表中显式标注 \texttt{state\_\allowbreak{}dim\_\allowbreak{}mismatch} 并单列存储于 \texttt{density\_\allowbreak{}mappo\_\allowbreak{}table}。
+
+\textbf{跨决策间隔。} 将决策间隔从训练时的 5 s 改为 1 s 时，IPPO 完成率在 crossing、merging、dense 分别为 \BpzGenIntCrossingIppoDtOneComp{}、\BpzGenIntMergingIppoDtOneComp{}、\BpzGenIntDenseIppoDtOneComp{}；改为 10 s 时分别为 \BpzGenIntCrossingIppoDtTenComp{}、\BpzGenIntMergingIppoDtTenComp{}、\BpzGenIntDenseIppoDtTenComp{}（5 s 对应 \BpzGenIntCrossingIppoDtFiveComp{}、\BpzGenIntMergingIppoDtFiveComp{}、\BpzGenIntDenseIppoDtFiveComp{}）。这里有两个不可忽略的口径约束：不同决策间隔下奖励累计步数与折扣步数不同，\texttt{episode\_\allowbreak{}return} 绝对值不可跨间隔直接比较；且 Dense 场景的航班进入间隔与决策间隔耦合缩放，间隔变化同时改变了场景到达过程。
+
+\textbf{未见评估种子。} 在未用于主评估的种子 10 至 19 上，IPPO 完成率为 \BpzGenUnseenCrossingIppoComp{}（crossing）、\BpzGenUnseenMergingIppoComp{}（merging）、\BpzGenUnseenDenseIppoComp{}（dense），相对种子 0 至 9 的完成率退化百分比为 $\BpzGenUnseenCrossingIppoDegComp$\%、$\BpzGenUnseenMergingIppoDegComp$\%、$\BpzGenUnseenDenseIppoDegComp$\%（负值表示未见种子上的表现不低于参考集）。Rule 对应退化为 $\BpzGenUnseenCrossingRuleDegComp$\%、$\BpzGenUnseenMergingRuleDegComp$\%、$\BpzGenUnseenDenseRuleDegComp$\%，整体稳定。MAPPO 在 merging 与 dense 未见种子上的完成率为 \BpzGenUnseenMergingMappoComp{} 与 \BpzGenUnseenDenseMappoComp{}（参考种子上该 seed-0 模型在对应场景的完成率偏高，故相对百分比变化较大），提示单训练种子下的 MAPPO 评估波动明显大于 IPPO 与 Rule。Random 因基线完成率极低，相对百分比（如 crossing 的 $\BpzGenUnseenCrossingRandomDegComp$\%）对绝对零点几的变化极敏感，不宜按相对值解读。
+
+\textbf{几何扰动。} 将进入时刻、相对速度、高度与航路旋转的随机化半宽分别放大到训练基准的 2 倍与 3 倍后，IPPO 在 crossing 的完成率为 \BpzGenGeoCrossingIppoJTwoComp{}（2 倍）与 \BpzGenGeoCrossingIppoJThreeComp{}（3 倍），dense 对应结果亦围绕参考值波动；MAPPO 在 merging 上 2 倍与 3 倍扰动下完成率均为 \BpzGenGeoMergingMappoJTwoComp{}（相对参考退化 $\BpzGenGeoMergingMappoJTwoDegComp$\%）。几何扰动下部分退化率为负（即表现未降反升），再次说明在单训练种子、10 个评估种子的描述性预算下，评估种子抽样噪声可与扰动效应同量级。
+
+\subsection{E8：运动学保真度与 sim-to-real 策略迁移}
+\textbf{E8-a/b：FakeEngine 与真实 BlueSky 的一致性。} 固定同一 \texttt{ScenarioInstance}（场景指纹一致）与同一保持动作序列（保持索引），分别用 FakeEngine 和真实 BlueSky 推进 60 s 仿真时间，比较 3 种几何（crossing、merging、parallel）与 3 种决策间隔（1、5、10 s），结果见 \texttt{results/\allowbreak{}e8\_\allowbreak{}fidelity.json}。
+
+\begin{table*}[width=\textwidth,pos=h]
+\centering
+\caption{E8-a/b：FakeEngine 与真实 BlueSky 的轨迹误差、终止一致性与奖励项相关性（保持动作，60 s 仿真）。}
+\label{tab:e8fid}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrr}
+\toprule
+几何 & 间隔 (s) & 步数 & $x$ 最大误差 (m) & $y$ 最大误差 (m) & 终止一致率 & progress 相关 & safety 相关 \\
+\midrule
+% BPZ_TABLE_BEGIN
+crossing & 1 & $\BpzFidCrossingOneSteps$ & \texttt{\BpzFidCrossingOneXmax} & \texttt{\BpzFidCrossingOneYmax} & $\BpzFidCrossingOneTermAgree$ & $\BpzFidCrossingOneCorrProg$ & $\BpzFidCrossingOneCorrSafety$ \\
+crossing & 5 & $\BpzFidCrossingFiveSteps$ & \texttt{\BpzFidCrossingFiveXmax} & \texttt{\BpzFidCrossingFiveYmax} & $\BpzFidCrossingFiveTermAgree$ & $\BpzFidCrossingFiveCorrProg$ & $\BpzFidCrossingFiveCorrSafety$ \\
+crossing & 10 & $\BpzFidCrossingTenSteps$ & \texttt{\BpzFidCrossingTenXmax} & \texttt{\BpzFidCrossingTenYmax} & $\BpzFidCrossingTenTermAgree$ & $\BpzFidCrossingTenCorrProg$ & $\BpzFidCrossingTenCorrSafety$ \\
+merging & 1 & $\BpzFidMergingOneSteps$ & \texttt{\BpzFidMergingOneXmax} & \texttt{\BpzFidMergingOneYmax} & $\BpzFidMergingOneTermAgree$ & $\BpzFidMergingOneCorrProg$ & $\BpzFidMergingOneCorrSafety$ \\
+merging & 5 & $\BpzFidMergingFiveSteps$ & \texttt{\BpzFidMergingFiveXmax} & \texttt{\BpzFidMergingFiveYmax} & $\BpzFidMergingFiveTermAgree$ & $\BpzFidMergingFiveCorrProg$ & $\BpzFidMergingFiveCorrSafety$ \\
+merging & 10 & $\BpzFidMergingTenSteps$ & \texttt{\BpzFidMergingTenXmax} & \texttt{\BpzFidMergingTenYmax} & $\BpzFidMergingTenTermAgree$ & $\BpzFidMergingTenCorrProg$ & $\BpzFidMergingTenCorrSafety$ \\
+parallel & 1 & $\BpzFidParallelOneSteps$ & \texttt{\BpzFidParallelOneXmax} & \texttt{\BpzFidParallelOneYmax} & $\BpzFidParallelOneTermAgree$ & $\BpzFidParallelOneCorrProg$ & $\BpzFidParallelOneCorrSafety$ \\
+parallel & 5 & $\BpzFidParallelFiveSteps$ & \texttt{\BpzFidParallelFiveXmax} & \texttt{\BpzFidParallelFiveYmax} & $\BpzFidParallelFiveTermAgree$ & $\BpzFidParallelFiveCorrProg$ & $\BpzFidParallelFiveCorrSafety$ \\
+parallel & 10 & $\BpzFidParallelTenSteps$ & \texttt{\BpzFidParallelTenXmax} & \texttt{\BpzFidParallelTenYmax} & $\BpzFidParallelTenTermAgree$ & $\BpzFidParallelTenCorrProg$ & $\BpzFidParallelTenCorrSafety$ \\
+% BPZ_TABLE_END
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure}[width=\linewidth,pos=h]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_fidelity_error.png}
+\caption{E8-a：各几何在不同间隔下跨轴最大 RMSE（对数纵轴，体现直线交叉与转向汇合场景的数量级差异）。}
+\end{figure}
+
+结果显示，FakeEngine 的偏差高度依赖几何：直线对穿的 crossing 中 $x$ 最大误差仅 \texttt{\BpzFidCrossingFiveXmax} m、$y$ 最大误差 \texttt{\BpzFidCrossingFiveYmax} m（$10^{-8}$ m 量级浮点精度差异）；而一旦涉及转向对齐航路，merging 的 $x$ 最大误差达到 \texttt{\BpzFidMergingFiveXmax} m、parallel 达 \texttt{\BpzFidParallelTenXmax} m（表中各间隔下偏差同源，主要来自 FakeEngine 直线插值与真实引擎自动驾驶转弯动态在指令生效时机上的差异）。所有 9 个配置的终止判定一致率均为 \BpzFidCrossingFiveTermAgree{}（如 crossing 每配置共 \BpzFidCrossingFiveSteps{} 步的双侧判定全一致），\texttt{progress} 项相关系数不低于 $\BpzFidParallelTenCorrProg$。但奖励相关性并不同步保持：crossing 上 safety 项相关系数仅 $\BpzFidCrossingFiveCorrSafety$、efficiency 项 $\BpzFidCrossingFiveCorrEff$；parallel 10 s 下 safety 相关系数甚至为 $\BpzFidParallelTenCorrSafety{}$（\texttt{efficiency} 为 $\BpzFidParallelTenCorrEff$）。这意味着用 FakeEngine 训练时，策略收到的安全与效率奖励信号与真实引擎并不等价——这为 sim-to-real 迁移落差提供了机制层面的解释。
+
+\textbf{E8-c：策略迁移落差。} E8-c 在同一真实 BlueSky 评估集（评估种子 0 至 9）上配对比较两组策略：A 组在 FakeEngine 上按协议 \texttt{e8c\_\allowbreak{}fake.yaml}（SHA-256 \texttt{8cd5adbd1bd99a9d}\dots）以 Tier B 同预算、同超参训练；B 组在真实引擎上按 \texttt{e4\_\allowbreak{}real.yaml}（SHA-256 \texttt{335ab982a308da54}\dots）训练。两组均含 3 个训练种子（0、1、2）与 IPPO、MAPPO，覆盖 3 个场景，\BpzSimRealOkRuns{}/\BpzSimRealTotalRuns{} 组评估全部成功（\texttt{results/\allowbreak{}e8c\_\allowbreak{}sim2real.json}，逐行指标见 \texttt{results/\allowbreak{}tables/\allowbreak{}e8c\_\allowbreak{}sim2real.csv}）。
+
+\textbf{checkpoint 重建与自洽口径声明：} v0.1.0 原 Windows 训练所得的 A 组 \texttt{checkpoint.pt} 未随仓库归档（仅结果 JSON 在库）。本实验 A 组策略是在当前机器 CPU 上按同一 \texttt{e8c\_\allowbreak{}fake.yaml} 与相同训练种子重新训练的 checkpoint。由于 BLAS/OMP 线程浮点归约顺序差异会被 PPO 训练轨迹混沌放大，重训权重与原机权重不逐位一致；因此下表刻画的是“同机、同评估种子、同真实评估引擎”下本地自洽 A/B 落差，而不是与已丢失原 Windows 权重的逐位对照。落差定义 $\text{abs\_\allowbreak{}gap}=\text{mean}(A)-\text{mean}(B)$（正值表示 A 组在该指标上数值更高；对完成率与回报是 A 占优，对 LoS 则需结合方向解读），95\% CI 为跨 3 个训练种子 stage1 差值的固定种子 bootstrap 百分位区间（配对单位 \texttt{train\_\allowbreak{}seed}）。
+
+\begin{table*}[width=\textwidth,pos=h]
+\centering
+\caption{E8-c sim-to-real 迁移：A 组（FakeEngine 训练）与 B 组（真实引擎训练）在真实引擎上的对比（括号内为跨 3 训练种子 bootstrap 95\% CI）。}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrr}
+\toprule
+场景 & 方法 & A 完成率 & B 完成率 & 完成率差 (A$-$B) 与 CI & 回报差 (A$-$B) 与 CI \\
+\midrule
+% BPZ_TABLE_BEGIN
+crossing & ippo & $\BpzSimRealCrossingIppoSimComp$ & $\BpzSimRealCrossingIppoRealComp$ & $\BpzSimRealCrossingIppoAbsComp$ ($\BpzSimRealCrossingIppoAbsCompCiLo$, $\BpzSimRealCrossingIppoAbsCompCiHi$) & $\BpzSimRealCrossingIppoAbsRet$ ($\BpzSimRealCrossingIppoAbsRetCiLo$, $\BpzSimRealCrossingIppoAbsRetCiHi$) \\
+crossing & mappo & $\BpzSimRealCrossingMappoSimComp$ & $\BpzSimRealCrossingMappoRealComp$ & $\BpzSimRealCrossingMappoAbsComp$ ($\BpzSimRealCrossingMappoAbsCompCiLo$, $\BpzSimRealCrossingMappoAbsCompCiHi$) & $\BpzSimRealCrossingMappoAbsRet$ ($\BpzSimRealCrossingMappoAbsRetCiLo$, $\BpzSimRealCrossingMappoAbsRetCiHi$) \\
+merging & ippo & $\BpzSimRealMergingIppoSimComp$ & $\BpzSimRealMergingIppoRealComp$ & $\BpzSimRealMergingIppoAbsComp$ ($\BpzSimRealMergingIppoAbsCompCiLo$, $\BpzSimRealMergingIppoAbsCompCiHi$) & $\BpzSimRealMergingIppoAbsRet$ ($\BpzSimRealMergingIppoAbsRetCiLo$, $\BpzSimRealMergingIppoAbsRetCiHi$) \\
+merging & mappo & $\BpzSimRealMergingMappoSimComp$ & $\BpzSimRealMergingMappoRealComp$ & $\BpzSimRealMergingMappoAbsComp$ ($\BpzSimRealMergingMappoAbsCompCiLo$, $\BpzSimRealMergingMappoAbsCompCiHi$) & $\BpzSimRealMergingMappoAbsRet$ ($\BpzSimRealMergingMappoAbsRetCiLo$, $\BpzSimRealMergingMappoAbsRetCiHi$) \\
+dense & ippo & $\BpzSimRealDenseIppoSimComp$ & $\BpzSimRealDenseIppoRealComp$ & $\BpzSimRealDenseIppoAbsComp$ ($\BpzSimRealDenseIppoAbsCompCiLo$, $\BpzSimRealDenseIppoAbsCompCiHi$) & $\BpzSimRealDenseIppoAbsRet$ ($\BpzSimRealDenseIppoAbsRetCiLo$, $\BpzSimRealDenseIppoAbsRetCiHi$) \\
+dense & mappo & $\BpzSimRealDenseMappoSimComp$ & $\BpzSimRealDenseMappoRealComp$ & $\BpzSimRealDenseMappoAbsComp$ ($\BpzSimRealDenseMappoAbsCompCiLo$, $\BpzSimRealDenseMappoAbsCompCiHi$) & $\BpzSimRealDenseMappoAbsRet$ ($\BpzSimRealDenseMappoAbsRetCiLo$, $\BpzSimRealDenseMappoAbsRetCiHi$) \\
+% BPZ_TABLE_END
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure}[width=\linewidth,pos=h]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_sim2real_gap.png}
+\caption{E8-c 各组完成率绝对差（A$-$B）与跨训练种子 bootstrap 95\% CI 误差棒（相对差在基线接近 0 时不稳定，故图中使用绝对差）。}
+\end{figure}
+
+从表与图可提炼出清晰的迁移边界：
+\begin{itemize}
+  \item \textbf{可迁移的定性结构}：“IPPO 完成率高于 MAPPO、二者高于 Random”的方法排序在两个训练域上均成立；且 FakeEngine 训练策略迁移到真实引擎后在多数组上仍取得相当的任务完成能力——例如 crossing IPPO 的 A 组完成率 \BpzSimRealCrossingIppoSimComp{} 对 B 组 \BpzSimRealCrossingIppoRealComp{}，绝对差 \BpzSimRealCrossingIppoAbsComp{}（CI $[$$\BpzSimRealCrossingIppoAbsCompCiLo$, $\BpzSimRealCrossingIppoAbsCompCiHi$$]$ 跨 0），dense IPPO 的完成率差更小（\BpzSimRealDenseIppoAbsComp{}）。合并 LoS 看，dense IPPO 两组 LoS 差仅为 $\BpzSimRealDenseIppoAbsLos$，多数组的 95\% CI 均跨 0。
+  \item \textbf{不可直接迁移的结论}：第一，FakeEngine 上的绝对完成率与“Rule 是否优于学习策略”的相对关系不可直接外推（crossing 上 Fake 训练 IPPO 达 \BpzSimRealCrossingIppoSimComp{}，而真实引擎 Rule 达 \BpzCrossingRuleCompMean{}）。第二，在需要转向汇合的 merging 上，Fake 训练的 IPPO 迁移到真实引擎后出现可见落差：完成率差 \BpzSimRealMergingIppoAbsComp{}（95\% CI $[$$\BpzSimRealMergingIppoAbsCompCiLo$, $\BpzSimRealMergingIppoAbsCompCiHi$$]$，A 组高于 B 组；换言之，Fake 训练策略的完成率绝对值高出 B 组，而同预算真实训练 IPPO 在真实评估下的完成率为 \BpzSimRealMergingIppoRealComp{}），且其回报差 \BpzSimRealMergingIppoAbsRet{} 的 CI $[$$\BpzSimRealMergingIppoAbsRetCiLo$, $\BpzSimRealMergingIppoAbsRetCiHi$$]$ 为正——真实引擎训练并没有在该固定预算下收敛到 Fake 训练策略的水平。第三，MAPPO 的迁移方向随场景改变（crossing 完成率差 \BpzSimRealCrossingMappoAbsComp{}，而 merging 为 \BpzSimRealMergingMappoAbsComp{}、回报差为 \BpzSimRealMergingMappoAbsRet{}），不能一概而论。
+\end{itemize}
+综上，\textbf{FakeEngine 适合用作接口、生命周期与直线几何算法的快速开发替身，但凡涉及转弯轨迹、安全奖励裕度或跨方法定量结论，都必须在真实 BlueSky 引擎上复核。}
 
 \section{讨论}
 \textbf{严格模式与槽位模式。} 严格模式忠实表达动态 Agent 生命周期，适合验证与动态交通研究；槽位模式保持 \texttt{agents} 恒定，兼容假设固定智能体集合的训练框架，将 episode 结束信号折叠到 \texttt{infos["episode\_\allowbreak{}done"]}。两者均通过官方 API 测试，用户可按训练框架选择。
 
 \textbf{增量动作与掩码。} 增量式目标值调整与自动驾驶天然兼容，动作空间小；按维度掩码直接兼容 Gymnasium \texttt{MultiDiscrete.\allowbreak{}sample(mask=.\allowbreak{}.\allowbreak{}.\allowbreak{})}，避免策略选择不可执行动作。掩码返回时机基于 $S_{\text{next}}$，保证策略拿到的掩码与下一步观测一致。
 
-\textbf{奖励与安全解耦。} 奖励项可解释且权重可配，但安全评价完全由独立的 \texttt{SafetyMonitor} 基于规则阈值统计，避免“用奖励判断安全”的循环论证。
+\textbf{奖励与安全解耦。} 奖励项可解释且权重可配，但安全评价完全由独立的 \texttt{SafetyMonitor} 基于规则阈值统计，避免“用奖励判断安全”的循环论证。E4 结果恰说明这一设计的必要性：dense 中 IPPO 虽完成率与回报最高，LoS 数却也高于 Rule；若只看训练奖励或完成率，会掩盖安全裕度差异。E8-b 进一步表明奖励项对引擎运动学细节敏感，故独立规则安全指标应作为跨引擎比较的主锚点。
 
-\textbf{局限性。}（1）BlueSky 为进程级全局单例，同进程只能存在一个实例，并行依赖多进程；（2）当前性能受 BlueSky 子步推进限制，约 3 env steps/s（每步 50 个子步），大规模训练需权衡决策间隔与子步数；（3）动作空间为离散增量式，连续动作留待后续；（4）MAPPO 集中式 Critic 直接使用未归一化的 \texttt{env.state()}，在 Merging/Dense 上弱于 IPPO，E5 的奖励共享维度仍为 2048 步短预算结果；（5）仅验证 \texttt{bluesky-simulator==1.\allowbreak{}1.\allowbreak{}1} 单一版本。
+\textbf{为什么 IPPO 优于 MAPPO、且规则基线部分场景占优。} 当前 MAPPO 使用未经归一化的 \texttt{env.state()} 作为集中式 Critic 输入（\texttt{hidden=[64,64]}），而 IPPO 的 Actor-Critic 都基于归一化局部观测；在 16384/32768 步的固定 CPU 预算内，MAPPO 的集中式价值函数更难收敛（真实引擎三场景平均回报均为负），导致训练后 Actor 的 argmax 策略表现受限。规则策略则直接利用航点、相对方位与冲突几何先验，在 4 机 crossing/merging 这类低密度几何明确场景中接近最优直飞路径，学习效率自然高过短预算从零探索的 RL；但在 10 机 dense 中规则避免冲突与保持直飞之间的矛盾加剧，使得 IPPO 在完成率与飞行时间上占优、同时承担更高 LoS。
+
+\section{Threats to Validity（效度威胁）}
+为保证科研结论可复核，本节集中列出影响内部、统计、构念与外部效度的主要威胁及本文已采取的缓解措施。
+
+\textbf{（1）统计结论效度：训练种子数与多重比较。} 正式 Tier B 与 E8-c 仅有 3 个独立训练种子（配对单位 \texttt{train\_\allowbreak{}seed}）。在 $n=3$ 下，双侧 Wilcoxon 检验最小可达 $p$ 值为 \BpzSigMinPraw{}，Holm 校正后全部 \BpzSigTotalCount{} 组比较均未达到 0.05 显著性水平（\BpzSigSignificantCount{} 组显著）；bootstrap 95\% CI 基于仅 3 个配对差值，端点只能取少数离散均值组合，分辨率粗糙。因此本文从不把“未显著”解释为“无差异”，所有结论均同时报告均值差方向、bootstrap 区间、Cliff's $\delta$ 与逐训练种子原始数据（\texttt{results/\allowbreak{}tables/\allowbreak{}significance\_\allowbreak{}table.json}）。E7 泛化更只有 1 个训练种子（seed \BpzGenTrainSeedVal{}），完全属于描述性结果；E5 奖励共享维度仅有 3 个评估种子和 2048 步预算。缓解路径是增大独立训练种子数并预注册检验族，而非放宽多重校正阈值。
+
+\textbf{（2）内部效度与构念效度：替身引擎、指标口径与策略评估细节。} FakeEngine 在转向几何上与真实引擎存在最高 \texttt{\BpzFidMergingFiveXmax} m（merging）量级的轨迹偏差，safety/efficiency 奖励相关系数低；因此 FakeEngine 上的绝对回报、完成率与安全指标不构成对真实引擎的无偏估计。E8-c 的 A 组 checkpoint 因原始 Windows 权重未归档而在本地 CPU 重训，代表本地自洽 A/B 对照，而非原 v0.1.0 权重逐位迁移。决策间隔维度中不同间隔的回报累计步数不同，跨间隔 \texttt{episode\_\allowbreak{}return} 不可直接比较，本文跨间隔分析一律以完成率与 LoS 为准。此外动作空间是离散增量目标值调整而非连续控制指令，度量的是固定离散动作接口下的算法表现。
+
+\textbf{（3）外部效度与硬件依赖。} 实验仅覆盖 3 类固定生成场景（Crossing、Merging、Dense）、单一 BlueSky 版本 \texttt{bluesky-simulator==1.1.1} 与单一参考空域，未涵盖气象、禁飞区、多扇区协同或异构机型性能差异；E7 几何扰动虽覆盖了进入时刻/速度/高度/航路角偏移，结论仍限于所测幅度。硬件方面，全部训练与评估在 CPU 上完成（本机无 GPU，\texttt{cuda} 设备未实测；\texttt{torch.cuda.is\_\allowbreak{}available()} 为 false）；BlueSky 采用进程级全局单例，同进程只能存在一个实例，环境并行必须依赖多进程，而多进程轨迹级采样在当前预算下加速比小于 1。吞吐（E3）与训练墙钟时间强烈依赖 CPU 型号、操作系统与线程争用，两次 E3 测量的绝对吞吐区间存在明显偏移（初测 \BpzPerfInitEnvSpsMin{} 至 \BpzPerfInitEnvSpsMax{} 对复测 \BpzPerfRealEnvSpsMin{} 至 \BpzPerfRealEnvSpsMax{} env steps/s），故本文只报告测量配置与观测区间，复现脚本不将吞吐/墙钟纳入确定性一致性断言。
+
+\textbf{（4）跨机器数值确定性边界。} 平台保证的是“相同引擎、相同配置与种子下的环境状态推进与动作重放确定性”（实测重放位置误差 $\BpzReplayMaxXyDiff$、\texttt{determinism.json} 两次运行最大差 $\BpzDetMaxAbsDiff$）。该保证\textbf{不}外推为跨硬件或跨线程数的 PPO 训练轨迹逐位一致：BLAS/OMP 浮点归约顺序差异会被策略梯度更新混沌放大，长时间训练后可产生显著的策略权重与最终指标分歧（E7 重训 seed 0 参考完成率与 Tier B 权重评估值即存在此类差异）。复现文档据此区分两类口径：同机同 checkpoint 评估的容差为 \texttt{rtol=1e-6, atol=1e-9}；跨机器从零重训应核对协议 SHA-256、预算与统计分布趋势，而非断言逐位相同的回报小数。
 
 \section{结论与未来工作}
-本文提出了 BlueSky-PettingZoo：一个标准化、可扩展、可复现的飞机中心化多智能体 ATM 仿真平台。平台通过适配层隔离 BlueSky 全局状态与单位差异，通过环境核心统一生命周期、同步时钟与可插拔组件，通过研究层提供场景、基线、MARL 训练与评估记录。E1$\sim$E3 验证了接口合规、仿真保真与可扩展性；E4 给出了完整基准结果，表明 IPPO/MAPPO 回报稳定优于随机基线并学会沿航路完成任务（IPPO 完成率 0.99 / 0.89 / 0.93）；E5 给出消融趋势。未来工作包括：集中式 Critic 状态归一化与更长预算的消融、引入连续动作空间、支持气象/禁飞区等复杂空域约束、多扇区与层级 MARL，以及基于本平台的更多分离保障算法研究。
+本文提出了 BlueSky-PettingZoo：一个标准化、可扩展、可复现的飞机中心化多智能体 ATM 仿真平台。平台通过适配层隔离 BlueSky 全局状态与单位差异，通过环境核心统一生命周期、同步时钟与可插拔组件，通过研究层提供场景、基线、MARL 训练与评估记录。E1 与 E2 证明接口合规与适配层对原生 BlueSky 的零误差透明性；E3 给出了真实引擎吞吐区间及多进程采样开销边界；E4 在真实 BlueSky 引擎上完成了 3 训练种子、10 评估种子口径的完整基准，确认 IPPO 在固定预算下的完成率稳定优于 MAPPO 与 Random（IPPO 完成率 \BpzCrossingIppoCompMean{}、\BpzMergingIppoCompMean{}、\BpzDenseIppoCompMean{}），同时揭示规则基线在低密度 crossing 上完成率与安全性兼优、dense 中则存在完成率与 LoS 权衡的新结论。E7 与 E8 进一步量化了密度/间隔/种子/几何泛化边界，证明 FakeEngine 结论仅在定性排序与直线几何下部分可迁移，转向汇合与绝对安全指标必须在真实引擎上重新验证。
+
+未来工作包括：（1）扩充独立训练种子数以提升配对统计功效；（2）针对 MAPPO 集中式 Critic 状态归一化与更长训练预算做系统对照；（3）引入连续动作空间与更多异构性能机型；（4）支持气象、禁飞区与多扇区层级 MARL；（5）完成正式预算下奖励共享与决策间隔的独立双维真实引擎消融，并将完整 checkpoint 纳入带哈希清单的长期归档以支持跨机器逐位审计。
 
 \begin{thebibliography}{99}
 \bibitem{bluesky} Hoekstra J. M., Ellerbroek J. BlueSky: Open-source air traffic management simulator. OpenATMorg/BlueSky.
@@ -252,6 +424,8 @@ K/决策间隔/密度为规则基线消融；奖励共享维度为短预算训�
 \bibitem{mappo} Yu C., et al. The Surprising Effectiveness of PPO in Cooperative Multi-Agent Games. NeurIPS, 2022.
 \bibitem{ippo} de Witt C. S., et al. Is Independent Learning All You Need in the StarCraft Multi-Agent Challenge? arXiv:2011.09533, 2020.
 \bibitem{blueskygym} BlueSky-Gym: Reinforcement Learning Environments for Safe Collision Avoidance in Air Traffic Management.
+\bibitem{holm} Holm S. A Simple Sequentially Rejective Multiple Test Procedure. Scandinavian Journal of Statistics, 1979, 6(2): 65--70.
+\bibitem{wilcoxon} Wilcoxon F. Individual Comparisons by Ranking Methods. Biometrics Bulletin, 1945, 1(6): 80--83.
 \end{thebibliography}
 
 \clearpage
@@ -259,9 +433,9 @@ K/决策间隔/密度为规则基线消融；奖励共享维度为短预算训�
 \section{需求追踪矩阵}
 平台需求组、对应模块、验证方式与覆盖状态见表~\ref{tab:trace}。
 \begin{table*}[width=\textwidth,pos=h]
-\label{tab:trace}
 \centering
 \caption{需求追踪矩阵。}
+\label{tab:trace}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llll}
 \toprule
@@ -279,8 +453,8 @@ FR-074$\sim$083 MARL & \texttt{marl/}、\texttt{baselines/} & 训练/保存/加�
 FR-084$\sim$094 评估 & \texttt{evaluation/}、\texttt{recording/} & 指标正确性 + 导出 + 记录/重放 & 已覆盖 \\
 NFR-001$\sim$006 正确性 & 全局 & API 合规测试 + 断言 & 已覆盖 \\
 NFR 仿真一致性 & 适配层 + 对照脚本 & E2（误差 0.0） & 已覆盖 \\
-NFR-007$\sim$012 可复现 & \texttt{recording/}、\texttt{run\_meta} & 重放测试 + 指纹 + 元数据 & 已覆盖 \\
-NFR 可扩展性 & 全局架构 & E3（$N=1\ldots100$） & 已覆盖 \\
+NFR-007$\sim$012 可复现 & \texttt{recording/}、\texttt{run\_\allowbreak{}meta} & 重放测试 + 指纹 + 元数据 & 已覆盖 \\
+NFR 可扩展性 & 全局架构 & E3（$N=1$ 至 $100$ 初测与复测） & 已覆盖 \\
 \bottomrule
 \end{tabular}}
 \end{table*}

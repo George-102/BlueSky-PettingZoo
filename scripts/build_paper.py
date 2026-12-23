@@ -74,6 +74,15 @@ def _load_module(name: str, path: Path) -> Any:
     return mod
 
 
+def check_pdf_math_text(extracted_text: str) -> None:
+    """若 PDF 文本提取出现 `*` 紧跟数字（math minus 映射错误的特征），拒绝通过。"""
+    import re
+
+    bad = re.findall(r"\*\d+(?:\.\d+)?", extracted_text)
+    if bad:
+        raise ValueError(f"PDF 负号字形映射异常（负号被渲染为 * 形符号）: 示例 {bad[:8]}")
+
+
 def _ensure_fonts() -> None:
     setup_tex = _load_module("_bpz_setup_tex", ROOT / "scripts" / "setup_tex_env.py")
     setup_tex.ensure_fonts_tex(PAPER_DIR)
@@ -118,6 +127,8 @@ def main() -> int:
                 tex_paths=[PAPER_DIR / "main.tex"],
                 min_macros=10,
                 skip_table_consistency=True,
+                extra_tables_path=ROOT / "results" / "tables" / "paper_extra_tables.json",
+                results_dir=ROOT / "results",
             )
         except (ValueError, FileNotFoundError) as exc:
             print(f"paper number consistency check failed: {exc}", file=sys.stderr)
@@ -134,6 +145,16 @@ def main() -> int:
         return 1
 
     print(f"paper built: {pdf} ({pdf.stat().st_size} bytes, {pages} pages, missing_chars={missing})")
+    pdftotext = shutil.which("pdftotext")
+    if pdftotext:
+        extracted = subprocess.run(
+            [pdftotext, str(pdf), "-"], capture_output=True, text=True, encoding="utf-8", errors="replace"
+        ).stdout
+        try:
+            check_pdf_math_text(extracted)
+        except ValueError as exc:
+            print(str(exc), file=sys.stderr)
+            return 1
     if missing != 0:
         log_text = (PAPER_DIR / "main.log").read_text(encoding="utf-8", errors="replace")
         uniq = sorted({ln for ln in log_text.splitlines() if "Missing character" in ln})

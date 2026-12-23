@@ -1,0 +1,1562 @@
+{
+  "e3": {
+    "recheck_steps": 20,
+    "recheck_cases": [
+      {
+        "n_aircraft": 1,
+        "env_steps_per_sec": 6.033623695511019,
+        "sim_steps_per_sec": 301.68118477555095,
+        "latency_ms_p50": 176.01185000967234,
+        "latency_ms_p95": 209.51923999236897
+      },
+      {
+        "n_aircraft": 5,
+        "env_steps_per_sec": 4.32189210359136,
+        "sim_steps_per_sec": 216.09460517956796,
+        "latency_ms_p50": 217.62695000506938,
+        "latency_ms_p95": 309.8378600378055
+      },
+      {
+        "n_aircraft": 10,
+        "env_steps_per_sec": 4.47566879862041,
+        "sim_steps_per_sec": 223.7834399310205,
+        "latency_ms_p50": 217.06495000398718,
+        "latency_ms_p95": 288.000499951886
+      },
+      {
+        "n_aircraft": 20,
+        "env_steps_per_sec": 4.68119570939774,
+        "sim_steps_per_sec": 234.059785469887,
+        "latency_ms_p50": 207.33299999847077,
+        "latency_ms_p95": 300.39278002223
+      },
+      {
+        "n_aircraft": 50,
+        "env_steps_per_sec": 4.253333113846139,
+        "sim_steps_per_sec": 212.66665569230696,
+        "latency_ms_p50": 229.57274998771027,
+        "latency_ms_p95": 279.17804500320926
+      }
+    ],
+    "recheck_env_sps_min": 4.253333113846139,
+    "recheck_env_sps_max": 6.033623695511019,
+    "initial_steps": 15,
+    "initial_cases": [
+      {
+        "n_aircraft": 1,
+        "env_steps_per_sec": 3.49068081306504
+      },
+      {
+        "n_aircraft": 5,
+        "env_steps_per_sec": 3.098509486794405
+      },
+      {
+        "n_aircraft": 10,
+        "env_steps_per_sec": 3.010974943453192
+      },
+      {
+        "n_aircraft": 20,
+        "env_steps_per_sec": 2.9436045403171263
+      },
+      {
+        "n_aircraft": 50,
+        "env_steps_per_sec": 2.9286253585156974
+      },
+      {
+        "n_aircraft": 100,
+        "env_steps_per_sec": 3.097649689259385
+      }
+    ],
+    "initial_env_sps_min": 2.9286253585156974,
+    "initial_env_sps_max": 3.49068081306504
+  },
+  "e5": {
+    "neighbor_k": [
+      {
+        "value": 1.0,
+        "comp_mean": 0.75,
+        "ret_mean": -47.48658525785305
+      },
+      {
+        "value": 3.0,
+        "comp_mean": 0.75,
+        "ret_mean": -47.50325192451971
+      },
+      {
+        "value": 5.0,
+        "comp_mean": 0.75,
+        "ret_mean": -47.50325192451971
+      },
+      {
+        "value": 10.0,
+        "comp_mean": 0.75,
+        "ret_mean": -47.50325192451971
+      }
+    ],
+    "decision_interval": [
+      {
+        "value": 1.0,
+        "comp_mean": 0.6666666666666666,
+        "ret_mean": -530.6340707176325
+      },
+      {
+        "value": 5.0,
+        "comp_mean": 0.75,
+        "ret_mean": -47.50325192451971
+      },
+      {
+        "value": 10.0,
+        "comp_mean": 0.75,
+        "ret_mean": 43.103678893611914
+      }
+    ],
+    "reward_lambda": [
+      {
+        "value": 0.0,
+        "comp_mean": 0.0,
+        "ret_mean": -152.57995626265415
+      },
+      {
+        "value": 0.5,
+        "comp_mean": 0.3333333333333333,
+        "ret_mean": -31.1796042028028
+      },
+      {
+        "value": 1.0,
+        "comp_mean": 0.16666666666666666,
+        "ret_mean": -167.87233139676147
+      }
+    ],
+    "traffic_density": [
+      {
+        "value": 2.0,
+        "comp_mean": 0.3333333333333333,
+        "ret_mean": -28.40123131552777
+      },
+      {
+        "value": 4.0,
+        "comp_mean": 0.75,
+        "ret_mean": -47.50325192451971
+      },
+      {
+        "value": 6.0,
+        "comp_mean": 1.0,
+        "ret_mean": 218.49025004133887
+      }
+    ]
+  },
+  "fake_e4": {
+    "n_train_seeds_max": 5,
+    "rows": [
+      {
+        "scenario": "crossing",
+        "method": "ippo",
+        "n_train_seeds": 5,
+        "comp_mean": 0.99,
+        "return_mean": 181.60575244629896
+      },
+      {
+        "scenario": "crossing",
+        "method": "mappo",
+        "n_train_seeds": 5,
+        "comp_mean": 0.8400000000000001,
+        "return_mean": 121.24383794284597
+      },
+      {
+        "scenario": "crossing",
+        "method": "rule",
+        "n_train_seeds": 5,
+        "comp_mean": 0.875,
+        "return_mean": 1.869976524450913
+      },
+      {
+        "scenario": "crossing",
+        "method": "random",
+        "n_train_seeds": 5,
+        "comp_mean": 0.17250000000000001,
+        "return_mean": -220.02539277460875
+      },
+      {
+        "scenario": "merging",
+        "method": "ippo",
+        "n_train_seeds": 5,
+        "comp_mean": 0.8925000000000001,
+        "return_mean": 150.61664675767352
+      },
+      {
+        "scenario": "merging",
+        "method": "mappo",
+        "n_train_seeds": 5,
+        "comp_mean": 0.585,
+        "return_mean": 40.802046337398835
+      },
+      {
+        "scenario": "merging",
+        "method": "rule",
+        "n_train_seeds": 5,
+        "comp_mean": 0.9,
+        "return_mean": 155.6675925193727
+      },
+      {
+        "scenario": "merging",
+        "method": "random",
+        "n_train_seeds": 5,
+        "comp_mean": 0.1025,
+        "return_mean": -250.10265327103394
+      },
+      {
+        "scenario": "dense",
+        "method": "ippo",
+        "n_train_seeds": 5,
+        "comp_mean": 0.931,
+        "return_mean": 372.6499523707674
+      },
+      {
+        "scenario": "dense",
+        "method": "mappo",
+        "n_train_seeds": 5,
+        "comp_mean": 0.762,
+        "return_mean": 184.85796223686287
+      },
+      {
+        "scenario": "dense",
+        "method": "rule",
+        "n_train_seeds": 5,
+        "comp_mean": 0.74,
+        "return_mean": 42.55517960769281
+      },
+      {
+        "scenario": "dense",
+        "method": "random",
+        "n_train_seeds": 5,
+        "comp_mean": 0.15100000000000002,
+        "return_mean": -572.962191160735
+      }
+    ]
+  },
+  "sig": {
+    "total_comparisons": 126,
+    "significant_count": 0,
+    "min_p_raw": 0.25,
+    "pairing_unit": "train_seed",
+    "key_comparisons": [
+      {
+        "key": "crossing.ippo_mappo_comp",
+        "scenario": "crossing",
+        "tag": "ippo_mappo_comp",
+        "a": "ippo",
+        "b": "mappo",
+        "metric": "task_completion_rate",
+        "n_pairs": 3,
+        "mean_diff": 0.3083333333333333,
+        "direction_adjusted_mean_diff": 0.3083333333333333,
+        "ci_low": 0.15000000000000002,
+        "ci_high": 0.6,
+        "p_raw": 0.25,
+        "p_holm": 1.0,
+        "cliffs_delta": 0.7777777777777778,
+        "significant": false,
+        "favors": "a"
+      },
+      {
+        "key": "crossing.ippo_mappo_ret",
+        "scenario": "crossing",
+        "tag": "ippo_mappo_ret",
+        "a": "ippo",
+        "b": "mappo",
+        "metric": "episode_return",
+        "n_pairs": 3,
+        "mean_diff": 115.86584658915756,
+        "direction_adjusted_mean_diff": 115.86584658915756,
+        "ci_low": 47.205157359880126,
+        "ci_high": 231.3345354310453,
+        "p_raw": 0.25,
+        "p_holm": 1.0,
+        "cliffs_delta": 0.7777777777777778,
+        "significant": false,
+        "favors": "a"
+      },
+      {
+        "key": "crossing.ippo_rule_comp",
+        "scenario": "crossing",
+        "tag": "ippo_rule_comp",
+        "a": "ippo",
+        "b": "rule",
+        "metric": "task_completion_rate",
+        "n_pairs": 3,
+        "mean_diff": -0.15833333333333335,
+        "direction_adjusted_mean_diff": -0.15833333333333335,
+        "ci_low": -0.375,
+        "ci_high": -0.050000000000000044,
+        "p_raw": 0.25,
+        "p_holm": 1.0,
+        "cliffs_delta": -1.0,
+        "significant": false,
+        "favors": "b"
+      },
+      {
+        "key": "merging.ippo_mappo_comp",
+        "scenario": "merging",
+        "tag": "ippo_mappo_comp",
+        "a": "ippo",
+        "b": "mappo",
+        "metric": "task_completion_rate",
+        "n_pairs": 3,
+        "mean_diff": 0.325,
+        "direction_adjusted_mean_diff": 0.325,
+        "ci_low": 0.17499999999999996,
+        "ci_high": 0.55,
+        "p_raw": 0.25,
+        "p_holm": 1.0,
+        "cliffs_delta": 0.8888888888888888,
+        "significant": false,
+        "favors": "a"
+      },
+      {
+        "key": "merging.ippo_mappo_ret",
+        "scenario": "merging",
+        "tag": "ippo_mappo_ret",
+        "a": "ippo",
+        "b": "mappo",
+        "metric": "episode_return",
+        "n_pairs": 3,
+        "mean_diff": 105.62956853774324,
+        "direction_adjusted_mean_diff": 105.62956853774324,
+        "ci_low": 68.92239838542697,
+        "ci_high": 170.00106955734213,
+        "p_raw": 0.25,
+        "p_holm": 1.0,
+        "cliffs_delta": 0.7777777777777778,
+        "significant": false,
+        "favors": "a"
+      },
+      {
+        "key": "merging.ippo_rule_comp",
+        "scenario": "merging",
+        "tag": "ippo_rule_comp",
+        "a": "ippo",
+        "b": "rule",
+        "metric": "task_completion_rate",
+        "n_pairs": 3,
+        "mean_diff": -0.2666666666666666,
+        "direction_adjusted_mean_diff": -0.2666666666666666,
+        "ci_low": -0.44999999999999996,
+        "ci_high": -0.1499999999999999,
+        "p_raw": 0.25,
+        "p_holm": 1.0,
+        "cliffs_delta": -1.0,
+        "significant": false,
+        "favors": "b"
+      },
+      {
+        "key": "dense.ippo_mappo_comp",
+        "scenario": "dense",
+        "tag": "ippo_mappo_comp",
+        "a": "ippo",
+        "b": "mappo",
+        "metric": "task_completion_rate",
+        "n_pairs": 3,
+        "mean_diff": 0.43000000000000016,
+        "direction_adjusted_mean_diff": 0.43000000000000016,
+        "ci_low": 0.26000000000000023,
+        "ci_high": 0.67,
+        "p_raw": 0.25,
+        "p_holm": 1.0,
+        "cliffs_delta": 1.0,
+        "significant": false,
+        "favors": "a"
+      },
+      {
+        "key": "dense.ippo_mappo_ret",
+        "scenario": "dense",
+        "tag": "ippo_mappo_ret",
+        "a": "ippo",
+        "b": "mappo",
+        "metric": "episode_return",
+        "n_pairs": 3,
+        "mean_diff": 466.0006364458741,
+        "direction_adjusted_mean_diff": 466.0006364458741,
+        "ci_low": 295.76141786864935,
+        "ci_high": 676.6875003994221,
+        "p_raw": 0.25,
+        "p_holm": 1.0,
+        "cliffs_delta": 1.0,
+        "significant": false,
+        "favors": "a"
+      },
+      {
+        "key": "dense.ippo_rule_comp",
+        "scenario": "dense",
+        "tag": "ippo_rule_comp",
+        "a": "ippo",
+        "b": "rule",
+        "metric": "task_completion_rate",
+        "n_pairs": 3,
+        "mean_diff": 0.21000000000000016,
+        "direction_adjusted_mean_diff": 0.21000000000000016,
+        "ci_low": 0.19000000000000017,
+        "ci_high": 0.2300000000000002,
+        "p_raw": 0.25,
+        "p_holm": 1.0,
+        "cliffs_delta": 1.0,
+        "significant": false,
+        "favors": "a"
+      }
+    ]
+  },
+  "e7": {
+    "train_seeds": [
+      0
+    ],
+    "n_train_seeds": 1,
+    "n_eval_seeds": 10,
+    "protocol_sha256": "335ab982a308da54c0767e7a2dd15c83b5d0ba0779e8fdc6b2ad9d11e69d5965",
+    "density_rows": [
+      {
+        "scenario": "crossing",
+        "method": "ippo",
+        "n_aircraft": 2,
+        "comp_mean": 1.0,
+        "los_mean": 0.4,
+        "deg_comp_pct": -17.647058823529417,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "crossing",
+        "method": "ippo",
+        "n_aircraft": 4,
+        "comp_mean": 0.85,
+        "los_mean": 1.3,
+        "deg_comp_pct": 0.0,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "crossing",
+        "method": "ippo",
+        "n_aircraft": 6,
+        "comp_mean": 0.65,
+        "los_mean": 8.0,
+        "deg_comp_pct": 23.529411764705877,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "crossing",
+        "method": "ippo",
+        "n_aircraft": 8,
+        "comp_mean": 0.4,
+        "los_mean": 12.1,
+        "deg_comp_pct": 52.94117647058824,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "crossing",
+        "method": "ippo",
+        "n_aircraft": 12,
+        "comp_mean": 0.13333333333333333,
+        "los_mean": 28.3,
+        "deg_comp_pct": 84.31372549019608,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "crossing",
+        "method": "mappo",
+        "n_aircraft": 2,
+        "comp_mean": 1.0,
+        "los_mean": 0.0,
+        "deg_comp_pct": -24.999999999999993,
+        "state_dim_mismatch": true
+      },
+      {
+        "scenario": "crossing",
+        "method": "mappo",
+        "n_aircraft": 4,
+        "comp_mean": 0.8,
+        "los_mean": 2.4,
+        "deg_comp_pct": 0.0,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "crossing",
+        "method": "mappo",
+        "n_aircraft": 6,
+        "comp_mean": 0.6333333333333334,
+        "los_mean": 3.2,
+        "deg_comp_pct": 20.83333333333333,
+        "state_dim_mismatch": true
+      },
+      {
+        "scenario": "crossing",
+        "method": "mappo",
+        "n_aircraft": 8,
+        "comp_mean": 0.6,
+        "los_mean": 5.8,
+        "deg_comp_pct": 25.000000000000007,
+        "state_dim_mismatch": true
+      },
+      {
+        "scenario": "crossing",
+        "method": "mappo",
+        "n_aircraft": 12,
+        "comp_mean": 0.29999999999999993,
+        "los_mean": 14.8,
+        "deg_comp_pct": 62.500000000000014,
+        "state_dim_mismatch": true
+      },
+      {
+        "scenario": "crossing",
+        "method": "rule",
+        "n_aircraft": 2,
+        "comp_mean": 0.9,
+        "los_mean": 0.0,
+        "deg_comp_pct": 9.999999999999998,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "crossing",
+        "method": "rule",
+        "n_aircraft": 4,
+        "comp_mean": 1.0,
+        "los_mean": 0.0,
+        "deg_comp_pct": 0.0,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "crossing",
+        "method": "rule",
+        "n_aircraft": 6,
+        "comp_mean": 0.6666666666666667,
+        "los_mean": 1.2,
+        "deg_comp_pct": 33.33333333333333,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "crossing",
+        "method": "rule",
+        "n_aircraft": 8,
+        "comp_mean": 0.7125,
+        "los_mean": 3.6,
+        "deg_comp_pct": 28.749999999999996,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "crossing",
+        "method": "rule",
+        "n_aircraft": 12,
+        "comp_mean": 0.3166666666666667,
+        "los_mean": 12.8,
+        "deg_comp_pct": 68.33333333333333,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "ippo",
+        "n_aircraft": 2,
+        "comp_mean": 1.0,
+        "los_mean": 0.0,
+        "deg_comp_pct": -29.032258064516125,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "ippo",
+        "n_aircraft": 4,
+        "comp_mean": 0.775,
+        "los_mean": 2.4,
+        "deg_comp_pct": 0.0,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "ippo",
+        "n_aircraft": 6,
+        "comp_mean": 0.6,
+        "los_mean": 7.7,
+        "deg_comp_pct": 22.580645161290327,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "ippo",
+        "n_aircraft": 8,
+        "comp_mean": 0.3625,
+        "los_mean": 13.3,
+        "deg_comp_pct": 53.22580645161291,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "ippo",
+        "n_aircraft": 12,
+        "comp_mean": 0.11666666666666665,
+        "los_mean": 26.3,
+        "deg_comp_pct": 84.94623655913978,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "mappo",
+        "n_aircraft": 2,
+        "comp_mean": 0.25,
+        "los_mean": 0.6,
+        "deg_comp_pct": -0.0,
+        "state_dim_mismatch": true
+      },
+      {
+        "scenario": "merging",
+        "method": "mappo",
+        "n_aircraft": 4,
+        "comp_mean": 0.25,
+        "los_mean": 5.6,
+        "deg_comp_pct": 0.0,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "mappo",
+        "n_aircraft": 6,
+        "comp_mean": 0.06666666666666667,
+        "los_mean": 9.2,
+        "deg_comp_pct": 73.33333333333334,
+        "state_dim_mismatch": true
+      },
+      {
+        "scenario": "merging",
+        "method": "mappo",
+        "n_aircraft": 8,
+        "comp_mean": 0.0125,
+        "los_mean": 14.1,
+        "deg_comp_pct": 95.0,
+        "state_dim_mismatch": true
+      },
+      {
+        "scenario": "merging",
+        "method": "mappo",
+        "n_aircraft": 12,
+        "comp_mean": 0.008333333333333333,
+        "los_mean": 28.8,
+        "deg_comp_pct": 96.66666666666667,
+        "state_dim_mismatch": true
+      },
+      {
+        "scenario": "merging",
+        "method": "rule",
+        "n_aircraft": 2,
+        "comp_mean": 0.8,
+        "los_mean": 0.0,
+        "deg_comp_pct": 15.789473684210517,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "rule",
+        "n_aircraft": 4,
+        "comp_mean": 0.95,
+        "los_mean": 2.1,
+        "deg_comp_pct": 0.0,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "rule",
+        "n_aircraft": 6,
+        "comp_mean": 0.85,
+        "los_mean": 6.5,
+        "deg_comp_pct": 10.526315789473681,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "rule",
+        "n_aircraft": 8,
+        "comp_mean": 0.65,
+        "los_mean": 13.6,
+        "deg_comp_pct": 31.578947368421044,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "rule",
+        "n_aircraft": 12,
+        "comp_mean": 0.4999999999999999,
+        "los_mean": 29.7,
+        "deg_comp_pct": 47.36842105263159,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "ippo",
+        "n_aircraft": 2,
+        "comp_mean": 1.0,
+        "los_mean": 0.1,
+        "deg_comp_pct": -8.695652173913025,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "ippo",
+        "n_aircraft": 4,
+        "comp_mean": 1.0,
+        "los_mean": 0.7,
+        "deg_comp_pct": -8.695652173913025,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "ippo",
+        "n_aircraft": 6,
+        "comp_mean": 1.0,
+        "los_mean": 2.5,
+        "deg_comp_pct": -8.695652173913025,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "ippo",
+        "n_aircraft": 8,
+        "comp_mean": 0.925,
+        "los_mean": 4.6,
+        "deg_comp_pct": -0.5434782608695535,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "ippo",
+        "n_aircraft": 12,
+        "comp_mean": 0.9,
+        "los_mean": 10.2,
+        "deg_comp_pct": 2.1739130434782745,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "mappo",
+        "n_aircraft": 2,
+        "comp_mean": 0.3,
+        "los_mean": 0.5,
+        "deg_comp_pct": 9.090909090909083,
+        "state_dim_mismatch": true
+      },
+      {
+        "scenario": "dense",
+        "method": "mappo",
+        "n_aircraft": 4,
+        "comp_mean": 0.575,
+        "los_mean": 1.3,
+        "deg_comp_pct": -74.24242424242425,
+        "state_dim_mismatch": true
+      },
+      {
+        "scenario": "dense",
+        "method": "mappo",
+        "n_aircraft": 6,
+        "comp_mean": 0.4666666666666667,
+        "los_mean": 2.7,
+        "deg_comp_pct": -41.41414141414143,
+        "state_dim_mismatch": true
+      },
+      {
+        "scenario": "dense",
+        "method": "mappo",
+        "n_aircraft": 8,
+        "comp_mean": 0.4625,
+        "los_mean": 4.2,
+        "deg_comp_pct": -40.15151515151518,
+        "state_dim_mismatch": true
+      },
+      {
+        "scenario": "dense",
+        "method": "mappo",
+        "n_aircraft": 12,
+        "comp_mean": 0.45,
+        "los_mean": 9.5,
+        "deg_comp_pct": -36.36363636363638,
+        "state_dim_mismatch": true
+      },
+      {
+        "scenario": "dense",
+        "method": "rule",
+        "n_aircraft": 2,
+        "comp_mean": 1.0,
+        "los_mean": 0.0,
+        "deg_comp_pct": -36.986301369863014,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "rule",
+        "n_aircraft": 4,
+        "comp_mean": 1.0,
+        "los_mean": 0.2,
+        "deg_comp_pct": -36.986301369863014,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "rule",
+        "n_aircraft": 6,
+        "comp_mean": 1.0,
+        "los_mean": 1.2,
+        "deg_comp_pct": -36.986301369863014,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "rule",
+        "n_aircraft": 8,
+        "comp_mean": 0.8625,
+        "los_mean": 2.1,
+        "deg_comp_pct": -18.15068493150686,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "rule",
+        "n_aircraft": 12,
+        "comp_mean": 0.7583333333333333,
+        "los_mean": 5.4,
+        "deg_comp_pct": -3.8812785388127837,
+        "state_dim_mismatch": false
+      }
+    ],
+    "interval_rows": [
+      {
+        "scenario": "crossing",
+        "method": "ippo",
+        "decision_interval": 1.0,
+        "comp_mean": 0.65,
+        "los_mean": 3.3,
+        "deg_comp_pct": 23.529411764705877,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "crossing",
+        "method": "ippo",
+        "decision_interval": 5.0,
+        "comp_mean": 0.85,
+        "los_mean": 1.3,
+        "deg_comp_pct": 0.0,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "crossing",
+        "method": "ippo",
+        "decision_interval": 10.0,
+        "comp_mean": 1.0,
+        "los_mean": 1.2,
+        "deg_comp_pct": -17.647058823529417,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "crossing",
+        "method": "mappo",
+        "decision_interval": 1.0,
+        "comp_mean": 0.7,
+        "los_mean": 1.7,
+        "deg_comp_pct": 12.50000000000001,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "crossing",
+        "method": "mappo",
+        "decision_interval": 5.0,
+        "comp_mean": 0.8,
+        "los_mean": 2.4,
+        "deg_comp_pct": 0.0,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "crossing",
+        "method": "mappo",
+        "decision_interval": 10.0,
+        "comp_mean": 0.75,
+        "los_mean": 2.0,
+        "deg_comp_pct": 6.250000000000005,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "crossing",
+        "method": "rule",
+        "decision_interval": 1.0,
+        "comp_mean": 1.0,
+        "los_mean": 0.0,
+        "deg_comp_pct": -0.0,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "crossing",
+        "method": "rule",
+        "decision_interval": 5.0,
+        "comp_mean": 1.0,
+        "los_mean": 0.0,
+        "deg_comp_pct": 0.0,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "crossing",
+        "method": "rule",
+        "decision_interval": 10.0,
+        "comp_mean": 1.0,
+        "los_mean": 0.0,
+        "deg_comp_pct": -0.0,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "ippo",
+        "decision_interval": 1.0,
+        "comp_mean": 0.85,
+        "los_mean": 3.6,
+        "deg_comp_pct": -9.677419354838705,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "ippo",
+        "decision_interval": 5.0,
+        "comp_mean": 0.775,
+        "los_mean": 2.4,
+        "deg_comp_pct": 0.0,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "ippo",
+        "decision_interval": 10.0,
+        "comp_mean": 0.85,
+        "los_mean": 2.5,
+        "deg_comp_pct": -9.677419354838705,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "mappo",
+        "decision_interval": 1.0,
+        "comp_mean": 0.1,
+        "los_mean": 5.4,
+        "deg_comp_pct": 60.0,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "mappo",
+        "decision_interval": 5.0,
+        "comp_mean": 0.25,
+        "los_mean": 5.6,
+        "deg_comp_pct": 0.0,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "mappo",
+        "decision_interval": 10.0,
+        "comp_mean": 0.35,
+        "los_mean": 4.9,
+        "deg_comp_pct": -39.99999999999999,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "rule",
+        "decision_interval": 1.0,
+        "comp_mean": 1.0,
+        "los_mean": 2.4,
+        "deg_comp_pct": -5.263157894736848,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "rule",
+        "decision_interval": 5.0,
+        "comp_mean": 0.95,
+        "los_mean": 2.1,
+        "deg_comp_pct": 0.0,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "rule",
+        "decision_interval": 10.0,
+        "comp_mean": 0.925,
+        "los_mean": 2.0,
+        "deg_comp_pct": 2.631578947368412,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "ippo",
+        "decision_interval": 1.0,
+        "comp_mean": 0.62,
+        "los_mean": 11.9,
+        "deg_comp_pct": 32.60869565217392,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "ippo",
+        "decision_interval": 5.0,
+        "comp_mean": 0.9200000000000002,
+        "los_mean": 6.6,
+        "deg_comp_pct": 0.0,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "ippo",
+        "decision_interval": 10.0,
+        "comp_mean": 0.9800000000000001,
+        "los_mean": 4.5,
+        "deg_comp_pct": -6.521739130434775,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "mappo",
+        "decision_interval": 1.0,
+        "comp_mean": 0.39999999999999997,
+        "los_mean": 5.7,
+        "deg_comp_pct": -21.212121212121215,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "mappo",
+        "decision_interval": 5.0,
+        "comp_mean": 0.32999999999999996,
+        "los_mean": 7.8,
+        "deg_comp_pct": 0.0,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "mappo",
+        "decision_interval": 10.0,
+        "comp_mean": 0.45999999999999996,
+        "los_mean": 6.5,
+        "deg_comp_pct": -39.3939393939394,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "rule",
+        "decision_interval": 1.0,
+        "comp_mean": 0.8200000000000001,
+        "los_mean": 4.3,
+        "deg_comp_pct": -12.328767123287683,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "rule",
+        "decision_interval": 5.0,
+        "comp_mean": 0.73,
+        "los_mean": 3.5,
+        "deg_comp_pct": 0.0,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "rule",
+        "decision_interval": 10.0,
+        "comp_mean": 0.8800000000000001,
+        "los_mean": 2.4,
+        "deg_comp_pct": -20.547945205479472,
+        "state_dim_mismatch": false
+      }
+    ],
+    "unseen_rows": [
+      {
+        "scenario": "crossing",
+        "method": "ippo",
+        "comp_mean": 0.9,
+        "los_mean": 1.6,
+        "deg_comp_pct": -5.882352941176476,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "crossing",
+        "method": "mappo",
+        "comp_mean": 0.925,
+        "los_mean": 2.1,
+        "deg_comp_pct": -15.625,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "crossing",
+        "method": "rule",
+        "comp_mean": 1.0,
+        "los_mean": 0.0,
+        "deg_comp_pct": -0.0,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "crossing",
+        "method": "random",
+        "comp_mean": 0.2,
+        "los_mean": 1.9,
+        "deg_comp_pct": -300.00000000000006,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "ippo",
+        "comp_mean": 0.85,
+        "los_mean": 2.3,
+        "deg_comp_pct": -9.677419354838705,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "mappo",
+        "comp_mean": 0.275,
+        "los_mean": 5.4,
+        "deg_comp_pct": -10.000000000000009,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "rule",
+        "comp_mean": 0.95,
+        "los_mean": 2.2,
+        "deg_comp_pct": -0.0,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "random",
+        "comp_mean": 0.125,
+        "los_mean": 2.6,
+        "deg_comp_pct": 37.50000000000001,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "ippo",
+        "comp_mean": 0.9199999999999999,
+        "los_mean": 5.6,
+        "deg_comp_pct": 2.4135283144025137e-14,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "mappo",
+        "comp_mean": 0.61,
+        "los_mean": 7.9,
+        "deg_comp_pct": -84.84848484848486,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "rule",
+        "comp_mean": 0.7100000000000001,
+        "los_mean": 4.1,
+        "deg_comp_pct": 2.7397260273972477,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "random",
+        "comp_mean": 0.13,
+        "los_mean": 10.7,
+        "deg_comp_pct": -18.181818181818173,
+        "state_dim_mismatch": false
+      }
+    ],
+    "geometry_rows": [
+      {
+        "scenario": "crossing",
+        "method": "ippo",
+        "jitter_scale": 2.0,
+        "comp_mean": 0.95,
+        "los_mean": 1.1,
+        "deg_comp_pct": -11.764705882352938,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "crossing",
+        "method": "ippo",
+        "jitter_scale": 3.0,
+        "comp_mean": 0.9,
+        "los_mean": 1.2,
+        "deg_comp_pct": -5.882352941176476,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "crossing",
+        "method": "mappo",
+        "jitter_scale": 2.0,
+        "comp_mean": 0.9,
+        "los_mean": 1.9,
+        "deg_comp_pct": -12.499999999999996,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "crossing",
+        "method": "mappo",
+        "jitter_scale": 3.0,
+        "comp_mean": 0.775,
+        "los_mean": 2.2,
+        "deg_comp_pct": 3.1250000000000027,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "crossing",
+        "method": "rule",
+        "jitter_scale": 2.0,
+        "comp_mean": 1.0,
+        "los_mean": 0.0,
+        "deg_comp_pct": -0.0,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "crossing",
+        "method": "rule",
+        "jitter_scale": 3.0,
+        "comp_mean": 1.0,
+        "los_mean": 0.0,
+        "deg_comp_pct": -0.0,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "ippo",
+        "jitter_scale": 2.0,
+        "comp_mean": 0.875,
+        "los_mean": 2.5,
+        "deg_comp_pct": -12.90322580645161,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "ippo",
+        "jitter_scale": 3.0,
+        "comp_mean": 1.0,
+        "los_mean": 3.1,
+        "deg_comp_pct": -29.032258064516125,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "mappo",
+        "jitter_scale": 2.0,
+        "comp_mean": 0.225,
+        "los_mean": 5.6,
+        "deg_comp_pct": 9.999999999999998,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "mappo",
+        "jitter_scale": 3.0,
+        "comp_mean": 0.225,
+        "los_mean": 5.2,
+        "deg_comp_pct": 9.999999999999998,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "rule",
+        "jitter_scale": 2.0,
+        "comp_mean": 0.95,
+        "los_mean": 2.4,
+        "deg_comp_pct": -0.0,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "merging",
+        "method": "rule",
+        "jitter_scale": 3.0,
+        "comp_mean": 0.9,
+        "los_mean": 2.1,
+        "deg_comp_pct": 5.263157894736835,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "ippo",
+        "jitter_scale": 2.0,
+        "comp_mean": 0.9400000000000001,
+        "los_mean": 5.8,
+        "deg_comp_pct": -2.1739130434782505,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "ippo",
+        "jitter_scale": 3.0,
+        "comp_mean": 0.9,
+        "los_mean": 6.7,
+        "deg_comp_pct": 2.1739130434782745,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "mappo",
+        "jitter_scale": 2.0,
+        "comp_mean": 0.5,
+        "los_mean": 7.5,
+        "deg_comp_pct": -51.51515151515154,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "mappo",
+        "jitter_scale": 3.0,
+        "comp_mean": 0.54,
+        "los_mean": 6.0,
+        "deg_comp_pct": -63.63636363636367,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "rule",
+        "jitter_scale": 2.0,
+        "comp_mean": 0.8400000000000001,
+        "los_mean": 2.9,
+        "deg_comp_pct": -15.068493150684944,
+        "state_dim_mismatch": false
+      },
+      {
+        "scenario": "dense",
+        "method": "rule",
+        "jitter_scale": 3.0,
+        "comp_mean": 0.82,
+        "los_mean": 2.7,
+        "deg_comp_pct": -12.328767123287667,
+        "state_dim_mismatch": false
+      }
+    ]
+  },
+  "e8": {
+    "rows": [
+      {
+        "scenario": "crossing",
+        "decision_interval": 1.0,
+        "steps_compared": 60,
+        "x_max_abs": 5.891706678085029e-09,
+        "y_max_abs": 2.36614141613245e-08,
+        "term_agreement": 1.0,
+        "corr_progress": 0.9999999999999994,
+        "corr_safety": 7.677443697353011e-05,
+        "corr_efficiency": 0.03931753085606188
+      },
+      {
+        "scenario": "crossing",
+        "decision_interval": 5.0,
+        "steps_compared": 12,
+        "x_max_abs": 5.891706678085029e-09,
+        "y_max_abs": 2.36614141613245e-08,
+        "term_agreement": 1.0,
+        "corr_progress": 0.9999999999999999,
+        "corr_safety": 0.00011851726557816782,
+        "corr_efficiency": 0.003949959762999733
+      },
+      {
+        "scenario": "crossing",
+        "decision_interval": 10.0,
+        "steps_compared": 6,
+        "x_max_abs": 5.891706678085029e-09,
+        "y_max_abs": 2.36614141613245e-08,
+        "term_agreement": 1.0,
+        "corr_progress": 0.9999999999999996,
+        "corr_safety": 0.00023960226430773732,
+        "corr_efficiency": -0.004782348391514573
+      },
+      {
+        "scenario": "merging",
+        "decision_interval": 1.0,
+        "steps_compared": 60,
+        "x_max_abs": 17.462777329687924,
+        "y_max_abs": 2.1681717043975368e-07,
+        "term_agreement": 1.0,
+        "corr_progress": 0.9999965815740423,
+        "corr_safety": 0.9999999959737264,
+        "corr_efficiency": 0.982633913956726
+      },
+      {
+        "scenario": "merging",
+        "decision_interval": 5.0,
+        "steps_compared": 12,
+        "x_max_abs": 17.462777329687924,
+        "y_max_abs": 2.1681717043975368e-07,
+        "term_agreement": 1.0,
+        "corr_progress": 0.9998527372870273,
+        "corr_safety": 0.9999999958750364,
+        "corr_efficiency": 0.3614440467786286
+      },
+      {
+        "scenario": "merging",
+        "decision_interval": 10.0,
+        "steps_compared": 6,
+        "x_max_abs": 17.462777329687924,
+        "y_max_abs": 2.1681717043975368e-07,
+        "term_agreement": 1.0,
+        "corr_progress": 0.999363782004605,
+        "corr_safety": 0.9999999959838667,
+        "corr_efficiency": -0.485350125530236
+      },
+      {
+        "scenario": "parallel",
+        "decision_interval": 1.0,
+        "steps_compared": 60,
+        "x_max_abs": 15.936444443070286,
+        "y_max_abs": 8.082668874372497e-13,
+        "term_agreement": 1.0,
+        "corr_progress": 0.9999968872109204,
+        "corr_safety": -0.2636489378378489,
+        "corr_efficiency": 0.07030511713732278
+      },
+      {
+        "scenario": "parallel",
+        "decision_interval": 5.0,
+        "steps_compared": 12,
+        "x_max_abs": 15.936444443070286,
+        "y_max_abs": 8.082668874372497e-13,
+        "term_agreement": 1.0,
+        "corr_progress": 0.9998663423594133,
+        "corr_safety": -0.5982132534661799,
+        "corr_efficiency": 0.018196250801139773
+      },
+      {
+        "scenario": "parallel",
+        "decision_interval": 10.0,
+        "steps_compared": 6,
+        "x_max_abs": 15.936444443070286,
+        "y_max_abs": 8.082668874372497e-13,
+        "term_agreement": 1.0,
+        "corr_progress": 0.9994193074371405,
+        "corr_safety": -0.8597930338119453,
+        "corr_efficiency": 0.010753059838115205
+      }
+    ]
+  },
+  "e8c": {
+    "ok": 18,
+    "total": 18,
+    "real_protocol_sha256": "335ab982a308da54c0767e7a2dd15c83b5d0ba0779e8fdc6b2ad9d11e69d5965",
+    "fake_protocol_sha256": "8cd5adbd1bd99a9d1d8702b2754cdb5a17bdd8933f92aae0d69f75e5134a0fb6",
+    "groups": [
+      {
+        "scenario": "crossing",
+        "method": "ippo",
+        "comp_sim": 0.9583333333333334,
+        "comp_real": 0.8416666666666667,
+        "comp_abs": 0.1166666666666667,
+        "comp_ci_lo": -0.02499999999999991,
+        "comp_ci_hi": 0.32499999999999996,
+        "ret_sim": 165.92348000585818,
+        "ret_real": 99.59548455275284,
+        "ret_abs": 66.32799545310536,
+        "ret_ci_lo": -4.895637241032091,
+        "ret_ci_hi": 163.71522433058874,
+        "los_sim": 1.8666666666666665,
+        "los_real": 1.8999999999999997,
+        "los_abs": -0.033333333333333215,
+        "los_ci_lo": -0.8999999999999999,
+        "los_ci_hi": 0.40000000000000036
+      },
+      {
+        "scenario": "crossing",
+        "method": "mappo",
+        "comp_sim": 0.85,
+        "comp_real": 0.5333333333333333,
+        "comp_abs": 0.31666666666666665,
+        "comp_ci_lo": 0.0,
+        "comp_ci_hi": 0.6,
+        "ret_sim": 100.04616440559397,
+        "ret_real": -16.27036203640473,
+        "ret_abs": 116.31652644199869,
+        "ret_ci_lo": -18.681976617317716,
+        "ret_ci_hi": 251.0984229323732,
+        "los_sim": 2.466666666666667,
+        "los_real": 2.0,
+        "los_abs": 0.4666666666666666,
+        "los_ci_lo": -1.0,
+        "los_ci_hi": 1.2999999999999998
+      },
+      {
+        "scenario": "merging",
+        "method": "ippo",
+        "comp_sim": 0.9249999999999999,
+        "comp_real": 0.6833333333333332,
+        "comp_abs": 0.2416666666666666,
+        "comp_ci_lo": 0.1499999999999999,
+        "comp_ci_hi": 0.32499999999999996,
+        "ret_sim": 159.14424478127236,
+        "ret_real": 73.23674782590486,
+        "ret_abs": 85.90749695536748,
+        "ret_ci_lo": 11.953775020736373,
+        "ret_ci_hi": 138.235274033966,
+        "los_sim": 2.4333333333333336,
+        "los_real": 2.6333333333333333,
+        "los_abs": -0.19999999999999996,
+        "los_ci_lo": -0.8999999999999999,
+        "los_ci_hi": 0.6999999999999998
+      },
+      {
+        "scenario": "merging",
+        "method": "mappo",
+        "comp_sim": 0.3416666666666666,
+        "comp_real": 0.35833333333333334,
+        "comp_abs": -0.016666666666666663,
+        "comp_ci_lo": -0.425,
+        "comp_ci_hi": 0.20000000000000004,
+        "ret_sim": -54.76985404173431,
+        "ret_real": -32.39282071183838,
+        "ret_abs": -22.377033329895937,
+        "ret_ci_lo": -129.19486607465925,
+        "ret_ci_hi": 59.20508398207809,
+        "los_sim": 3.0666666666666664,
+        "los_real": 3.5,
+        "los_abs": -0.4333333333333331,
+        "los_ci_lo": -2.1999999999999997,
+        "los_ci_hi": 0.6000000000000001
+      },
+      {
+        "scenario": "dense",
+        "method": "ippo",
+        "comp_sim": 0.9566666666666667,
+        "comp_real": 0.9400000000000001,
+        "comp_abs": 0.016666666666666496,
+        "comp_ci_lo": -0.010000000000000231,
+        "comp_ci_hi": 0.039999999999999813,
+        "ret_sim": 387.2846868220162,
+        "ret_real": 374.0882852077418,
+        "ret_abs": 13.19640161427437,
+        "ret_ci_lo": -14.180684702494148,
+        "ret_ci_hi": 51.92222171929075,
+        "los_sim": 7.733333333333333,
+        "los_real": 7.8999999999999995,
+        "los_abs": -0.16666666666666696,
+        "los_ci_lo": -1.4000000000000004,
+        "los_ci_hi": 2.0999999999999996
+      },
+      {
+        "scenario": "dense",
+        "method": "mappo",
+        "comp_sim": 0.68,
+        "comp_real": 0.51,
+        "comp_abs": 0.16999999999999996,
+        "comp_ci_lo": -0.08000000000000007,
+        "comp_ci_hi": 0.5199999999999999,
+        "ret_sim": 82.78229038568014,
+        "ret_real": -91.91235123813227,
+        "ret_abs": 174.69464162381243,
+        "ret_ci_lo": -99.01332085682964,
+        "ret_ci_hi": 551.9707624013664,
+        "los_sim": 7.7,
+        "los_real": 8.966666666666667,
+        "los_abs": -1.2666666666666668,
+        "los_ci_lo": -3.5,
+        "los_ci_hi": 1.299999999999999
+      }
+    ]
+  },
+  "repro": {
+    "e2_max_abs": 0.0,
+    "deterministic": true,
+    "det_scenario_fingerprint": "60dd248224347abe",
+    "det_two_run_max_abs_diff": 0.0,
+    "tier_b_replay_all_deterministic": true,
+    "replay_max_xy_diff": 0.0
+  }
+}
