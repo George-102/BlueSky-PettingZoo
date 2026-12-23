@@ -1620,7 +1620,7 @@
       "area": "experiments",
       "title": "真实 BlueSky 引擎 E4 正式基准（Tier B）",
       "user_visible_behavior": "在真实引擎上完成 3 场景 × 4 方法 × 3 训练种子 × 10 评估种子的基准实验，结果与协议、run 目录、run_meta 一起落盘。",
-      "status": "in_progress",
+      "status": "passing",
       "depends_on": [
         "exp-009",
         "train-005",
@@ -1634,8 +1634,15 @@
         "抽查 2 个 run 用 Replayer 重放，轨迹与记录一致。",
         "结果写入新文件名，不覆盖 v0.1.0 的 results/e4_marl.json。"
       ],
-      "evidence": [],
-      "notes": "对应计划 §5.1/§5.2、里程碑 M11。Tier A（exp-009）通过后再启动。"
+      "evidence": [
+        "results/e4_real.json：36/36 run 全部 done；3 场景 × 4 方法 × 3 训练种子 × 10 评估种子；协议哈希 335ab982a308da54c0767e7a2dd15c83b5d0ba0779e8fdc6b2ad9d11e69d5965",
+        "results/e4_real_run_meta.json：engine=bluesky、formal=true、device=cpu，种子/硬件/git commit/协议哈希齐备",
+        "mise run exp:validate：36 个 run 校验通过；所有 run 状态 done，训练步数与协议预算一致",
+        "results/tier_b_replay.json：dense/mappo/seed2 与 merging/mappo/seed0 的 checkpoint 直接确定性运行 vs Replayer 重放，x/y 最大误差 0.0、仿真时间差 0.0、回报差 <3e-13",
+        "两个未完成 run 在 checkpoint 迁移丢失后按修复后的 runner 从 0 重跑完成；34 个既有 done run 的指标未改动",
+        "mise run verify 通过；Replayer 新增变长 Agent 轨迹 NaN-padding 回归测试"
+      ],
+      "notes": "Tier B 正式基准完成。CPU-only；checkpoint.pt 未入 Git，两个抽查 run 的 checkpoint 保存在本地 results/runs 并由 Replayer 证据确认可复现。"
     },
     {
       "id": "exp-008",

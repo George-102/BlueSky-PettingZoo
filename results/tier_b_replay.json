@@ -1,0 +1,39 @@
+{
+  "protocol": "experiments/protocols/e4_real.yaml",
+  "protocol_sha256": "335ab982a308da54c0767e7a2dd15c83b5d0ba0779e8fdc6b2ad9d11e69d5965",
+  "engine": "bluesky",
+  "eval_seed": 0,
+  "runs": [
+    {
+      "run_key": "e4_real/dense/mappo/seed2",
+      "eval_seed": 0,
+      "checkpoint": "results/runs/e4_real/dense/mappo/seed2/checkpoint.pt",
+      "scenario_fingerprint": "bc67955664491887",
+      "steps": 199,
+      "direct_sim_time": 995.0,
+      "replay_sim_time": 995.0,
+      "direct_return": -422.4577198686044,
+      "replay_return": -422.4577198686046,
+      "replay_max_abs_diff_xy": 0.0,
+      "replay_sim_time_abs_diff": 0.0,
+      "replay_return_abs_diff": 2.2737367544323206e-13,
+      "deterministic": true
+    },
+    {
+      "run_key": "e4_real/merging/mappo/seed0",
+      "eval_seed": 0,
+      "checkpoint": "results/runs/e4_real/merging/mappo/seed0/checkpoint.pt",
+      "scenario_fingerprint": "8d3bd0cdfbb9331b",
+      "steps": 30,
+      "direct_sim_time": 150.0,
+      "replay_sim_time": 150.0,
+      "direct_return": -50.86284549503962,
+      "replay_return": -50.862845495039615,
+      "replay_max_abs_diff_xy": 0.0,
+      "replay_sim_time_abs_diff": 0.0,
+      "replay_return_abs_diff": 7.105427357601002e-15,
+      "deterministic": true
+    }
+  ],
+  "all_deterministic": true
+}

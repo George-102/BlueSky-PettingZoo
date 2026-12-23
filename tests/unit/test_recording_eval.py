@@ -71,6 +71,31 @@ def test_replayer_is_deterministic() -> None:
     assert record.scenario_fingerprint == scenario.fingerprint
 
 
+def test_replayer_handles_dynamic_agent_counts() -> None:
+    cfg = {
+        "scenario": {"name": "dense", "n_aircraft": 10, "seed": 0},
+        "termination": {"los_tolerance": 100.0},
+    }
+    env = BlueSkyParallelEnv(engine="fake", config=cfg)
+    env.reset(seed=0)
+    snapshots = []
+    while env.agents:
+        env.step({a: HOLD.copy() for a in env.agents})
+        snapshots.append(env.last_snapshot())
+    action_log = list(env._action_log)
+    scenario = env._scenario
+    env.close()
+
+    assert len({s.n for s in snapshots}) > 1
+    replayer = Replayer(config=cfg, engine="fake")
+    record = replayer.replay(scenario, action_log)
+    traj = record.metrics["trajectory"]
+    assert traj["x"].shape[0] == len(snapshots)
+    assert traj["x"].shape[1] == max(s.n for s in snapshots)
+    assert np.allclose(traj["x"][-1, : snapshots[-1].n], snapshots[-1].x)
+    assert np.isnan(traj["x"][-1, snapshots[-1].n :]).all()
+
+
 def test_safety_monitor_counts() -> None:
     from bluesky_pettingzoo.core.types import StateSnapshot
 

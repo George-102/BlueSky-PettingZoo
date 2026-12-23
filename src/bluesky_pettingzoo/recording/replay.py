@@ -8,6 +8,7 @@ import numpy as np
 from bluesky_pettingzoo.config.config import EnvConfig
 from bluesky_pettingzoo.core.parallel_env import BlueSkyParallelEnv
 from bluesky_pettingzoo.core.types import EpisodeRecord
+from bluesky_pettingzoo.recording.recorder import TrajectoryStore
 from bluesky_pettingzoo.scenarios.spec import ScenarioInstance
 
 
@@ -43,10 +44,9 @@ class Replayer:
                     f"scenario fingerprint mismatch: rebuilt {env.scenario_fingerprint} "
                     f"!= expected {scenario.fingerprint}"
                 )
-            xs: list[np.ndarray] = []
-            ys: list[np.ndarray] = []
             times: list[float] = []
             returns: dict[str, float] = {}
+            trajectory = TrajectoryStore()
             for entry in action_log:
                 if not env.agents:
                     break
@@ -59,8 +59,7 @@ class Replayer:
                 for aid, r in rewards.items():
                     returns[aid] = returns.get(aid, 0.0) + float(r)
                 snap = env.last_snapshot()
-                xs.append(snap.x.copy())
-                ys.append(snap.y.copy())
+                trajectory.append(snap)
                 times.append(float(snap.sim_time))
             return EpisodeRecord(
                 episode_id=0,
@@ -70,11 +69,7 @@ class Replayer:
                 metrics={
                     "sim_time": float(env.sim_time),
                     "returns": returns,
-                    "trajectory": {
-                        "t": np.asarray(times, dtype=np.float64),
-                        "x": np.asarray(xs, dtype=np.float64),
-                        "y": np.asarray(ys, dtype=np.float64),
-                    },
+                    "trajectory": trajectory.to_arrays(),
                 },
                 action_log=list(action_log),
             )

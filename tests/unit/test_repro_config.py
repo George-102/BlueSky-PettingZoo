@@ -45,6 +45,13 @@ def test_real_engine_mise_task_is_cpu_resumable() -> None:
     assert "--device cpu" in command
 
 
+def test_tier_b_replay_mise_task_is_wired() -> None:
+    data = tomllib.loads((ROOT / "mise.toml").read_text(encoding="utf-8"))
+    command = data["tasks"]["exp:replay"]["run"]
+    assert "check_tier_b_replay.py" in command
+    assert "experiments/protocols/e4_real.yaml" in command
+
+
 def test_torch_lock_is_cpu_only() -> None:
     with (ROOT / "uv.lock").open("rb") as handle:
         lock = tomllib.load(handle)
