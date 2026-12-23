@@ -311,6 +311,7 @@ E8-b 奖励与终止一致性：所有配置 `termination_agreement=1.0`（120/2
 - **对比契约**：`scripts/reproduce.py` 以显式白名单 `DETERMINISTIC_METRICS`（16 项）逐项比对归档 `results/determinism.json` 与本次 `results/determinism_repro.json`；数值容差全部为 `0.0`（引擎状态推进与动作重放逐位一致），非数值字段要求精确相等；`wall_time_s` 与 `env` 明确排除并写入 `results/repro_report.json` 的 `excluded_metrics` 与原因。容差声明 `tolerances`、逐项 `comparisons` 与 `failed` 均写入该报告 JSON。
 - **干净 clone 实测**：在 `/tmp/bpz_clean_clone` 从 `origin/phase2-real-engine` 提交 `cf33613` 独立 `git clone`（CPU-only，无 CUDA），实跑 `mise run reproduce` 退出码 `0`（`CLEAN_REPRO_EXIT=0`，日志 `/tmp/bpz_clean_reproduce.log`）：`init` 148.36 s、`SMOKE_OK`、`报表完成 84 行 / 84 格一致`、`论文数字校验通过`、`复现清单同步校验通过`、`REPRODUCE_DETERMINISM_OK: 16 项确定性指标逐项一致`，clone 工作树 `git status --short` 为空。
 - **跨环境一致性**：归档基线来自 Windows Python 3.12.16，干净 clone 与本机复跑均为 Linux Python 3.15.3；三者在 `reset_same_env_max_abs_diff`、`two_run_max_abs_diff`、`two_run_returns_max_abs_diff`、`replay_max_abs_diff_xy`、`replay_sim_time_abs_diff` 上均为 `0.0`，场景指纹 `60dd248224347abe` 一致。墙钟 11.35 s（基线）vs 8.86 s（clone）按契约排除。
+- **最终提交复核**：在含 `exp-012` 与论文 E5.2 的最终提交 `b683976` 上重新独立 `git clone` 到 `/tmp/bpz_clean_clone`，执行 `mise run reproduce && mise run paper:build` 退出码 `0`（`FINAL_CLEAN_EXIT=0`，日志 `/tmp/bpz_final_clean.log`）：`init` 84.78 s、`SMOKE_OK`、84 行报表 / 84 格一致、987 宏 / 540 处正文引用、12 协议 / 15 命令、16 项确定性指标逐项一致、PDF 17 页 `missing_chars=0`（1611505 字节）。重建 PDF 与仓库 PDF 的 `pdftotext -raw` 文本逐字一致（34370 字符），二进制差异仅限 PDF 元数据/时间戳，不影响内容可复现性。
 
 ## 19. exp-012 正式预算双维消融（真实引擎 + FakeEngine 同预算对照）
 

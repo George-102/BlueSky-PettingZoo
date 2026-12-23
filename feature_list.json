@@ -2000,7 +2000,7 @@
       "area": "infra",
       "title": "一键端到端复现入口与指标一致性核验（mise reproduce）",
       "user_visible_behavior": "在干净 CPU-only 克隆中执行 mise run reproduce，可按文档声明的步骤复跑冒烟/抽样基准、重生成统计表与论文，并核验确定性指标在容差内一致、表与论文数字精确一致。",
-      "status": "in_progress",
+      "status": "passing",
       "depends_on": [
         "stats-004",
         "exp-007",
@@ -2012,7 +2012,12 @@
         "复现对比脚本将两次运行的确定性指标逐项比对（排除墙钟与吞吐量指标），容差显式声明并写入复现报告 JSON。",
         "在独立干净目录的 git clone 中实际执行并通过，证据记录到 feature_list 与 claude-progress.md。"
       ],
-      "evidence": [],
+      "evidence": [
+        "mise.toml 新增 [tasks.reproduce]：一键顺序执行 mise run init（依赖同步 + ruff/mypy/unit/api）→ mise run exp:smoke（FakeEngine 6/6 步）→ mise run exp:report（84 行统计表、126 组显著性比较、11 张图）→ mise run stats:verify（987 宏、540 处正文引用、table 重算一致）→ mise run paper:repro:check（12 协议、15 命令三向一致）→ uv run python scripts/reproduce.py --run-check。",
+        "scripts/reproduce.py 显式声明 DETERMINISTIC_METRICS 白名单（16 项）与 TOLERANCES（数值容差全部 0.0、非数值精确相等）；wall_time_s 与 env 明确排除并附原因；逐项 comparisons、tolerances、excluded_metrics、failed 与环境溯源写入 results/repro_report.json（.gitignore 忽略生成产物），不引入 CUDA 依赖。",
+        "TDD 新增 tests/unit/test_reproduce.py（4 项先红后绿：报告与容差记录、数值漂移/指纹变更拒绝、仓库基线与 mise 任务声明），ruff/mypy 全过。",
+        "干净 clone 最终实测：在含 exp-012 与论文 E5.2 的最终提交 b683976 上独立 git clone 到 /tmp/bpz_clean_clone，执行 mise run reproduce && mise run paper:build 退出码 0（FINAL_CLEAN_EXIT=0，日志 /tmp/bpz_final_clean.log）：init 84.78 s、SMOKE_OK、84 行报表/84 格一致、987 宏/540 引用、12 协议/15 命令、16 项确定性指标与 Windows Python 3.12.16 归档基线逐项 0.0 差异（场景指纹 60dd248224347abe）、PDF 17 页 missing_chars=0；pdftotext -raw 文本与仓库 PDF 逐字一致（34370 字符）；证据写入 docs/experiment_log.md §18。"
+      ],
       "notes": "新增任务：落实用户对“完美复现科研代码仓库”的要求；不引入 CUDA 依赖。"
     },
     {
