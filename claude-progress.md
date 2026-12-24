@@ -389,3 +389,4 @@ ot=` 冲突）修复，并在 `scripts/build_paper.py` 加入可选 `pdftotext` 
 - `main` 快进合并 `phase2-real-engine`，推送 `main` 与 tag `v0.2.0`；`mise run release:archive` 生成 `dist/bluesky-pettingzoo-0.2.0.tar.gz`（6129905 字节，sha256 `903292ea…`）；`mise run release:github` 创建 GitHub Release 并上传附件。
 - `mise run release:verify`：remote / tag_pushed / release / v010_unchanged 4 项 PASS，zenodo_doi FAIL（无 `ZENODO_TOKEN`）；`release-002` 保持 `in_progress`，`feature_list.json` 87 passing / 1 in_progress。
 - Zenodo 一键命令已就绪：`ZENODO_TOKEN=... mise run release:zenodo`（在概念 DOI 25473685 下 `actions/newversion` 创建新版本并回填 DOI，保留 v0.1.0 文件）；拿到 token 后执行并复核 `release:verify` 方可置 `passing`。
+- 一键命令加固（commit `5a0130c`）：`zenodo_release.py` 创建 v0.2.0 新版本草稿时删除继承的 v0.1.0 旧归档文件（避免新版本含双 tar.gz），并新增 2 项单测覆盖元数据/旧文件清理与 v0.2.0 DOI 回填保留 v0.1.0 且幂等；`mise run verify` 全绿（240 项 unit/api）。v0.2.0 归档包哈希仍为 `903292ea…` 未变。
