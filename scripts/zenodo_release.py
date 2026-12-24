@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import pathlib
 import sys
 import urllib.error
 import urllib.request
@@ -80,9 +81,20 @@ def call(method: str, url: str, token: str, payload: object | None = None, raw: 
         return resp.status, json.load(resp)
 
 
-def backfill_doi(doi: str, version: str) -> None:
+def inherited_file_ids(dep: dict, keep_name: str) -> list[str]:
+    """新版本草稿会继承旧版文件；返回需删除的旧文件 id（保留本次归档）。"""
+    ids: list[str] = []
+    for item in dep.get("files") or []:
+        name = item.get("key") or item.get("filename")
+        if name != keep_name and item.get("id"):
+            ids.append(str(item["id"]))
+    return ids
+
+
+def backfill_doi(doi: str, version: str, root: pathlib.Path | None = None) -> None:
+    base = root or ROOT
     url = f"https://doi.org/{doi}"
-    cite = ROOT / "CITATION.bib"
+    cite = base / "CITATION.bib"
     text = cite.read_text(encoding="utf-8")
     if version == "0.1.0":
         if "doi" not in text:
@@ -108,7 +120,7 @@ def backfill_doi(doi: str, version: str) -> None:
             )
             cite.write_text(text.rstrip() + entry, encoding="utf-8")
 
-    readme = ROOT / "README.md"
+    readme = base / "README.md"
     text = readme.read_text(encoding="utf-8")
     line = f"- Zenodo DOI：[{doi}]({url})" if version == "0.1.0" else f"- v{version} Zenodo DOI：[{doi}]({url})"
     if line not in text:
@@ -121,7 +133,7 @@ def backfill_doi(doi: str, version: str) -> None:
             )
             readme.write_text(text, encoding="utf-8")
 
-    doi_file = ROOT / "docs" / "zenodo_doi.txt"
+    doi_file = base / "docs" / "zenodo_doi.txt"
     existing = doi_file.read_text(encoding="utf-8") if doi_file.exists() else ""
     if doi not in existing:
         prefix = existing.rstrip() + "\n" if existing.rstrip() else ""
@@ -169,6 +181,8 @@ def main(argv: list[str] | None = None) -> int:
             dep_id = dep["id"]
             call("PUT", f"{BASE}/deposit/depositions/{dep_id}", token, metadata)
             print("created new version draft of deposition", prev_id, "->", dep_id)
+            for fid in inherited_file_ids(dep, archive.name):
+                call("DELETE", f"{BASE}/deposit/depositions/{dep_id}/files/{fid}", token)
         else:
             _, dep = call("POST", f"{BASE}/deposit/depositions", token, metadata)
             dep_id = dep["id"]

@@ -55,3 +55,48 @@ def test_citation_keeps_010_doi_and_scripts_are_version_parametrized() -> None:
         text = (ROOT / script).read_text(encoding="utf-8")
         assert "release_common" in text and "add_version_arg" in text, f"{script} 未参数化版本"
     assert '"--version"' in (ROOT / "scripts" / "release_common.py").read_text(encoding="utf-8")
+
+
+def _load_zenodo():
+    import sys
+    scripts = ROOT / "scripts"
+    if str(scripts) not in sys.path:
+        sys.path.insert(0, str(scripts))
+    return _load("_bpz_zenodo_test", "scripts/zenodo_release.py")
+
+
+def test_zenodo_metadata_and_newversion_inherited_file_cleanup() -> None:
+    zr = _load_zenodo()
+    meta = zr.build_metadata("0.2.0")
+    assert meta["metadata"]["version"] == "0.2.0"
+    assert "E1-E12" in meta["metadata"]["description"]
+    dep = {
+        "files": [
+            {"id": "old-id", "key": "bluesky-pettingzoo-0.1.0.tar.gz"},
+            {"id": "new-id", "filename": "bluesky-pettingzoo-0.2.0.tar.gz"},
+        ]
+    }
+    assert zr.inherited_file_ids(dep, "bluesky-pettingzoo-0.2.0.tar.gz") == ["old-id"]
+    assert zr.inherited_file_ids({"files": []}, "bluesky-pettingzoo-0.2.0.tar.gz") == []
+
+
+def test_zenodo_backfill_020_preserves_010_and_is_idempotent(tmp_path: Path) -> None:
+    zr = _load_zenodo()
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "CITATION.bib").write_text(
+        ROOT.joinpath("CITATION.bib").read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    (tmp_path / "README.md").write_text(
+        ROOT.joinpath("README.md").read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    (tmp_path / "docs" / "zenodo_doi.txt").write_text(
+        ROOT.joinpath("docs", "zenodo_doi.txt").read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    zr.backfill_doi("10.5281/zenodo.99999999", "0.2.0", root=tmp_path)
+    after = (tmp_path / "CITATION.bib").read_text(encoding="utf-8")
+    assert "10.5281/zenodo.25473685" in after and "10.5281/zenodo.99999999" in after
+    assert "version      = {0.2.0}" in after
+    assert "- v0.2.0 Zenodo DOI" in (tmp_path / "README.md").read_text(encoding="utf-8")
+    assert "10.5281/zenodo.99999999" in (tmp_path / "docs" / "zenodo_doi.txt").read_text(encoding="utf-8")
+    zr.backfill_doi("10.5281/zenodo.99999999", "0.2.0", root=tmp_path)
+    assert (tmp_path / "CITATION.bib").read_text(encoding="utf-8") == after
