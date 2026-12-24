@@ -22,3 +22,5 @@
 - 缺失的证据：仅 `release-002` 的 Zenodo v0.2.0 归档与 DOI 回填，需用户提供 `ZENODO_TOKEN`；拿到后执行一键 `ZENODO_TOKEN=... mise run release:zenodo` 并把 `release-002` 置为 `passing`。其余验证证据齐全。
 - 必须补的修复：无阻塞性修复。已知边界（本地 Tier B `checkpoint.pt` 2/36、n=3 训练种子功效有限、无 GPU、E3 复测溯源 Python 3.12.16）已如实记录，可在后续版本增强。
 - 下次复审触发条件：`release-002` 参数化发布完成且 Zenodo v0.2.0 DOI 回填后，执行 `mise run release:verify`（四项 PASS）并复核 v0.1.0 结果与归档未变。
+
+> 后续更新（2026-12-24 15:05）：上述触发条件已满足——Zenodo v0.2.0 DOI `10.5281/zenodo.25591841` 已回填，`mise run release:verify` 五项全 PASS，v0.1.0 归档与 DOI 未改动，`feature_list.json` 88/88 全部 `passing`。

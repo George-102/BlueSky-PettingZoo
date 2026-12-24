@@ -21,3 +21,7 @@
 | GitHub Release `v0.1.0` | 附件 `bluesky-pettingzoo-0.1.0.tar.gz` 存在，digest `sha256:0538f1ab293a82733976ae035161b9015f78624d85e29dd661a08ce95508533b`，大小 1747420 字节 |
 | Zenodo DOI | `10.5281/zenodo.25473685`（`CITATION.bib`、`results/zenodo_release.json`、`docs/zenodo_doi.txt` 均保留，未覆盖） |
 | 论文与结果 | `paper/cas-dc/main.pdf` 17 页 `missing_chars=0`；`results/*.json` 与 `results/tables/` 由脚本从原始结果重算一致 |
+
+## 后续更新（2026-12-24 15:05，release-002 完成）
+
+上述清单在 `release-003` 时点（86/88 passing）如实记录；随后 `release-002` 已收尾：Zenodo v0.2.0 DOI `10.5281/zenodo.25591841` 发布并回填，GitHub Release `v0.2.0` 与 `mise run release:verify` 五项全 PASS，`feature_list.json` 现为 **88/88 passing、`in_progress` 0 项**，v0.1.0 发布物仍未改动。

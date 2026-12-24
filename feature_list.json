@@ -2050,7 +2050,7 @@
       "area": "release",
       "title": "v0.2.0 发布与归档",
       "user_visible_behavior": "真实引擎实验结果、报表与论文数字以 v0.2.0 发布并可引用。",
-      "status": "in_progress",
+      "status": "passing",
       "depends_on": [
         "release-003",
         "paper-003"
@@ -2062,8 +2062,13 @@
         "发布校验四项 PASS，release-002 置为 passing。",
         "v0.1.0 结果与归档包保持不变。"
       ],
-      "evidence": [],
-      "notes": "对应计划里程碑 M12。"
+      "evidence": [
+        "GitHub 仓库与 Release：https://github.com/George-102/BlueSky-PettingZoo/releases/tag/v0.2.0（附件 bluesky-pettingzoo-0.2.0.tar.gz）",
+        "标签 v0.2.0 已推送远端",
+        "Zenodo DOI：10.5281/zenodo.25591841（https://doi.org/10.5281/zenodo.25591841）",
+        "mise run release:verify 全部检查通过"
+      ],
+      "notes": "v0.2.0 已发布到 GitHub 并归档到 Zenodo，DOI 已回填 CITATION.bib / README / docs/zenodo_doi.txt。"
     }
   ]
 }

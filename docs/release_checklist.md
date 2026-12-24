@@ -78,5 +78,5 @@ mise run paper:build                       # 同步图表并用 XeLaTeX 构建 c
 - GitHub 仓库与 Release：https://github.com/George-102/BlueSky-PettingZoo/releases/tag/v0.2.0（tag `v0.2.0` 指向 commit `4cf39a0`）
 - Release 附件：`bluesky-pettingzoo-0.2.0.tar.gz`（6129905 字节，sha256 `903292ea297820053919b77636a7a8b85ef4cb8717604c6caf0bc88a604d2b66`）
 - 发布说明：[docs/release_notes_v0.2.0.md](docs/release_notes_v0.2.0.md)；`pyproject.toml` / `uv.lock` / `.zenodo.json` 已同步为 `0.2.0`（CPU-only 无 CUDA）
-- Zenodo v0.2.0：**待用户提供 `ZENODO_TOKEN`**；一键命令 `ZENODO_TOKEN=... mise run release:zenodo` 将在既有概念 DOI 25473685 下创建新版本并回填 DOI（保留 v0.1.0 的 DOI 与归档文件不变），随后 `mise run release:verify` 全部 PASS 才把 `release-002` 置为 `passing`。
-- 当前 `mise run release:verify`：remote / tag_pushed / release / v010_unchanged 4 项 PASS，zenodo_doi 1 项 FAIL（缺 token）。
+- Zenodo v0.2.0 DOI：[10.5281/zenodo.25591841](https://doi.org/10.5281/zenodo.25591841)（记录 https://zenodo.org/records/25591841 ，Version 0.2.0，GPL-3.0-or-later，1 个归档文件 `bluesky-pettingzoo-0.2.0.tar.gz`，6129905 字节，sha256 `903292ea297820053919b77636a7a8b85ef4cb8717604c6caf0bc88a604d2b66`）。通过 `ZENODO_TOKEN=... mise run release:zenodo` 在既有概念 DOI 25473685 下创建新版本并回填 DOI（`CITATION.bib` 新增 v0.2.0 条目、`README.md`、`docs/zenodo_doi.txt`、`results/zenodo_release_v0.2.0.json`），v0.1.0 的 DOI 与归档文件保持不变。
+- 校验：`mise run release:verify` 五项全部 PASS（remote / tag_pushed / release / zenodo_doi / v010_unchanged），`feature_list.json` 的 `release-002` 已置为 `passing`；88/88 项全部完成。

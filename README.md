@@ -110,6 +110,7 @@ paper/               # 论文稿件
 ## 发布与归档
 
 - 发布清单与复现步骤：[docs/release_checklist.md](docs/release_checklist.md)
+- v0.2.0 Zenodo DOI：[10.5281/zenodo.25591841](https://doi.org/10.5281/zenodo.25591841)
 - Zenodo DOI：[10.5281/zenodo.25473685](https://doi.org/10.5281/zenodo.25473685)
 - v0.2.0 发布说明：[docs/release_notes_v0.2.0.md](docs/release_notes_v0.2.0.md)；v0.1.0 发布说明：[docs/release_notes_v0.1.0.md](docs/release_notes_v0.1.0.md)
 - Zenodo 元数据：`.zenodo.json`；引用信息：`CITATION.bib`

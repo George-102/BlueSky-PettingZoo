@@ -100,3 +100,25 @@ def test_zenodo_backfill_020_preserves_010_and_is_idempotent(tmp_path: Path) -> 
     assert "10.5281/zenodo.99999999" in (tmp_path / "docs" / "zenodo_doi.txt").read_text(encoding="utf-8")
     zr.backfill_doi("10.5281/zenodo.99999999", "0.2.0", root=tmp_path)
     assert (tmp_path / "CITATION.bib").read_text(encoding="utf-8") == after
+
+
+def test_zenodo_call_handles_empty_204_response(monkeypatch) -> None:
+    """Zenodo DELETE 文件返回 204 空体，call() 必须返回空 dict 而非 JSONDecodeError。"""
+    import urllib.request
+
+    zr = _load_zenodo()
+
+    class _Resp:
+        status = 204
+
+        def read(self) -> bytes:
+            return b""
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    monkeypatch.setattr(urllib.request, "urlopen", lambda req, timeout=180: _Resp())
+    assert zr.call("DELETE", "https://zenodo.org/api/deposit/depositions/1/files/2", "tok") == (204, {})

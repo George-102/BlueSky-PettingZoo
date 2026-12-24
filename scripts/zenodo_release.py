@@ -78,7 +78,8 @@ def call(method: str, url: str, token: str, payload: object | None = None, raw: 
             headers["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=body, headers=headers, method=method)
     with urllib.request.urlopen(req, timeout=180) as resp:
-        return resp.status, json.load(resp)
+        raw = resp.read()
+        return resp.status, (json.loads(raw.decode("utf-8")) if raw.strip() else {})
 
 
 def inherited_file_ids(dep: dict, keep_name: str) -> list[str]:
@@ -175,14 +176,26 @@ def main(argv: list[str] | None = None) -> int:
         prev_id = json.loads(prev.read_text(encoding="utf-8")).get("deposition_id")
     try:
         if prev_id is not None:
-            _, latest = call("POST", f"{BASE}/deposit/depositions/{prev_id}/actions/newversion", token, {})
+            try:
+                _, latest = call("POST", f"{BASE}/deposit/depositions/{prev_id}/actions/newversion", token, {})
+            except urllib.error.HTTPError as exc:
+                # 已有未发布的新版本草稿时复用它（Zenodo 对重复 newversion 返回 400）
+                if exc.code not in (400, 409):
+                    raise
+                _, parent = call("GET", f"{BASE}/deposit/depositions/{prev_id}", token)
+                draft_url = (parent.get("links") or {}).get("latest_draft")
+                if not draft_url:
+                    raise
+                latest = call("GET", draft_url, token)[1]
             draft_url = (latest.get("links") or {}).get("latest_draft")
             dep = call("GET", draft_url, token)[1] if draft_url else latest
             dep_id = dep["id"]
             call("PUT", f"{BASE}/deposit/depositions/{dep_id}", token, metadata)
-            print("created new version draft of deposition", prev_id, "->", dep_id)
-            for fid in inherited_file_ids(dep, archive.name):
+            print("created/reused new version draft of deposition", prev_id, "->", dep_id)
+            inherited = inherited_file_ids(dep, archive.name)
+            for fid in inherited:
                 call("DELETE", f"{BASE}/deposit/depositions/{dep_id}/files/{fid}", token)
+            print("removed inherited files from draft:", len(inherited))
         else:
             _, dep = call("POST", f"{BASE}/deposit/depositions", token, metadata)
             dep_id = dep["id"]
